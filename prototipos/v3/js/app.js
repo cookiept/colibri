@@ -79,6 +79,8 @@
   function avCls(nome) { var h = 0; for (var i = 0; i < nome.length; i++) h = (h * 31 + nome.charCodeAt(i)) % 997; return 'av-' + (h % 5); }
   // Store managers have a photo (fictitious, generated); initials stay underneath in case the photo does not load
   var COM_FOTO = {}; D.AREAS.forEach(function (a) { COM_FOTO[D.AREA_INFO[a].gestor] = true; });
+  // Managers with a waist-up cut-out photo (shown standing in front of their store on the store page)
+  var CORPO = { 'Carla Matos': 'carla-matos-corpo.webp?v=1' };
   function fotoGestor(nome) { return 'assets/gestores/' + semAcentos(nome).replace(/\s+/g, '-') + '.jpg?v=2'; }
   // Store photos (from the Colibri website). Areas without their own photo reuse one where no store name shows, labelled as such.
   var FOTO_PROPRIA = { 'Aveiras': 'aveiras', 'Santarém': 'santarem', 'Pombal': ['pombal-1', 'pombal-2'], 'Antuã': 'antua', 'Grândola': 'grandola', 'Barcelos': 'barcelos',
@@ -1334,8 +1336,9 @@
       // Store details as a plain label/value sheet (no cover, nothing centred)
       // The manager on a wide photo of their store, name over the photo (the store list uses the same look)
       '<section class="ficha" aria-labelledby="t-ficha"><h2 id="t-ficha" class="sr">Store details</h2>' +
-      '<div class="ficha-capa' + (fl ? '' : ' sem') + '"' + (fl ? ' style="' + fotoVar(fl.src) + '" role="img" aria-label="' + (fl.propria ? 'Photo of the store' : 'Illustrative photo of another Colibri store') + '"' : '') + '>' + (fl && !fl.propria ? '<span class="capa-cred">Illustrative photo</span>' : '') +
-      '<span class="ficha-quem">' + avatar(info.gestor) + '<span><b>' + esc(info.gestor) + '</b><span class="sub">Manager of Colibri ' + esc(nome) + '</span></span></span></div>' +
+      '<div class="ficha-capa' + (fl ? '' : ' sem') + (CORPO[info.gestor] ? ' com-corpo' : '') + '"' + (fl ? ' style="' + fotoVar(fl.src) + '" role="img" aria-label="' + (fl.propria ? 'Photo of the store' : 'Illustrative photo of another Colibri store') + '"' : '') + '>' + (fl && !fl.propria ? '<span class="capa-cred">Illustrative photo</span>' : '') +
+      (CORPO[info.gestor] ? '<img class="corpo" src="assets/gestores/' + CORPO[info.gestor] + '" alt="" decoding="async"><span class="ficha-quem"><span><b>' + esc(info.gestor) + '</b><span class="sub">Manager of Colibri ' + esc(nome) + '</span></span></span></div>' :
+        '<span class="ficha-quem">' + avatar(info.gestor) + '<span><b>' + esc(info.gestor) + '</b><span class="sub">Manager of Colibri ' + esc(nome) + '</span></span></span></div>') +
       '<div class="ficha-corpo"><span class="ficha-acoes"><button type="button" class="btn btn-outline btn-sm" data-contacto="Email">' + ic('email') + 'Email</button><button type="button" class="btn btn-outline btn-sm" data-contacto="Teams">' + ic('conversa') + 'Teams</button></span><dl>' +
       '<div><dt>Google profile</dt><dd><a class="link ficha-link" href="' + mapa + '" target="_blank" rel="noopener"><img class="pf-ic" src="' + LOGO.Google + '" alt="">Colibri ' + esc(nome) + '</a></dd></div>' +
       '<div><dt>Services</dt><dd class="servs">' + info.servicos.map(function (sv) { return '<span class="serv">' + ic(ICONE_SERVICO[sv] || 'certo') + esc(sv) + '</span>'; }).join('') + '</dd></div>' +

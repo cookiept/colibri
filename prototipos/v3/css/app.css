@@ -1675,3 +1675,12 @@ a.viz:hover, a.viz.hl { border-color: var(--teal-300); background: var(--teal-50
 .ficha-capa .ficha-quem .sub { color: #FFFFFF; font-size: 13.5px; text-shadow: 0 1px 3px rgba(0, 0, 0, .5); }
 .ficha-corpo { padding: 14px 20px 16px; }
 .ficha-corpo .ficha-acoes { margin: 0 0 4px; }
+
+/* v4.37 · Manager standing in front of the store: waist-up cut-out on the left of a large inset store photo, name on the right */
+.ficha-capa.com-corpo { height: 236px; margin: 10px 10px 0; border-radius: 12px; padding: 14px; justify-content: flex-end; overflow: hidden;
+  background: linear-gradient(270deg, rgba(10, 18, 18, .55) 0%, rgba(10, 18, 18, .2) 55%, rgba(10, 18, 18, 0) 75%), linear-gradient(0deg, rgba(10, 18, 18, .6) 0%, rgba(10, 18, 18, 0) 45%), var(--foto) 65% 50% / cover no-repeat; }
+.ficha-capa.com-corpo .corpo { position: absolute; left: 6px; bottom: 0; height: 94%; width: auto; filter: drop-shadow(4px 0 10px rgba(0, 0, 0, .28)); z-index: 0; }
+.ficha-capa.com-corpo .ficha-quem { position: relative; z-index: 1; max-width: 52%; text-align: right; }
+.ficha-capa.com-corpo .ficha-quem b { font-size: 18px; line-height: 1.2; }
+.ficha-capa.com-corpo .ficha-quem .sub { margin-top: 2px; line-height: 1.3; }
+.ficha-capa.com-corpo .capa-cred { z-index: 1; }
