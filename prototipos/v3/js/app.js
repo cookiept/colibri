@@ -84,6 +84,7 @@
   function slug(area) { return encodeURIComponent(area); }
   var LINGUA = { pt: 'Portuguese', en: 'English', es: 'Spanish', fr: 'French', de: 'German' };
   function mk(nome) { var pal = nome.split(' ').filter(function (w) { return w.length > 2; }); return (pal.length > 1 ? pal[0][0] + pal[pal.length - 1][0] : nome.slice(0, 2)).toUpperCase(); }
+  function via(v) { return '<span class="via" title="Motorway ' + v + '">' + v + '</span>'; }
   function nEstrelas(n) { return n === 1 ? '1 star' : n + ' stars'; }
 
   // ---------- transições ----------
@@ -926,7 +927,7 @@
     var h = '<section class="panel"><div class="tbl-wrap"><table class="tbl" style="min-width:920px"><thead><tr><th>Store</th><th>Manager</th><th class="num">Reviews</th><th class="num">1–2★</th><th class="num">Google rating</th><th class="num">Replied</th><th class="num">To handle</th><th>Main topic</th></tr></thead><tbody>' +
       linhas.map(function (l) {
         var d = delta(l.k.neg, l.kp.neg, false, 'abs');
-        return '<tr class="row-link" data-area="' + esc(l.a) + '" tabindex="0"><td><span class="strong">' + esc(l.a) + '</span><span class="sub">' + l.info.via + ' · ' + l.info.km + ' · ' + l.info.sentido + '</span></td>' +
+        return '<tr class="row-link" data-area="' + esc(l.a) + '" tabindex="0"><td><span class="strong">' + esc(l.a) + '</span><span class="sub">' + via(l.info.via) + l.info.km + ' · ' + l.info.sentido + '</span></td>' +
           '<td><span class="who-cell">' + avatar(l.info.gestor) + '<span>' + esc(l.info.gestor) + '</span></span></td>' +
           '<td class="num">' + nf(l.k.total) + '</td>' +
           '<td class="num"><span class="strong">' + nf(l.k.neg) + '</span> <span class="delta ' + d.cls + '">' + (d.cls === 'flat' ? '' : d.txt) + '</span></td>' +
@@ -979,11 +980,11 @@
     var pend = rows.filter(porTratar).sort(function (a, b) { return ORDEM_GRAV[a.gravidade] - ORDEM_GRAV[b.gravidade] || dataDe(b) - dataDe(a); });
 
     var h = '<div class="area-top"><a class="link back" href="#/stores">' + ic('voltar') + 'Stores</a>' + filtros() + '</div><div class="profile"><aside class="profile-side">' +
-      '<div class="area-mark" aria-hidden="true">' + esc(marca) + '</div><h1>' + esc(nome) + '</h1><p class="role">' + esc(info.area) + ' service area · ' + info.via + ' ' + info.km + '</p>' +
+      '<div class="area-mark" aria-hidden="true">' + esc(marca) + '</div><h1>' + esc(nome) + '</h1><p class="role">' + via(info.via) + esc(info.area) + ' service area · ' + info.km + '</p>' +
       '<div class="actions"><button type="button" class="btn btn-primary btn-block" id="a-casos">View store reviews</button><a class="btn btn-outline btn-block" href="#/stores">Compare with other stores</a></div>' +
       '<dl class="facts">' +
       '<div><dt>Google profile</dt><dd>Colibri ' + esc(nome) + '</dd></div>' +
-      '<div><dt>Motorway</dt><dd>' + info.via + ', ' + info.km + '</dd></div>' +
+      '<div><dt>Motorway</dt><dd>' + via(info.via) + info.km + '</dd></div>' +
       '<div><dt>Direction</dt><dd>' + info.sentido + '</dd></div>' +
       '<div><dt>Manager</dt><dd>' + avatar(info.gestor) + esc(info.gestor) + '</dd></div>' +
       '<div><dt>Services</dt><dd>' + info.servicos.map(function (s) { return '<span class="badge">' + esc(s) + '</span>'; }).join('') + '</dd></div>' +
