@@ -1442,3 +1442,63 @@ body, .main { background: var(--canvas); }
 .pcard-facts .servs { flex-wrap: wrap; gap: 8px; }
 .serv { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px 6px 9px; border-radius: 999px; background: var(--sunk); border: 1px solid var(--line); font-size: 13px; font-weight: 500; color: var(--ink-2); }
 .serv svg { width: 15px; height: 15px; fill: none; stroke: var(--teal); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* v4.22 · Store page: real map of the motorway (its true alignment) with the Colibri areas placed by km, and the list in the direction of travel */
+.vg { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(240px, 1fr); gap: 0; border-top: 1px solid var(--line); }
+.vg.sem-mapa { grid-template-columns: minmax(0, 1fr); }
+.vg-map { position: relative; overflow: hidden; border-right: 1px solid var(--line); }
+.vg-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.vg-svg .mar { fill: #E3EDF0; }
+.vg-svg .es { fill: #EEEBE5; stroke: #D8D3CA; stroke-width: 1; }
+.vg-svg .pt { fill: #FAF8F3; stroke: #CFC9BF; stroke-width: 1.2; }
+.vg-svg .outra { fill: none; stroke: #C9C3B8; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.vg-svg .casco { fill: none; stroke: #FFFFFF; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.vg-svg .via { fill: none; stroke: var(--teal); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: vg-desenhar 1.2s cubic-bezier(.4, 0, .2, 1) .1s forwards; }
+@keyframes vg-desenhar { to { stroke-dashoffset: 0; } }
+.vg-svg .cidade { fill: var(--ink-2); stroke: #FFFFFF; stroke-width: 2; }
+.vg-svg .pin { fill: #FFFFFF; stroke: var(--teal); stroke-width: 3; transition: r .15s ease, fill .15s ease; }
+.vg-svg .pin.hl { fill: var(--teal-100); r: 8; }
+.vg-svg .pin.atual { fill: var(--teal); stroke: #FFFFFF; stroke-width: 3.5; }
+.vg-svg .halo { fill: var(--teal); opacity: .16; }
+.vg-lbl { position: absolute; display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 8px; border-radius: 7px; background: rgba(255, 255, 255, .94); box-shadow: 0 1px 3px rgba(20, 18, 16, .14); font-size: 12.5px; line-height: 1.3; white-space: nowrap; color: var(--ink); text-decoration: none; z-index: 1; }
+.vg-lbl .nm { font-weight: 600; }
+.vg-lbl .rt { color: var(--ink-2); }
+.vg-lbl .rt i, .vg-list .rt i { font-style: normal; color: #E8A317; margin-left: 2px; }
+.vg-lbl.dir { transform: translate(14px, -50%); }
+.vg-lbl.esq { transform: translate(calc(-100% - 14px), -50%); }
+.vg-lbl.acima { transform: translate(-50%, calc(-100% - 12px)); }
+.vg-lbl.abaixo { transform: translate(-50%, 12px); }
+.vg-lbl.atual { background: var(--teal); color: #FFFFFF; font-size: 13.5px; padding: 5px 10px; z-index: 2; box-shadow: 0 2px 8px rgba(0, 85, 85, .3); }
+.vg-lbl.atual .rt { color: rgba(255, 255, 255, .9); }
+.vg-lbl.atual .rt i { color: #F5B83D; }
+.vg-lbl.dir.atual { transform: translate(20px, -50%); }
+.vg-lbl.esq.atual { transform: translate(calc(-100% - 20px), -50%); }
+.vg-lbl.acima.atual { transform: translate(-50%, calc(-100% - 18px)); }
+.vg-lbl.abaixo.atual { transform: translate(-50%, 18px); }
+a.vg-lbl:hover, a.vg-lbl.hl { background: #FFFFFF; box-shadow: 0 0 0 2px var(--teal), 0 2px 6px rgba(20, 18, 16, .15); }
+.vg-cidade { position: absolute; transform: translate(-50%, 8px); font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); text-shadow: 0 0 3px #FFFFFF, 0 0 3px #FFFFFF, 0 0 3px #FFFFFF; pointer-events: none; }
+.vg-escala { position: absolute; left: 14px; bottom: 12px; display: flex; align-items: center; gap: 8px; width: 40%; font-size: 11px; color: var(--muted); text-shadow: 0 0 3px #FFFFFF; }
+.vg-escala i { display: block; height: 6px; border: 1.5px solid var(--ink-2); border-top: 0; flex: none; }
+.vg-list { list-style: none; margin: 0; padding: 18px 20px; display: flex; flex-direction: column; }
+.vg-end { font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); padding: 2px 10px 8px; }
+.vg-end.fim { padding: 8px 10px 2px; }
+.vg-gap { position: relative; margin-left: 22px; padding: 6px 0 6px 18px; font-size: 11.5px; color: var(--faint); border-left: 2px dashed var(--line-2); }
+.vg-stop .lbl { display: flex; align-items: baseline; gap: 10px; padding: 9px 10px; border-radius: 10px; text-decoration: none; color: var(--ink); }
+.vg-stop .nm { font-weight: 600; font-size: 14px; }
+.vg-stop .km { font-size: 12px; color: var(--muted); }
+.vg-stop .rt { margin-left: auto; font-size: 13.5px; color: var(--ink-2); }
+.vg-stop a.lbl:hover, .vg-stop.hl a.lbl { background: var(--sunk); }
+.vg-stop.atual .lbl { background: var(--teal); color: #FFFFFF; }
+.vg-stop.atual .km, .vg-stop.atual .rt { color: rgba(255, 255, 255, .85); }
+.vg-stop.atual .rt i { color: #F5B83D; }
+.vg-fonte { margin: 0; padding: 8px 20px 12px; border-top: 1px solid var(--line); font-size: 11px; color: var(--faint); }
+.via-panel .via-map { display: none; }
+@media (max-width: 900px) {
+  .vg { grid-template-columns: minmax(0, 1fr); }
+  .vg-map { border-right: 0; border-bottom: 1px solid var(--line); }
+}
+@media (prefers-reduced-motion: reduce) { .vg-svg .via { animation: none; stroke-dashoffset: 0; } }
+@media (max-width: 600px) {
+  .vg-lbl:not(.atual) { display: none; }
+  .vg-lbl.atual { font-size: 12.5px; padding: 4px 8px; }
+}

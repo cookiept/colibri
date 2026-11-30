@@ -1104,11 +1104,11 @@
   // with this store highlighted and the neighbours' Google rating in the period (same direction where there is one).
   var VIAS = {
     A1: { de: 'Lisboa', ate: 'Porto', km: 303, para: 'North' }, A2: { de: 'Lisboa', ate: 'Algarve', km: 240, para: 'South' },
-    A3: { de: 'Porto', ate: 'Valença', km: 112, para: 'North' }, A4: { de: 'Porto', ate: 'Amarante', km: 60, para: 'East' },
-    A5: { de: 'Lisboa', ate: 'Cascais', km: 25, para: 'West' }, A6: { de: 'Marateca', ate: 'Caia', km: 158, para: 'East' },
+    A3: { de: 'Porto', ate: 'Valença', km: 111, para: 'North' }, A4: { de: 'Porto', ate: 'Amarante', km: 50, para: 'East' },
+    A5: { de: 'Lisboa', ate: 'Cascais', km: 24, para: 'West' }, A6: { de: 'Marateca', ate: 'Caia', km: 158, para: 'East' },
   };
   function viaMapa(nome, info, j) {
-    var v = VIAS[info.via]; if (!v) return '';
+    var v = VIAS[info.via], G = window.COLIBRI_GEO; if (!v) return '';
     var lado = nome.split(' ').pop(), vaiFim = lado === v.para;
     var areas = [];
     D.AREAS.forEach(function (a) { var x = D.AREA_INFO[a]; if (x.via === info.via && areas.indexOf(x.area) < 0) areas.push(x.area); });
@@ -1116,17 +1116,75 @@
       var lojas = D.AREAS.filter(function (a) { return D.AREA_INFO[a].area === ar; });
       var loja = ar === info.area ? nome : (lojas.filter(function (a) { return a.split(' ').pop() === lado; })[0] || lojas[0]);
       var km = parseInt(String(D.AREA_INFO[loja].km).replace(/\D/g, ''), 10);
-      return { area: ar, loja: loja, km: km, r: indicadores(filtrar(j.d0, j.d1, loja)).rating };
+      return { area: ar, loja: loja, km: km, atual: ar === info.area, r: indicadores(filtrar(j.d0, j.d1, loja)).rating };
     }).sort(function (a, b) { return a.km - b.km; });
-    var sub = areas.length === 1 ? 'The only Colibri service area on the ' + info.via : areas.length + ' Colibri service areas on the ' + info.via + ' · Google rating, ' + periodoTxt(j);
+    var sub = (areas.length === 1 ? 'The only Colibri service area on the ' + info.via : areas.length + ' Colibri service areas') + ' · ' + v.km + ' km from ' + v.de + ' to ' + v.ate + ' · Google rating, ' + periodoTxt(j);
+    function rt(p) { return p.r == null ? '–' : nf(p.r, 1) + '<i aria-hidden="true">★</i>'; }
+
+    // The list reads in the direction of travel of this store, with the distance between areas
+    var ordem = vaiFim ? paradas.slice() : paradas.slice().reverse();
+    var lista = '<ol class="vg-list"><li class="vg-end">' + esc(vaiFim ? v.de : v.ate) + '</li>' + ordem.map(function (p, i) {
+      var gap = i ? '<li class="vg-gap" aria-hidden="true">' + Math.abs(p.km - ordem[i - 1].km) + ' km</li>' : '';
+      var corpo = '<span class="nm">' + esc(p.atual ? nome : p.area) + '</span><span class="km tnum">km ' + p.km + '</span><span class="rt tnum">' + rt(p) + '</span>';
+      return gap + '<li class="vg-stop' + (p.atual ? ' atual' : '') + '" data-vg="' + esc(p.area) + '">' + (p.atual ? '<span class="lbl" aria-current="page">' + corpo + '</span>' : '<a class="lbl" href="#/stores/' + slug(p.loja) + '">' + corpo + '</a>') + '</li>';
+    }).join('') + '<li class="vg-end fim">' + esc(vaiFim ? v.ate : v.de) + ' <span aria-hidden="true">→</span></li></ol>';
+
+    var mapa = '';
+    var linha = G && G.vias[info.via];
+    if (linha) {
+      // Equirectangular projection around the motorway, framed with some country around it
+      var lat0 = (Math.min.apply(null, linha.map(function (c) { return c[1]; })) + Math.max.apply(null, linha.map(function (c) { return c[1]; }))) / 2;
+      var kx = Math.cos(lat0 * Math.PI / 180);
+      var xs = linha.map(function (c) { return c[0] * kx; }), ys = linha.map(function (c) { return -c[1]; });
+      var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+      var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, sx = Math.max(x1 - x0, 0.32) * 1.35, sy = Math.max(y1 - y0, 0.32) * 1.3;
+      var W = 600, H = Math.round(W * sy / sx);
+      if (H > 640) { H = 640; sx = sy * W / H; } else if (H < 360) { H = 360; sy = sx * H / W; }
+      var esc_ = W / sx;
+      function pt(c) { return [(c[0] * kx - (cx - sx / 2)) * esc_, (-c[1] - (cy - sy / 2)) * esc_]; }
+      function caminho(rr, fechar) { return rr.map(function (c, n) { var q = pt(c); return (n ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join('') + (fechar ? 'Z' : ''); }
+      // Distance along the line, to place each area at its km
+      function hav(a, b) { var t = Math.PI / 180, dl = (b[1] - a[1]) * t, dn = (b[0] - a[0]) * t, h = Math.pow(Math.sin(dl / 2), 2) + Math.cos(a[1] * t) * Math.cos(b[1] * t) * Math.pow(Math.sin(dn / 2), 2); return 12742 * Math.asin(Math.sqrt(h)); }
+      var acum = [0]; for (var n = 1; n < linha.length; n++) acum.push(acum[n - 1] + hav(linha[n - 1], linha[n]));
+      var total = acum[acum.length - 1];
+      function noKm(km) {
+        var d = Math.min(km / v.km * total, total), n = 1;
+        while (n < acum.length - 1 && acum[n] < d) n++;
+        var f = (d - acum[n - 1]) / ((acum[n] - acum[n - 1]) || 1), a = linha[n - 1], b = linha[n];
+        return pt([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]);
+      }
+      var deitada = (x1 - x0) > (y1 - y0);
+      var svg = '<svg class="vg-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="' + W + '" height="' + H + '" class="mar"/>' +
+        G.terra.es.map(function (rr) { return '<path class="es" d="' + caminho(rr, true) + '"/>'; }).join('') +
+        G.terra.pt.map(function (rr) { return '<path class="pt" d="' + caminho(rr, true) + '"/>'; }).join('') +
+        Object.keys(G.vias).filter(function (r) { return r !== info.via; }).map(function (r) { return '<path class="outra" d="' + caminho(G.vias[r]) + '"/>'; }).join('') +
+        '<path class="casco" d="' + caminho(linha) + '"/><path class="via" pathLength="1" d="' + caminho(linha) + '"/>';
+      var fimA = pt(linha[0]), fimB = pt(linha[linha.length - 1]);
+      svg += '<circle class="cidade" cx="' + fimA[0].toFixed(1) + '" cy="' + fimA[1].toFixed(1) + '" r="4"/><circle class="cidade" cx="' + fimB[0].toFixed(1) + '" cy="' + fimB[1].toFixed(1) + '" r="4"/>';
+      var pos = paradas.map(function (p) { return { p: p, q: noKm(p.km) }; });
+      svg += pos.map(function (o) { return o.p.atual ? '<circle class="halo" cx="' + o.q[0].toFixed(1) + '" cy="' + o.q[1].toFixed(1) + '" r="16"/><circle class="pin atual" cx="' + o.q[0].toFixed(1) + '" cy="' + o.q[1].toFixed(1) + '" r="8"/>' : '<circle class="pin" data-vg="' + esc(o.p.area) + '" cx="' + o.q[0].toFixed(1) + '" cy="' + o.q[1].toFixed(1) + '" r="5.5"/>'; }).join('');
+      // Scale bar: a round number of km
+      var pxKm = (total ? (Math.hypot(fimB[0] - fimA[0], fimB[1] - fimA[1]) / hav(linha[0], linha[linha.length - 1])) : 1);
+      var kmBarra = [5, 10, 20, 25, 50].filter(function (x) { return x * pxKm <= W * 0.18; }).pop() || 5;
+      svg += '</svg>';
+      // City names sit just beyond the end of the line, on the side away from it
+      function cidade(txt, q, dentro) {
+        var dx = q[0] - dentro[0], dy = q[1] - dentro[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l;
+        var ox = ux * (12 + txt.length * 4), oy = uy * 14;
+        return '<span class="vg-cidade" style="left:' + pc(q[0]) + ';top:' + pc(q[1], 1) + ';transform:translate(calc(-50% + ' + ox.toFixed(0) + 'px), calc(-50% + ' + oy.toFixed(0) + 'px))">' + esc(txt) + '</span>';
+      }
+      function pc(q, eixo) { return (q / (eixo ? H : W) * 100).toFixed(2) + '%'; }
+      var rotulos = pos.map(function (o, n) {
+        var lado2 = deitada ? (n % 2 ? 'abaixo' : 'acima') : (o.q[0] > W * 0.55 ? 'esq' : 'dir');
+        var corpo = '<span class="nm">' + esc(o.p.atual ? nome : o.p.area) + '</span><span class="rt tnum">' + rt(o.p) + '</span>';
+        return '<' + (o.p.atual ? 'span' : 'a href="#/stores/' + slug(o.p.loja) + '"') + ' class="vg-lbl ' + lado2 + (o.p.atual ? ' atual' : '') + '" data-vg="' + esc(o.p.area) + '" style="left:' + pc(o.q[0]) + ';top:' + pc(o.q[1], 1) + '"' + (o.p.atual ? '' : ' tabindex="-1"') + '>' + corpo + '</' + (o.p.atual ? 'span' : 'a') + '>';
+      }).join('') +
+        cidade(v.de, fimA, pt(linha[Math.min(4, linha.length - 1)])) + cidade(v.ate, fimB, pt(linha[Math.max(0, linha.length - 5)])) +
+        '<span class="vg-escala"><i style="width:' + (kmBarra * pxKm / W * 100).toFixed(2) + '%"></i>' + kmBarra + ' km</span>';
+      mapa = '<div class="vg-map" style="aspect-ratio:' + W + ' / ' + H + '" role="img" aria-label="Map of the ' + info.via + ' from ' + esc(v.de) + ' to ' + esc(v.ate) + ' with the Colibri service areas">' + svg + rotulos + '</div>';
+    }
     return '<section class="panel via-panel" aria-labelledby="t-via"><div class="panel-head"><h2 id="t-via">On the ' + info.via + ', ' + info.sentido.toLowerCase() + ' towards ' + (vaiFim ? v.ate : v.de) + '</h2><p>' + sub + '</p></div>' +
-      '<div class="via-map' + (vaiFim ? ' para-fim' : ' para-inicio') + '"><span class="via-end ini">' + (vaiFim ? '' : '<span aria-hidden="true">←</span>') + esc(v.de) + '</span><ol class="via-line">' +
-      paradas.map(function (p, i) {
-        var atual = p.area === info.area;
-        var corpo = '<span class="nm">' + esc(atual ? nome : p.area) + '</span><span class="km tnum">km ' + p.km + '</span><span class="rt tnum">' + (p.r == null ? '–' : nf(p.r, 1) + '<i aria-hidden="true">★</i>') + '</span>';
-        return '<li class="via-stop ' + (i % 2 ? 'baixo' : 'cima') + (atual ? ' atual' : '') + '" style="--x:' + (4 + p.km / v.km * 92).toFixed(1) + '%">' +
-          (atual ? '<span class="lbl" aria-current="page">' + corpo + '</span>' : '<a class="lbl" href="#/stores/' + slug(p.loja) + '" title="Open ' + esc(p.loja) + '">' + corpo + '</a>') + '</li>';
-      }).join('') + '</ol><span class="via-end fim">' + esc(v.ate) + (vaiFim ? '<span aria-hidden="true">→</span>' : '') + '</span></div></section>';
+      '<div class="vg' + (mapa ? '' : ' sem-mapa') + '">' + mapa + lista + '</div><p class="vg-fonte">Map: OpenStreetMap contributors, Natural Earth. Positions by km, approximate.</p></section>';
   }
 
   var ICONE_SERVICO = { 'Restaurant': 'mesa', 'Colibri Express': 'chavena', 'Shop': 'saco', 'EV charging': 'raio', 'Kids area': 'pessoa' };
@@ -1231,6 +1289,12 @@
   }
   function ligarArea(nome) {
     if (!D.AREA_INFO[nome]) return;
+    // Pointing at an area in the list lights it up on the map, and the other way round
+    $$('.vg [data-vg]').forEach(function (el) {
+      function luz(on) { $$('.vg [data-vg="' + el.dataset.vg + '"]').forEach(function (x) { x.classList.toggle('hl', on); }); }
+      el.addEventListener('mouseenter', function () { luz(true); }); el.addEventListener('mouseleave', function () { luz(false); });
+      el.addEventListener('focusin', function () { luz(true); }); el.addEventListener('focusout', function () { luz(false); });
+    });
     $('a-casos').onclick = function () { st.area = nome; irCasos({}); };
     if ($('a-pend')) $('a-pend').onclick = function () { st.area = nome; irCasos({ agrupar: 'estado' }); };
     $$('[data-abrir]').forEach(function (b) { b.onclick = function () { abrirGaveta(b.dataset.abrir); }; });
