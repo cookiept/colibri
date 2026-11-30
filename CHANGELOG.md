@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.29): mapa da loja volta aos cards com nome e rating (sem os ícones SVG). Mantém-se o marco no canto e o Sort by da v4.28.
 - v3 (v4.28): no mapa da página da loja, cada Colibri passa a ser um ícone da loja (SVG com o logótipo oficial vectorizado), com nome e rating ao passar o rato; a loja aberta tem o ícone maior e o nome visível. Canto do mapa só com o marco da autoestrada e km, que sai do título. Sort by sem "Most 1–2 star reviews"; por omissão ordena por Lowest rated.
 - v3 (v4.27): "To handle" passa a texto simples, "5 open" (link para essas avaliações) e "2 overdue" a vermelho quando há avaliações à espera há mais de 3 dias; "All done" quando não há nada. Sort by com as opções habituais (Most 1–2 star reviews, Highest rated, Lowest rated, Most reviews, Most to handle, Name A–Z, Name Z–A). Letra maior em filtros, pesquisa e menus (14,5–15px).
 - v3 (v4.26): lista de lojas sem pílulas em "To handle": o número passa a link que abre essas avaliações, com "oldest N d" por baixo (a vermelho a partir de 3 dias) e "—" quando não há nada. Letra da tabela um pouco maior. Corrigido "1 reviews".

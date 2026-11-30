@@ -1167,7 +1167,7 @@
       Object.keys(G.vias).filter(function (r) { return r !== info.via; }).map(function (r) { return '<path class="outra" d="' + caminho(G.vias[r]) + '"/>'; }).join('') +
       '<path class="casco" d="' + caminho(linha) + '"/><path class="via' + (el.dataset.feito ? ' sem-anim' : '') + '" pathLength="1" d="' + caminho(linha) + '"/>' +
       '<circle class="cidade" cx="' + fimA[0].toFixed(1) + '" cy="' + fimA[1].toFixed(1) + '" r="4"/><circle class="cidade" cx="' + fimB[0].toFixed(1) + '" cy="' + fimB[1].toFixed(1) + '" r="4"/>' +
-      pos.map(function (o) { var c = ' cx="' + o.q[0].toFixed(1) + '" cy="' + o.q[1].toFixed(1) + '"'; return o.p.atual ? '<circle class="halo"' + c + ' r="12"/><circle class="pin atual"' + c + ' r="5.5"/>' : '<circle class="pin" data-vg="' + esc(o.p.area) + '"' + c + ' r="4"/>'; }).join('') + '</svg>';
+      pos.map(function (o) { var c = ' cx="' + o.q[0].toFixed(1) + '" cy="' + o.q[1].toFixed(1) + '"'; return o.p.atual ? '<circle class="halo"' + c + ' r="15"/><circle class="pin atual"' + c + ' r="7.5"/>' : '<circle class="pin" data-vg="' + esc(o.p.area) + '"' + c + ' r="5"/><circle class="pin-alvo" data-vg="' + esc(o.p.area) + '" data-ir="#/stores/' + slug(o.p.loja) + '"' + c + ' r="13"><title>Open ' + esc(o.p.loja) + '</title></circle>'; }).join('') + '</svg>';
     function cidade(txt, q, dentro) {
       var dx = q[0] - dentro[0], dy = q[1] - dentro[1], l = Math.hypot(dx, dy) || 1;
       var meia = txt.length * 4.2 + 6, x = Math.max(meia + 4, Math.min(W - meia - 4, q[0] + dx / l * (12 + txt.length * 4))), y = Math.max(12, Math.min(H - 12, q[1] + dy / l * 14));
@@ -1175,15 +1175,12 @@
     }
     var pxKm = Math.hypot(fimB[0] - fimA[0], fimB[1] - fimA[1]) / (havKm(linha[0], linha[linha.length - 1]) || 1);
     var kmBarra = [5, 10, 20, 25, 50].filter(function (x) { return x * pxKm <= W * 0.2; }).pop() || 5;
-    // Each store is the Colibri building standing on its point of the motorway. Name and rating show on hover;
-    // the store being viewed is larger and keeps its name visible.
-    var rotulos = pos.slice().sort(function (p, r) { return p.q[1] - r.q[1]; }).map(function (o) {
-      var lado2 = o.q[0] > W * 0.55 ? 'esq' : 'dir';
+    var rotulos = pos.map(function (o, m) {
+      var lado2 = deitada ? (m % 2 ? 'abaixo' : 'acima') : (o.q[0] > W * 0.55 ? 'esq' : 'dir');
       var corpo = '<span class="nm">' + esc(o.p.atual ? nome : o.p.area) + '</span><span class="rt tnum">' + rtVia(o.p) + '</span>';
       var st_ = ' style="left:' + o.q[0].toFixed(0) + 'px;top:' + o.q[1].toFixed(0) + 'px"';
-      var img = '<img class="vg-ic" src="assets/icones/colibri-loja.svg?v=4.28" alt="" width="220" height="162">';
-      return o.p.atual ? '<span class="vg-loja atual"' + st_ + '>' + img + '</span><span class="vg-lbl atual ' + lado2 + '"' + st_ + '>' + corpo + '</span>' :
-        '<a class="vg-loja ' + lado2 + '" href="#/stores/' + slug(o.p.loja) + '" data-vg="' + esc(o.p.area) + '" aria-label="Open ' + esc(o.p.loja) + ', rated ' + esc(rtVia(o.p).replace(/<[^>]+>/g, '').trim()) + '"' + st_ + '>' + img + '<span class="vg-tip">' + corpo + '</span></a>';
+      return o.p.atual ? '<span class="vg-lbl atual ' + lado2 + '"' + st_ + '>' + corpo + '</span>' :
+        '<a class="vg-lbl ' + lado2 + '" href="#/stores/' + slug(o.p.loja) + '" data-vg="' + esc(o.p.area) + '" aria-label="Open ' + esc(o.p.loja) + '"' + st_ + '>' + corpo + '</a>';
     }).join('');
     el.innerHTML = svg + rotulos +
       cidade(v.de, fimA, pt(linha[Math.min(4, linha.length - 1)])) + cidade(v.ate, fimB, pt(linha[Math.max(0, linha.length - 5)])) +
@@ -1196,7 +1193,7 @@
     var feitos = $$('.vg-lbl.atual', el).map(function (e) { return e.getBoundingClientRect(); });
     function mal(r) { return r.left < caixa.left + 2 || r.right > caixa.right - 2 || r.top < caixa.top + 2 || r.bottom > caixa.bottom - 2 || feitos.some(function (f) { return r.left < f.right + 4 && f.left < r.right + 4 && r.top < f.bottom + 2 && f.top < r.bottom + 2; }); }
     var TROCA = { dir: 'esq', esq: 'dir', acima: 'abaixo', abaixo: 'acima' };
-    $$('.vg-lbl:not(.atual)', el).forEach(function (e) { // (no neighbour labels since v4.28; kept for safety)
+    $$('.vg-lbl:not(.atual)', el).forEach(function (e) {
       if (mal(e.getBoundingClientRect())) {
         var l2 = ['dir', 'esq', 'acima', 'abaixo'].filter(function (c) { return e.classList.contains(c); })[0];
         e.classList.replace(l2, TROCA[l2]);
