@@ -420,8 +420,8 @@
     function antes(v) { return semComp ? 'History starts in December 2023' : v + ' ' + antTxt; }
     var eq = equipa();
 
-    // Opening band: a real Colibri store photo (the chosen store, or Grândola for all) behind the headline numbers
-    var capa = st.area && fotoLoja(st.area) ? fotoLoja(st.area).src : 'assets/lojas/grandola.jpg?v=1';
+    // Opening band: a service area photo behind the headline numbers
+    var capa = 'assets/lojas/capa-overview.jpg?v=1'; // wide, high-resolution image made for this band
     var h = '<div class="page-head hero cover" style="' + fotoVar(capa) + '"><div class="cover-txt"><h1>Overview</h1><p class="meta">' + esc(areaTxt()) + ' · ' + periodoTxt(j) + ' · ' + eq.id + ' view</p>' +
       '<ul class="cover-facts"><li><b>' + (k.rating == null ? '–' : nf(k.rating, 1)) + '<i aria-hidden="true">★</i></b><span>Google rating</span></li><li><b>' + nf(k.total) + '</b><span>reviews</span></li><li><b>' + nf(k.neg) + '</b><span>with 1–2 stars</span></li><li><b>' + nf(k.abertos) + '</b><span>to handle</span></li></ul></div>' +
       filtros({ area: true, exportar: true, organizar: true }) + '</div>';

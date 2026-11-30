@@ -1311,3 +1311,8 @@ body, .main { background: var(--canvas); }
 .w[data-wid="alertas"] .btn-view { padding: 0 10px; }
 .w[data-wid="alertas"] .btn-view { width: 30px; padding: 0; font-size: 0; display: grid; place-items: center; }
 .w[data-wid="alertas"] .btn-view::after { content: "›"; font-size: 20px; line-height: 1; margin-top: -2px; }
+/* v4.15 · imagem larga e nítida na faixa da Visão geral */
+.page-head.cover::before { background: linear-gradient(90deg, rgba(10, 18, 18, .72) 0%, rgba(10, 18, 18, .45) 42%, rgba(10, 18, 18, .08) 100%), var(--foto) center 62% / cover no-repeat; }
+@media (max-width: 720px) {
+  .page-head.cover::before { background: linear-gradient(180deg, rgba(10, 18, 18, .62) 0%, rgba(10, 18, 18, .55) 60%, rgba(10, 18, 18, .35) 100%), var(--foto) 72% 62% / cover no-repeat; }
+}
