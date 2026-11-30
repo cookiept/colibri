@@ -319,6 +319,60 @@
   function irArea(nome) { location.hash = '#/stores/' + slug(nome); }
 
   var ultimaRota = null, deLoja = null;
+
+  // Store to store on the map: the map stays, the highlight slides along the motorway to the new store,
+  // and the figures on the right count to their new values (Web Animations, so it ignores the page's no-animation class)
+  function fotoTroca() {
+    var m = $('scd-mapa'); if (!m) return null;
+    var pin = m.querySelector('.pin.atual');
+    return {
+      loja: m.dataset.loja, W: m.clientWidth, H: m.clientHeight,
+      pin: pin ? [+pin.getAttribute('cx'), +pin.getAttribute('cy')] : null,
+      nums: $$('.scd-score b, .scd-facts b').map(function (b) { return b.firstChild && b.firstChild.nodeType === 3 ? b.firstChild.nodeValue : null; }),
+      bars: $$('.scd-dist .bar i').map(function (i) { return i.style.width; })
+    };
+  }
+  function animarTroca(a) {
+    var m = $('scd-mapa'); if (!a || !m || !window.requestAnimationFrame) return;
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var DUR = 520, ease = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+    var velho = D.AREA_INFO[a.loja], novo = D.AREA_INFO[m.dataset.loja];
+    var linha = m.querySelector('.vg-svg .casco'), halo = m.querySelector('.vg-svg .halo'), pin = m.querySelector('.vg-svg .pin.atual'), lbl = m.querySelector('.vg-lbl.atual');
+    if (a.pin && velho && novo && velho.via === novo.via && a.W === m.clientWidth && a.H === m.clientHeight && linha && pin && linha.getPointAtLength) {
+      var fim = [+pin.getAttribute('cx'), +pin.getAttribute('cy')], L = linha.getTotalLength();
+      var perto = function (q) { var best = 0, bd = Infinity; for (var d = 0; d <= L; d += 1.5) { var pt_ = linha.getPointAtLength(d), e = (pt_.x - q[0]) * (pt_.x - q[0]) + (pt_.y - q[1]) * (pt_.y - q[1]); if (e < bd) { bd = e; best = d; } } return best; };
+      var s0 = perto(a.pin), s1 = perto(fim), t0 = null;
+      var por = function (x, y) { [halo, pin].forEach(function (c) { if (c) { c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1)); } }); };
+      if (lbl) lbl.style.opacity = '0';
+      por(a.pin[0], a.pin[1]);
+      var passo = function (ts) {
+        if (t0 == null) t0 = ts;
+        var k = Math.min(1, (ts - t0) / DUR), q = linha.getPointAtLength(s0 + (s1 - s0) * ease(k));
+        if (k < 1) { por(q.x, q.y); requestAnimationFrame(passo); }
+        else { por(fim[0], fim[1]); if (lbl) { lbl.style.opacity = ''; if (lbl.animate) lbl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }); } }
+      };
+      requestAnimationFrame(passo);
+    }
+    // Figures count from the old value to the new one, keeping the new formatting
+    var RX = /-?\d[\d,]*(\.\d+)?/;
+    $$('.scd-score b, .scd-facts b').forEach(function (b, i) {
+      var t = b.firstChild, velhoTxt = a.nums[i];
+      if (!t || t.nodeType !== 3 || velhoTxt == null) return;
+      var novoTxt = t.nodeValue, mn = novoTxt.match(RX), mv = velhoTxt.match(RX);
+      if (!mn || !mv) return;
+      var v1 = parseFloat(mn[0].replace(/,/g, '')), v0 = parseFloat(mv[0].replace(/,/g, '')), dec = mn[1] ? mn[1].length - 1 : 0, tt = null;
+      if (v0 === v1) return;
+      var conta = function (ts) {
+        if (tt == null) tt = ts;
+        var k = Math.min(1, (ts - tt) / DUR), v = v0 + (v1 - v0) * ease(k);
+        t.nodeValue = k < 1 ? novoTxt.replace(RX, nf(v, dec)) : novoTxt;
+        if (k < 1) requestAnimationFrame(conta);
+      };
+      requestAnimationFrame(conta);
+    });
+    $$('.scd-dist .bar i').forEach(function (i, n) { if (a.bars[n] != null && i.animate) i.animate([{ width: a.bars[n] }, { width: i.style.width }], { duration: DUR, easing: 'cubic-bezier(.65, 0, .35, 1)' }); });
+    $$('.scd-title, .scd-comp, .profile').forEach(function (e) { if (e.animate) e.animate([{ opacity: 0, transform: 'translateY(3px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' }); });
+  }
   function render() {
     var r = rota();
     var chave = r.p + '/' + (r.arg || '');
@@ -337,6 +391,7 @@
 
 
     var pg = $('page'), migalhas;
+    var antes = trocaLoja ? fotoTroca() : null;
     pg.classList.toggle('sem-anim', trocaLoja); if (trocaLoja) pg.classList.add('sem-trans');
     if (r.p === 'reviews') { pg.innerHTML = pgCasos(); migalhas = deLoja && st.area === deLoja ? [['Stores', '#/stores'], [deLoja, '#/stores/' + slug(deLoja)], ['Reviews']] : [['Reviews']]; ligarCasos(); }
     else if (r.p === 'alerts') { pg.innerHTML = pgAlertas(); migalhas = [['Alerts']]; ligarAlertas(); }
@@ -355,6 +410,7 @@
     if (trocaLoja) {
       ultimaRota = chave; pg.classList.remove('enter');
       crescer(pg);
+      animarTroca(antes);
       setTimeout(function () { pg.classList.remove('sem-trans'); }, 150);
     } else {
       if (chave !== ultimaRota) {
