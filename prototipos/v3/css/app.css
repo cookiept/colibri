@@ -1593,3 +1593,19 @@ a.viz:hover, a.viz.hl { border-color: var(--teal-300); background: var(--teal-50
 @media (max-width: 900px) {
   .handle-n { margin-left: 0; }
 }
+
+/* v4.27 · Larger type in filters, menus and toolbars (was 12–13px) */
+.select, .input { font-size: 14.5px; }
+.toolbar .select, .toolbar .input, .toolbar .dd-btn { height: 40px; }
+.toolbar .inline { font-size: 14px; }
+.input::placeholder { font-size: 14.5px; }
+.select.pill, .datas .input.pill { font-size: 15px; }
+.dd-opt, .dd-mini .dd-opt, .kv .dd-opt, .toolbar .dd-opt { font-size: 15px; }
+.dd-q { font-size: 15px; }
+.select.mini, .dd-btn.mini { font-size: 14px; }
+.dd-list { max-height: 380px; }
+
+/* v4.27 · To handle cell in words: "5 open" and "2 overdue" */
+.handle-n { font-family: inherit; font-size: 15.5px; font-weight: 600; white-space: nowrap; }
+.tbl-lojas .handle-age { font-size: 13.5px; }
+.tbl-lojas .handle-none { font-size: 14px; color: var(--muted); }
