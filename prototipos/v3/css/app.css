@@ -1092,3 +1092,23 @@ body, .main { background: var(--canvas); }
 .tt tbody tr { transition: background-color .15s ease; }
 .tt tbody tr:hover td { background: #FAF9F7; }
 .mini-bars .mb[data-tip]:hover::after, .icon-btn.round[data-tip]:hover::after, .icon-btn.round[data-tip]:focus-visible::after { background: #FFFFFF; color: var(--ink); box-shadow: 0 0 0 1px var(--card-line), 0 10px 28px -6px rgba(20, 18, 16, .18); border-radius: 10px; }
+
+/* v4.4 · marco quilométrico (autoestrada em cima, km em baixo) */
+.marco { display: inline-flex; flex-direction: column; flex: none; min-width: 32px; padding: 2px; background: #FFFFFF; border: 1px solid #9AA1AA; border-radius: 4px; box-shadow: 0 1px 1px rgba(20, 20, 20, .06); line-height: 1; text-align: center; vertical-align: middle; font-variant-numeric: tabular-nums; }
+.marco b { display: block; background: var(--via); color: #FFFFFF; font-size: 10px; font-weight: 700; letter-spacing: .02em; padding: 3px 3px 2px; border-radius: 2px; }
+.marco span { display: block; color: var(--ink); font-size: 11px; font-weight: 700; padding: 3px 3px 1px; }
+.marco.lg { min-width: 42px; padding: 3px; border-radius: 5px; }
+.marco.lg b { font-size: 12px; padding: 4px 4px 3px; border-radius: 3px; }
+.marco.lg span { font-size: 14px; padding: 4px 4px 1px; }
+.loja-cell { display: flex; align-items: center; gap: 12px; }
+.loja-cell .strong { display: block; }
+/* v4.4 · datas à escolha (de/até) ao lado do período */
+.datas { display: inline-flex; align-items: center; gap: 6px; }
+.datas .input.pill { height: 44px; border-radius: 999px; padding: 0 14px; font-size: 14px; font-weight: 500; background: #FFFFFF; border-color: var(--line-2); color: var(--ink); font-variant-numeric: tabular-nums; min-width: 0; width: 150px; }
+.datas .input.pill:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.datas-sep { color: var(--muted); }
+@media (max-width: 720px) {
+  .head-actions .datas { flex: 1 1 100%; order: 1; }
+  .head-actions > .head-sep, .head-actions > #pf-exportar, .head-actions > #pf-organizar { order: 2; }
+  .datas .input.pill { flex: 1 1 0; width: auto; }
+}

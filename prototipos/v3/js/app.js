@@ -88,7 +88,11 @@
   function vazio(titulo, texto, botao) {
     return '<div class="empty"><span class="empty-ic">' + ic('lupa') + '</span><h3>' + titulo + '</h3><p>' + texto + '</p>' + (botao ? '<button type="button" class="btn btn-outline" data-limpar>' + botao + '</button>' : '') + '</div>';
   }
-  function via(v) { return '<span class="via" title="Motorway ' + v + '">' + v + '</span>'; }
+  // Marco quilométrico como o da estrada: autoestrada em cima (azul), km em baixo (branco)
+  function marco(info, grande) {
+    var km = String(info.km).replace(/^km\s*/, '');
+    return '<span class="marco' + (grande ? ' lg' : '') + '" role="img" aria-label="Motorway ' + info.via + ', km ' + km + '" title="' + info.via + ', km ' + km + '"><b>' + info.via + '</b><span>' + km + '</span></span>';
+  }
   function nEstrelas(n) { return n === 1 ? '1 star' : n + ' stars'; }
 
   // ---------- transições ----------
@@ -123,7 +127,7 @@
 
   // ---------- estado ----------
   var st = {
-    periodo: 3, area: '',
+    periodo: 3, area: '', datas: { de: '2026-11-23', ate: '2026-11-29' },
     casos: { q: '', estrelas: '', lingua: '', tema: '', foco: '', agrupar: 'estado' },
     abertos: {}, mostrar: {}, voz: 0, drawer: null, actTipo: '', alertTipo: '', original: false,
     areasF: { q: '', via: '', servico: '', abertos: '', ordem: 'neg' },
@@ -136,11 +140,35 @@
   function isResp(x) { return x.respondido || !!respondidoAgora[x.id]; }
   function isNeg(x) { return x.sentimento === 'negative'; }
 
-  function janela() { var ate = 23, desde = 24 - st.periodo; return { desde: desde, ate: ate, pDesde: desde - st.periodo, pAte: desde - 1 }; }
-  function periodoTxt(j) { return st.periodo === 1 ? 'November 2026' : mesTxt(j.desde, mesDe(j.desde).getFullYear() !== mesDe(j.ate).getFullYear()) + '–' + mesTxt(j.ate, true); }
-  function filtrar(desde, ate, area) {
+  // Period window. Months drive the monthly charts; day numbers (d0..d1, previous p0..p1) drive every count,
+  // so a custom date range ('Custom dates', st.periodo = DATAS) works to the day.
+  var DATAS = 0, DATA_MIN = '2023-12-01', DATA_MAX = '2026-11-30';
+  function lerData(t) { var a = String(t).split('-'); return new Date(+a[0], +a[1] - 1, +a[2]); }
+  function isoData(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function mesIdx(d) { return (d.getFullYear() - 2024) * 12 + d.getMonth() - 11; }
+  function janela() {
+    if (st.periodo === DATAS) {
+      var a = lerData(st.datas.de), b = lerData(st.datas.ate), d0 = diaN(a), d1 = diaN(b), n = d1 - d0 + 1;
+      var de = mesIdx(a), ate2 = mesIdx(b), nm = ate2 - de + 1;
+      return { desde: de, ate: ate2, pDesde: de - nm, pAte: de - 1, d0: d0, d1: d1, p0: d0 - n, p1: d0 - 1, n: n, datas: true };
+    }
+    var ate = 23, desde = 24 - st.periodo, ini = mesDe(desde), fim = mesDe(ate + 1);
+    var z0 = diaN(ini), z1 = diaN(fim) - 1, zp = diaN(mesDe(desde - st.periodo));
+    return { desde: desde, ate: ate, pDesde: desde - st.periodo, pAte: desde - 1, d0: z0, d1: z1, p0: zp, p1: z0 - 1 };
+  }
+  function semComparacao(j) { return st.periodo === SEM_COMP || (!!j.datas && j.p0 < diaN(lerData(DATA_MIN))); }
+  function diaTxt(d, ano) { return d.getDate() + ' ' + MES[d.getMonth()] + (ano ? ' ' + d.getFullYear() : ''); }
+  function periodoTxt(j) {
+    if (j.datas) {
+      var a = lerData(st.datas.de), b = lerData(st.datas.ate);
+      return j.n === 1 ? diaTxt(a, true) : diaTxt(a, a.getFullYear() !== b.getFullYear()) + '–' + diaTxt(b, true);
+    }
+    return st.periodo === 1 ? 'November 2026' : mesTxt(j.desde, mesDe(j.desde).getFullYear() !== mesDe(j.ate).getFullYear()) + '–' + mesTxt(j.ate, true);
+  }
+  function diaDe(x) { if (x._d == null) x._d = diaN(dataDe(x)); return x._d; }
+  function filtrar(d0, d1, area) {
     area = area === undefined ? st.area : area;
-    return D.MENCOES.filter(function (x) { return x.m >= desde && x.m <= ate && (!area || x.area === area); });
+    return D.MENCOES.filter(function (x) { var d = diaDe(x); return d >= d0 && d <= d1 && (!area || x.area === area); });
   }
   function areaTxt() { return st.area ? st.area : 'All 35 stores'; }
   var SEM_COMP = 36; // 'Last 3 years' is the whole history, so there is nothing to compare with
@@ -163,7 +191,7 @@
 
   // Variação entre dois valores. bomSobe: true se subir é bom; null se for neutro.
   function delta(a, b, bomSobe, tipo) {
-    if (st.periodo === SEM_COMP || a == null || b == null || (tipo === 'rel' && b === 0)) return { cls: 'flat', txt: 'no comparison', v: 0 };
+    if (semComparacao(janela()) || a == null || b == null || (tipo === 'rel' && b === 0)) return { cls: 'flat', txt: 'no comparison', v: 0 };
     var v = tipo === 'rel' ? (a - b) / b * 100 : a - b;
     var lim = tipo === 'dec' ? 0.05 : 0.5;
     if (Math.abs(v) < lim) return { cls: 'flat', txt: 'no change', v: 0 };
@@ -313,9 +341,10 @@
   // Filtros no cabeçalho de cada página (pílulas)
   function filtros(o) {
     o = o || {};
-    var per = [[1, 'Last month'], [3, 'Last 3 months'], [6, 'Last 6 months'], [12, 'Last 12 months'], [SEM_COMP, 'Last 3 years']];
+    var per = [[1, 'Last month'], [3, 'Last 3 months'], [6, 'Last 6 months'], [12, 'Last 12 months'], [SEM_COMP, 'Last 3 years'], [DATAS, 'Custom dates']];
     return '<div class="head-actions">' +
       '<label class="sr" for="pf-periodo">Period</label><select class="select pill" id="pf-periodo">' + per.map(function (p) { return '<option value="' + p[0] + '"' + (p[0] === st.periodo ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select>' +
+      (st.periodo === DATAS ? '<span class="datas" role="group" aria-label="Custom dates"><label class="sr" for="pf-de">From</label><input type="date" class="input pill" id="pf-de" min="' + DATA_MIN + '" max="' + DATA_MAX + '" value="' + st.datas.de + '"><span class="datas-sep" aria-hidden="true">–</span><label class="sr" for="pf-ate">To</label><input type="date" class="input pill" id="pf-ate" min="' + DATA_MIN + '" max="' + DATA_MAX + '" value="' + st.datas.ate + '"></span>' : '') +
       (o.area ? '<label class="sr" for="pf-area">Store</label><select class="select pill" id="pf-area"><option value="">All stores</option>' + D.AREAS.map(function (a) { return '<option' + (a === st.area ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select>' : '') +
       (o.exportar || o.organizar ? '<span class="head-sep" aria-hidden="true"></span>' : '') +
       (o.exportar ? '<button type="button" class="btn btn-dark pill" id="pf-exportar">' + ic('exportar') + 'Export to PowerPoint</button>' : '') +
@@ -324,6 +353,19 @@
   }
   function ligarFiltros() {
     if ($('pf-periodo')) $('pf-periodo').onchange = function (e) { st.periodo = +e.target.value; st.voz = 0; render(); };
+    function data(id, campo) {
+      if (!$(id)) return;
+      $(id).onchange = function (e) {
+        var v = e.target.value;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { e.target.value = st.datas[campo]; return; }
+        if (v < DATA_MIN) v = DATA_MIN; if (v > DATA_MAX) v = DATA_MAX;
+        st.datas[campo] = v;
+        // A single day is From = To; if the range is turned around, move the other end with it
+        if (st.datas.de > st.datas.ate) { if (campo === 'de') st.datas.ate = v; else st.datas.de = v; }
+        st.voz = 0; render();
+      };
+    }
+    data('pf-de', 'de'); data('pf-ate', 'ate');
     if ($('pf-area')) $('pf-area').onchange = function (e) { st.area = e.target.value; st.voz = 0; render(); };
     if ($('pf-exportar')) $('pf-exportar').onclick = exportarPptx;
   }
@@ -336,11 +378,11 @@
   }
 
   function pgVisao() {
-    var j = janela(), semComp = st.periodo === SEM_COMP;
-    var rows = filtrar(j.desde, j.ate), prev = filtrar(j.pDesde, j.pAte);
+    var j = janela(), semComp = semComparacao(j);
+    var rows = filtrar(j.d0, j.d1), prev = filtrar(j.p0, j.p1);
     var k = indicadores(rows), kp = indicadores(prev);
     var neg = rows.filter(isNeg), negPrev = prev.filter(isNeg);
-    var antTxt = st.periodo === 1 ? 'in October' : 'in ' + mesTxt(j.pDesde) + '–' + mesTxt(j.pAte);
+    var antTxt = j.datas ? (j.n === 1 ? 'the day before' : 'in the previous ' + j.n + ' days') : st.periodo === 1 ? 'in October' : 'in ' + mesTxt(j.pDesde) + '–' + mesTxt(j.pAte);
     function antes(v) { return semComp ? 'History starts in December 2023' : v + ' ' + antTxt; }
     var eq = equipa();
 
@@ -352,7 +394,7 @@
     var maxM = Math.max.apply(null, [1].concat(porMes));
     // Monthly totals are discrete counts, so columns (not a line). The selected period is the dark part.
     var barras = '<div class="mini-bars" role="img" aria-label="1–2 star reviews per month: ' + meses.map(function (m, i) { return mesTxt(m, true) + ' ' + porMes[i]; }).join(', ') + '">' + meses.map(function (m, i) {
-      return '<div class="mb" data-tip="' + mesTxt(m, true) + ' · ' + porMes[i] + '"><span class="b' + (m >= j.desde ? ' on' : '') + '" style="height:0" data-h="' + Math.max(4, porMes[i] / maxM * 100).toFixed(1) + '%"></span><span class="l">' + (i % 2 === 0 ? mesTxt(m) : '&nbsp;') + '</span></div>';
+      return '<div class="mb" data-tip="' + mesTxt(m, true) + ' · ' + porMes[i] + '"><span class="b' + (m >= j.desde && m <= j.ate ? ' on' : '') + '" style="height:0" data-h="' + Math.max(4, porMes[i] / maxM * 100).toFixed(1) + '%"></span><span class="l">' + (i % 2 === 0 ? mesTxt(m) : '&nbsp;') + '</span></div>';
     }).join('') + '</div>';
     var W = {};
     snap = { j: j, k: k, kp: kp, antTxt: antTxt, semComp: semComp, meses: meses, porMes: porMes };
@@ -431,7 +473,7 @@
     var lado = '<aside class="signal-side"><h4>Also this period</h4>' + (outrosSinais.length ? lista : '<p class="empty-line">Nothing else stood out.</p>') + '</aside>';
     if (sinalAtual) {
       var c = sinalAtual;
-      var dRat = delta(mediaEstrelas(filtrar(j.desde, j.ate, c.a)), mediaEstrelas(filtrar(j.pDesde, j.pAte, c.a)), true, 'dec');
+      var dRat = delta(mediaEstrelas(filtrar(j.d0, j.d1, c.a)), mediaEstrelas(filtrar(j.p0, j.p1, c.a)), true, 'dec');
       frase = '1–2 star reviews about ' + c.t.nome.toLowerCase() + ' at ' + c.a + ' went from ' + c.np + ' to ' + c.n + ' compared with the previous period' +
         (dRat.cls === 'bad' ? ', and the store\'s Google rating fell ' + nf(Math.abs(dRat.v), 1) + ' points.' : '.');
       sig = '<article class="panel signal" aria-labelledby="t-sinal"><div class="signal-main"><div class="signal-top"><p class="eyebrow">What changed</p><h3 id="t-sinal">' + esc(c.t.curto) + ' at ' + esc(c.a) + '</h3><p class="lead">' + esc(frase) + '</p></div>' +
@@ -676,7 +718,7 @@
   // ======================================================================
   function pgCasos() {
     var j = janela();
-    var base = filtrar(j.desde, j.ate);
+    var base = filtrar(j.d0, j.d1);
     var abertos = base.filter(porTratar).length;
     var c = st.casos;
     function opt(v, l, sel) { return '<option value="' + esc(v) + '"' + (v === sel ? ' selected' : '') + '>' + esc(l) + '</option>'; }
@@ -702,7 +744,7 @@
   ];
   function desenharFaixa() {
     var el = $('todo-strip'); if (!el) return;
-    var j = janela(), base = filtrar(j.desde, j.ate);
+    var j = janela(), base = filtrar(j.d0, j.d1);
     el.innerHTML = '<p class="todo-title">To handle</p>' + FOCOS.map(function (o) {
       var n = base.filter(o.f).length, on = st.casos.foco === o.id;
       return '<button type="button" class="todo-stat' + (on ? ' on' : '') + (o.bad && n ? ' bad' : '') + '" data-foco="' + o.id + '" aria-pressed="' + on + '"><span class="k">' + o.k + '</span><b class="tnum">' + nf(n) + '</b><span class="s">' + o.s + '</span></button>';
@@ -716,7 +758,7 @@
     var j = janela(), c = st.casos, q = norm(c.q.trim());
     var foco = FOCOS.filter(function (o) { return o.id === c.foco; })[0];
     var EST = { low: function (n) { return n <= 2; }, '3': function (n) { return n === 3; }, high: function (n) { return n >= 4; } };
-    return filtrar(j.desde, j.ate).filter(function (x) {
+    return filtrar(j.d0, j.d1).filter(function (x) {
       return (!foco || foco.f(x)) && (!c.estrelas || EST[c.estrelas](x.estrelas)) && (!c.lingua || x.lingua === c.lingua) && (!c.tema || x.tema === c.tema) &&
         (!q || norm(x.texto + ' ' + (x.original || '') + ' ' + x.id + ' ' + x.area + ' ' + x.tema + ' ' + x.responsavel + ' ' + x.autor).indexOf(q) >= 0);
     });
@@ -894,7 +936,7 @@
   function linhasAreas() {
     var j = janela(), f = st.areasF, q = norm(f.q.trim());
     var linhas = D.AREAS.map(function (a) {
-      var rows = filtrar(j.desde, j.ate, a), prev = filtrar(j.pDesde, j.pAte, a);
+      var rows = filtrar(j.d0, j.d1, a), prev = filtrar(j.p0, j.p1, a);
       var k = indicadores(rows), kp = indicadores(prev);
       var neg = rows.filter(isNeg);
       var top = D.TEMAS.map(function (t) { return [t, neg.filter(function (x) { return x.tema === t.nome; }).length]; }).sort(function (p, q) { return q[1] - p[1]; })[0];
@@ -940,7 +982,7 @@
     var h = '<section class="panel"><div class="tbl-wrap"><table class="tbl" style="min-width:920px"><thead><tr><th>Store</th><th>Manager</th><th class="num">Reviews</th><th class="num">1–2★</th><th class="num">Google rating</th><th class="num">Replied</th><th class="num">To handle</th><th>Main topic</th></tr></thead><tbody>' +
       linhas.map(function (l) {
         var d = delta(l.k.neg, l.kp.neg, false, 'abs');
-        return '<tr class="row-link" data-area="' + esc(l.a) + '" tabindex="0"><td><span class="strong">' + esc(l.a) + '</span><span class="sub">' + via(l.info.via) + l.info.km + ' · ' + l.info.sentido + '</span></td>' +
+        return '<tr class="row-link" data-area="' + esc(l.a) + '" tabindex="0"><td><span class="loja-cell">' + marco(l.info) + '<span><span class="strong">' + esc(l.a) + '</span><span class="sub">' + l.info.sentido + '</span></span></span></td>' +
           '<td><span class="who-cell">' + avatar(l.info.gestor) + '<span>' + esc(l.info.gestor) + '</span></span></td>' +
           '<td class="num">' + nf(l.k.total) + '</td>' +
           '<td class="num"><span class="strong">' + nf(l.k.neg) + '</span> <span class="delta ' + d.cls + '">' + (d.cls === 'flat' ? '' : d.txt) + '</span></td>' +
@@ -952,7 +994,7 @@
 
     // Topics by store: a grid of counts, so a heatmap (one hue, darker = more)
     var areas = linhas.map(function (l) { return l.a; });
-    var neg = filtrar(j.desde, j.ate, '').filter(function (x) { return isNeg(x) && areas.indexOf(x.area) >= 0; });
+    var neg = filtrar(j.d0, j.d1, '').filter(function (x) { return isNeg(x) && areas.indexOf(x.area) >= 0; });
     var top = D.TEMAS.map(function (t) { return { t: t, n: neg.filter(function (x) { return x.tema === t.nome; }).length }; }).filter(function (x) { return x.n; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 7);
     var vals = areas.map(function (a) { return top.map(function (x) { return neg.filter(function (y) { return y.area === a && y.tema === x.t.nome; }).length; }); });
     var vmax = Math.max.apply(null, [1].concat([].concat.apply([], vals)));
@@ -984,7 +1026,7 @@
     var info = D.AREA_INFO[nome];
     if (!info) return '<section class="panel">' + vazio('Store not found', 'There is no store called ' + esc(nome) + '. The link may be old.', '') + '<p style="text-align:center;padding-bottom:28px"><a class="link" href="#/stores">Back to the 35 stores</a></p></section>';
     var j = janela();
-    var rows = filtrar(j.desde, j.ate, nome), prev = filtrar(j.pDesde, j.pAte, nome);
+    var rows = filtrar(j.d0, j.d1, nome), prev = filtrar(j.p0, j.p1, nome);
     var k = indicadores(rows), kp = indicadores(prev);
     var neg = rows.filter(isNeg);
     var marca = mk(nome);
@@ -993,11 +1035,11 @@
     var pend = rows.filter(porTratar).sort(function (a, b) { return ORDEM_GRAV[a.gravidade] - ORDEM_GRAV[b.gravidade] || dataDe(b) - dataDe(a); });
 
     var h = '<div class="area-top"><a class="link back" href="#/stores">' + ic('voltar') + 'Stores</a>' + filtros() + '</div><div class="profile"><aside class="profile-side">' +
-      '<div class="area-mark" aria-hidden="true">' + esc(marca) + '</div><h1>' + esc(nome) + '</h1><p class="role">' + via(info.via) + esc(info.area) + ' service area · ' + info.km + '</p>' +
+      '<div class="area-mark" aria-hidden="true">' + esc(marca) + '</div><h1>' + esc(nome) + '</h1><p class="role">' + esc(info.area) + ' service area</p>' +
       '<div class="actions"><button type="button" class="btn btn-primary btn-block" id="a-casos">View store reviews</button><a class="btn btn-outline btn-block" href="#/stores">Compare with other stores</a></div>' +
       '<dl class="facts">' +
       '<div><dt>Google profile</dt><dd>Colibri ' + esc(nome) + '</dd></div>' +
-      '<div><dt>Motorway</dt><dd>' + via(info.via) + info.km + '</dd></div>' +
+      '<div><dt>Motorway</dt><dd>' + marco(info, true) + '</dd></div>' +
       '<div><dt>Direction</dt><dd>' + info.sentido + '</dd></div>' +
       '<div><dt>Manager</dt><dd>' + avatar(info.gestor) + esc(info.gestor) + '</dd></div>' +
       '<div><dt>Services</dt><dd>' + info.servicos.map(function (s) { return '<span class="badge">' + esc(s) + '</span>'; }).join('') + '</dd></div>' +
@@ -1024,7 +1066,7 @@
       '</div></section>';
 
     // Temas vs. média
-    var todasNeg = filtrar(j.desde, j.ate, '').filter(isNeg);
+    var todasNeg = filtrar(j.d0, j.d1, '').filter(isNeg);
     var temas = D.TEMAS.map(function (t) {
       return { t: t, n: neg.filter(function (x) { return x.tema === t.nome; }).length, avg: todasNeg.filter(function (x) { return x.tema === t.nome; }).length / D.AREAS.length };
     }).filter(function (x) { return x.n || x.avg >= 1; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 6);

@@ -19,7 +19,7 @@ Abrir `index.html` no browser (funciona com duplo clique, sem servidor). Também
 | Ficha da loja | `#/stores/<nome>` | Área de serviço, autoestrada, sentido, gestor, aviso de descida de nota, avaliações por tratar, resumo, temas face à média das 35 lojas, evolução mensal, avaliações recentes |
 | Fontes | `#/sources` | Google ligado (sincronização às 02:00), Jira e redes sociais para mais tarde; como funciona o MVP; o que cada API dá; carregar o histórico exportado pela agência; como as avaliações são lidas (tema, sentimento, tradução, gravidade, privacidade) |
 
-O período (incluindo "Last 3 years", todo o histórico, sem comparação) e a loja escolhidos no topo aplicam-se a todos os ecrãs.
+O período (incluindo "Last 3 years", todo o histórico, sem comparação, e "Custom dates", um dia ou um intervalo de/até comparado com os mesmos dias imediatamente antes) e a loja escolhidos no topo aplicam-se a todos os ecrãs.
 
 ## Regras dos alertas
 
