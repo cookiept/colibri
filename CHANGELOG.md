@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.19): mais fotos de lojas Colibri. Seixal e Montemor passam a ter foto própria; Palmela, Alcácer do Sal, Almodôvar, Oeiras e Estremoz deixam de repetir fotos de outras lojas (só Feira e Penafiel ainda repetem).
 - v3 (v4.18): nas Reviews, abrir e fechar um grupo (New, In review, etc.) passa a expandir e recolher as linhas, em vez de as fazer aparecer com fade.
 - v3 (v4.17): ao clicar num campo de data, os números deixam de ficar destacados a azul.
 - v3 (v4.16): subidas e descidas passam a seta e valor pequenos no canto superior do número (verde quando é bom, vermelho quando é mau, cinzento quando é neutro), em vez de pílulas; na Visão geral, na lista de lojas e no resumo de cada loja.

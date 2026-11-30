@@ -80,9 +80,11 @@
   var COM_FOTO = {}; D.AREAS.forEach(function (a) { COM_FOTO[D.AREA_INFO[a].gestor] = true; });
   function fotoGestor(nome) { return 'assets/gestores/' + semAcentos(nome).replace(/\s+/g, '-') + '.jpg?v=2'; }
   // Store photos (from the Colibri website). Areas without their own photo reuse one where no store name shows, labelled as such.
-  var FOTO_PROPRIA = { 'Aveiras': 'aveiras', 'Santarém': 'santarem', 'Pombal': ['pombal-1', 'pombal-2'], 'Antuã': 'antua', 'Grândola': 'grandola', 'Barcelos': 'barcelos' };
-  var FOTO_OUTRA = { 'Leiria': 'escultura', 'Condeixa': 'projeto', 'Mealhada': 'maia', 'Feira': 'pombal-1', 'Seixal': 'aveiras', 'Palmela': 'escultura',
-    'Alcácer do Sal': 'projeto', 'Almodôvar': 'maia', 'Penafiel': 'pombal-1', 'Oeiras': 'aveiras', 'Montemor': 'escultura', 'Estremoz': 'projeto' };
+  var FOTO_PROPRIA = { 'Aveiras': 'aveiras', 'Santarém': 'santarem', 'Pombal': ['pombal-1', 'pombal-2'], 'Antuã': 'antua', 'Grândola': 'grandola', 'Barcelos': 'barcelos',
+    'Seixal': 'seixal', 'Montemor': 'montemor' };
+  // Stores without a photo of their own borrow one of another Colibri store (each used once, except Feira and Penafiel for now)
+  var FOTO_OUTRA = { 'Leiria': 'escultura', 'Condeixa': 'projeto', 'Mealhada': 'maia', 'Palmela': 'monte-redondo', 'Alcácer do Sal': 'arcos',
+    'Almodôvar': 'casa-alentejana', 'Oeiras': 'aljustrel', 'Estremoz': 'vendas-novas', 'Feira': 'pombal-1', 'Penafiel': 'projeto' };
   function fotoLoja(nome) {
     var a = D.AREA_INFO[nome].area, f = FOTO_PROPRIA[a], propria = !!f;
     if (!f) f = FOTO_OUTRA[a];
