@@ -232,10 +232,10 @@
     charts.push(c);
     return c;
   }
-  var EIXO = { axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: '#8F8D8A', fontSize: 11 } };
+  var EIXO = { axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: '#8F8D8A', fontSize: 12 } };
   var GRELHA = { splitLine: { lineStyle: { color: '#F1EFEB' } } };
   // Tooltips as small white cards, like the rest of the interface
-  var TOOLTIP = { backgroundColor: '#FFFFFF', borderColor: '#E6E3DE', borderWidth: 1, padding: [8, 12], textStyle: { color: '#1E1E1E', fontSize: 12, fontFamily: 'Noto Sans, system-ui, sans-serif' }, extraCssText: 'border-radius:12px;box-shadow:0 10px 28px -6px rgba(20,18,16,.18)' };
+  var TOOLTIP = { backgroundColor: '#FFFFFF', borderColor: '#E6E3DE', borderWidth: 1, padding: [8, 12], textStyle: { color: '#1E1E1E', fontSize: 13, fontFamily: 'Noto Sans, system-ui, sans-serif' }, extraCssText: 'border-radius:12px;box-shadow:0 10px 28px -6px rgba(20,18,16,.18)' };
   function meses12() { var a = []; for (var m = 12; m <= 23; m++) a.push(m); return a; }
 
   // ---------- alerts: what the nightly job sends ----------
@@ -318,9 +318,14 @@
   }
   function irArea(nome) { location.hash = '#/stores/' + slug(nome); }
 
-  var ultimaRota = null;
+  var ultimaRota = null, deLoja = null;
   function render() {
     var r = rota();
+    var chave = r.p + '/' + (r.arg || '');
+    // Moving from one store to another (e.g. from the map) swaps the content in place: no fade, no scroll jump
+    var trocaLoja = r.p === 'stores' && !!r.arg && !!ultimaRota && /^stores\/./.test(ultimaRota) && chave !== ultimaRota;
+    // Reviews opened from a store page keep that store in the breadcrumb
+    if (r.p === 'reviews') { if (ultimaRota && /^stores\/./.test(ultimaRota)) deLoja = ultimaRota.slice(7); } else deLoja = null;
     charts.forEach(function (c) { c.dispose(); }); charts = [];
     fecharMenu();
 
@@ -332,7 +337,8 @@
 
 
     var pg = $('page'), migalhas;
-    if (r.p === 'reviews') { pg.innerHTML = pgCasos(); migalhas = [['Reviews']]; ligarCasos(); }
+    pg.classList.toggle('sem-anim', trocaLoja); if (trocaLoja) pg.classList.add('sem-trans');
+    if (r.p === 'reviews') { pg.innerHTML = pgCasos(); migalhas = deLoja && st.area === deLoja ? [['Stores', '#/stores'], [deLoja, '#/stores/' + slug(deLoja)], ['Reviews']] : [['Reviews']]; ligarCasos(); }
     else if (r.p === 'alerts') { pg.innerHTML = pgAlertas(); migalhas = [['Alerts']]; ligarAlertas(); }
     else if (r.p === 'stores' && r.arg) { pg.innerHTML = pgArea(r.arg); migalhas = [['Stores', '#/stores'], [r.arg]]; ligarArea(r.arg); }
     else if (r.p === 'stores') { pg.innerHTML = pgAreas(); migalhas = [['Stores']]; ligarAreas(); }
@@ -346,12 +352,17 @@
     }).join('');
     document.title = migalhas[migalhas.length - 1][0] + ' · Colibri · Google reviews';
 
-    var chave = r.p + '/' + (r.arg || '');
-    if (chave !== ultimaRota) {
-      window.scrollTo(0, 0); ultimaRota = chave;
-      pg.classList.remove('enter'); void pg.offsetWidth; pg.classList.add('enter');
+    if (trocaLoja) {
+      ultimaRota = chave; pg.classList.remove('enter');
+      crescer(pg);
+      setTimeout(function () { pg.classList.remove('sem-trans'); }, 150);
+    } else {
+      if (chave !== ultimaRota) {
+        window.scrollTo(0, 0); ultimaRota = chave;
+        pg.classList.remove('enter'); void pg.offsetWidth; pg.classList.add('enter');
+      }
+      crescer(pg);
     }
-    crescer(pg);
     if (st.drawer) desenharGaveta();
   }
 
@@ -477,7 +488,7 @@
       return { t: t, n: n, d: n - np, med: mediaEstrelas(todas) };
     }).filter(function (x) { return x.n > 0; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 5);
     var colT = '<section class="col"><div class="col-head"><h2>Topics</h2><a class="link-u" href="#/reviews">View reviews</a></div><table class="tt"><thead><tr><th>Topic</th><th class="num" title="Driver NPS from the VoC survey">VoC NPS</th><th class="num">1–2★</th></tr></thead><tbody>' + temas.map(function (x) {
-      var d = semComp ? (x.med == null ? '' : 'Avg ' + nf(x.med, 1) + ' ★') : x.d === 0 ? 'No change' : (x.d > 0 ? '↑ ' : '↓ ') + Math.abs(x.d) + ' vs. prev.';
+      var d = semComp ? (x.med == null ? '' : 'Avg ' + nf(x.med, 1) + ' ★') : x.d === 0 ? 'No change' : (x.d > 0 ? '↑ ' + x.d + ' more' : '↓ ' + Math.abs(x.d) + ' fewer');
       return '<tr data-tema="' + esc(x.t.nome) + '" tabindex="0"><td><span class="tt-name"><span class="ic-circle t-' + x.t.icone + '">' + ic(x.t.icone) + '</span><span><b>' + esc(x.t.curto) + '</b><span class="' + (semComp ? '' : x.d > 0 ? 'bad' : x.d < 0 ? 'good' : '') + '">' + d + '</span></span></span></td><td class="num">' + (x.t.nps == null ? '–' : x.t.nps) + '</td><td class="num strong">' + x.n + '</td></tr>';
     }).join('') + '</tbody></table><p class="col-note">Google reviews next to the VoC survey drivers</p></section>';
     W.lojas = colA; W.respostas = colG; W.temas = colT;
@@ -592,8 +603,8 @@
     chart($('ch-rating'), {
       grid: { left: 24, right: 14, top: 12, bottom: 24 },
       tooltip: Object.assign({ trigger: 'axis', valueFormatter: function (v) { return v == null ? '–' : nf(v, 2) + ' out of 5'; } }, TOOLTIP),
-      xAxis: Object.assign({ type: 'category', boundaryGap: false, data: meses.map(function (m) { return mesTxt(m); }) }, EIXO, { axisLabel: { color: '#8F8D8A', fontSize: 11, interval: 2, margin: 8 } }),
-      yAxis: { type: 'value', min: yMin, max: yMax, interval: 0.5, axisLabel: { color: '#8F8D8A', fontSize: 10, inside: false, margin: 4, formatter: function (v) { return nf(v, 1); } }, splitLine: { lineStyle: { color: '#ECE9E4' } } },
+      xAxis: Object.assign({ type: 'category', boundaryGap: false, data: meses.map(function (m) { return mesTxt(m); }) }, EIXO, { axisLabel: { color: '#8F8D8A', fontSize: 12, interval: 2, margin: 8 } }),
+      yAxis: { type: 'value', min: yMin, max: yMax, interval: 0.5, axisLabel: { color: '#8F8D8A', fontSize: 11, inside: false, margin: 4, formatter: function (v) { return nf(v, 1); } }, splitLine: { lineStyle: { color: '#ECE9E4' } } },
       series: [{
         type: 'line', smooth: 0.2, smoothMonotone: 'x', data: serie, symbol: 'none', connectNulls: true,
         markArea: iSel >= 0 ? { silent: true, itemStyle: { color: 'rgba(0,85,85,.06)' }, data: [[{ xAxis: iSel }, { xAxis: meses.length - 1 }]] } : undefined,
@@ -614,10 +625,10 @@
         grid: { left: 30, right: 22, top: 48, bottom: 22 },
         tooltip: Object.assign({ trigger: 'axis' }, TOOLTIP),
         xAxis: Object.assign({ type: 'category', boundaryGap: false, data: meses.map(function (m) { return mesTxt(m); }) }, EIXO),
-        yAxis: { type: 'value', min: 0, minInterval: 1, splitNumber: 3, axisLabel: { color: '#8F8D8A', fontSize: 10 }, splitLine: { lineStyle: { color: '#F1EFEB' } } },
+        yAxis: { type: 'value', min: 0, minInterval: 1, splitNumber: 3, axisLabel: { color: '#8F8D8A', fontSize: 11 }, splitLine: { lineStyle: { color: '#F1EFEB' } } },
         series: [
           { name: 'Store average', type: 'line', smooth: 0.2, smoothMonotone: 'x', data: sM, symbol: 'none', lineStyle: { width: 1.5, type: [4, 3], color: '#9A9895' },
-            markArea: iSel2 >= 0 ? { silent: true, itemStyle: { color: 'rgba(0,85,85,.06)' }, label: { show: true, position: 'insideTop', color: '#5E7F7F', fontSize: 10, formatter: 'Selected period' }, data: [[{ xAxis: iSel2 }, { xAxis: meses.length - 1 }]] } : undefined },
+            markArea: iSel2 >= 0 ? { silent: true, itemStyle: { color: 'rgba(0,85,85,.06)' }, label: { show: true, position: 'insideTop', color: '#5E7F7F', fontSize: 11, formatter: 'Selected period' }, data: [[{ xAxis: iSel2 }, { xAxis: meses.length - 1 }]] } : undefined },
           { name: c.a, type: 'line', smooth: 0.2, smoothMonotone: 'x', data: sA, symbol: 'circle', symbolSize: 7, showSymbol: false, lineStyle: { width: 2.5, color: '#C2362E' }, itemStyle: { color: '#C2362E' },
             areaStyle: window.echarts ? { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: 'rgba(194,54,46,.10)' }, { offset: 1, color: 'rgba(194,54,46,0)' }]) } : null,
             markPoint: { symbol: 'circle', symbolSize: 10, itemStyle: { color: '#C2362E', borderColor: '#FFFFFF', borderWidth: 2 }, label: { show: false }, data: [{ coord: [meses.length - 1, sA[sA.length - 1]] }] } },
@@ -635,7 +646,7 @@
       tooltip: Object.assign({ trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(30,30,30,.04)' } },
         formatter: function (ps) { var i = ps[0].dataIndex, t = resp[i] + sem[i]; return '<div style="opacity:.7;margin-bottom:4px">' + mesTxt(meses[i], true) + '</div>' + ps.map(function (p) { return p.marker + p.seriesName + ' <b style="margin-left:6px">' + p.value + '</b>'; }).join('<br>') + (t ? '<div style="margin-top:4px;opacity:.85">Reply rate <b>' + nf(resp[i] / t * 100) + '%</b></div>' : ''); } }, TOOLTIP),
       xAxis: Object.assign({ type: 'category', data: meses.map(function (m) { return mesTxt(m); }) }, EIXO),
-      yAxis: { type: 'value', splitNumber: 4, axisLabel: { color: '#8F8D8A', fontSize: 11 }, splitLine: { lineStyle: { color: '#F1EFEB' } } },
+      yAxis: { type: 'value', splitNumber: 4, axisLabel: { color: '#8F8D8A', fontSize: 12 }, splitLine: { lineStyle: { color: '#F1EFEB' } } },
       series: [
         { name: 'Replied', type: 'bar', stack: 't', barWidth: '52%', data: resp, itemStyle: { color: '#2E8B57', borderRadius: [0, 0, 4, 4], borderColor: '#FFFFFF', borderWidth: 1 } },
         { name: 'No reply', type: 'bar', stack: 't', data: sem, itemStyle: { color: '#E5807A', borderRadius: [4, 4, 0, 0], borderColor: '#FFFFFF', borderWidth: 1 } },
@@ -1340,7 +1351,7 @@
       grid: { left: 4, right: 12, top: 18, bottom: 4, containLabel: true },
       tooltip: Object.assign({ trigger: 'axis' }, TOOLTIP),
       xAxis: Object.assign({ type: 'category', boundaryGap: false, data: meses.map(function (m) { return mesTxt(m); }) }, EIXO),
-      yAxis: Object.assign({ type: 'value', min: 0, splitNumber: 3, axisLabel: { color: '#8F8D8A', fontSize: 11 } }, GRELHA),
+      yAxis: Object.assign({ type: 'value', min: 0, splitNumber: 3, axisLabel: { color: '#8F8D8A', fontSize: 12 } }, GRELHA),
       series: [
         { name: 'Store average', type: 'line', smooth: 0.35, smoothMonotone: 'x', data: sM, symbol: 'none', lineStyle: { width: 1.5, type: [4, 3], color: '#9A9895' } },
         { name: nome, type: 'line', smooth: 0.35, smoothMonotone: 'x', data: sA, symbol: 'circle', symbolSize: 6, lineStyle: { width: 2.5, color: '#005555' }, itemStyle: { color: '#FFFFFF', borderColor: '#005555', borderWidth: 2 },
@@ -1519,16 +1530,16 @@
     function cabecalho(sl, t, n) {
       sl.background = { color: 'FFFFFF' };
       sl.addText(t, { x: 0.6, y: 0.35, w: 9.5, h: 0.6, fontFace: F, fontSize: 24, bold: true, color: C.ink, margin: 0 });
-      sl.addText(sub, { x: 0.6, y: 0.92, w: 9.5, h: 0.35, fontFace: F, fontSize: 12, color: C.muted, margin: 0 });
+      sl.addText(sub, { x: 0.6, y: 0.92, w: 9.5, h: 0.35, fontFace: F, fontSize: 13, color: C.muted, margin: 0 });
       if (logo) sl.addImage({ data: logo.data, x: 11.45, y: 0.4, w: 1.3, h: 1.3 * logo.r });
-      sl.addText(String(n), { x: 12.2, y: 7.0, w: 0.6, h: 0.3, fontFace: F, fontSize: 9, color: C.muted, align: 'right', margin: 0 });
+      sl.addText(String(n), { x: 12.2, y: 7.0, w: 0.6, h: 0.3, fontFace: F, fontSize: 11, color: C.muted, align: 'right', margin: 0 });
     }
     function kpi(sl, x, titulo, valor, d, antes) {
       sl.addShape(pptx.ShapeType.roundRect, { x: x, y: 1.55, w: 3.9, h: 1.55, fill: { color: C.surf }, line: { color: C.surf }, rectRadius: 0.18 });
-      sl.addText(titulo, { x: x + 0.25, y: 1.7, w: 3.4, h: 0.3, fontFace: F, fontSize: 12, color: C.ink2, margin: 0 });
-      sl.addText([{ text: valor, options: { fontSize: 30, bold: true, color: C.ink } }, { text: '   ' + deltaTxt(d), options: { fontSize: 13, bold: true, color: deltaCor(d) } }],
+      sl.addText(titulo, { x: x + 0.25, y: 1.7, w: 3.4, h: 0.3, fontFace: F, fontSize: 13, color: C.ink2, margin: 0 });
+      sl.addText([{ text: valor, options: { fontSize: 30, bold: true, color: C.ink } }, { text: '   ' + deltaTxt(d), options: { fontSize: 14, bold: true, color: deltaCor(d) } }],
         { x: x + 0.25, y: 2.05, w: 3.4, h: 0.6, fontFace: F, margin: 0, valign: 'middle' });
-      sl.addText(antes, { x: x + 0.25, y: 2.68, w: 3.4, h: 0.3, fontFace: F, fontSize: 11, color: C.muted, margin: 0 });
+      sl.addText(antes, { x: x + 0.25, y: 2.68, w: 3.4, h: 0.3, fontFace: F, fontSize: 12, color: C.muted, margin: 0 });
     }
     var n = 1;
 
@@ -1537,7 +1548,7 @@
     if (logo) sl.addImage({ data: logo.data, x: 0.8, y: 0.8, w: 2.4, h: 2.4 * logo.r });
     sl.addText('Google reviews', { x: 0.8, y: 2.6, w: 11, h: 0.9, fontFace: F, fontSize: 40, bold: true, color: C.ink, margin: 0 });
     sl.addText('Overview · ' + sub, { x: 0.8, y: 3.5, w: 11, h: 0.5, fontFace: F, fontSize: 18, color: C.ink2, margin: 0 });
-    sl.addText('Google reviews of the 35 Colibri stores · ' + equipa().id + ' view · exported ' + dataLonga({ m: 23, dia: HOJE.getDate() }), { x: 0.8, y: 6.6, w: 11, h: 0.35, fontFace: F, fontSize: 11, color: C.muted, margin: 0 });
+    sl.addText('Google reviews of the 35 Colibri stores · ' + equipa().id + ' view · exported ' + dataLonga({ m: 23, dia: HOJE.getDate() }), { x: 0.8, y: 6.6, w: 11, h: 0.35, fontFace: F, fontSize: 12, color: C.muted, margin: 0 });
     sl.addShape(pptx.ShapeType.rect, { x: 0, y: 7.38, w: 13.33, h: 0.12, fill: { color: C.teal }, line: { color: C.teal } });
 
     // 2. Headline numbers and trends
@@ -1547,24 +1558,24 @@
     kpi(sl, 0.6, '1–2 star reviews', nf(k.neg), delta(k.neg, kp.neg, false, 'rel'), ant(nf(kp.neg)));
     kpi(sl, 4.72, 'Reviews', nf(k.total), delta(k.total, kp.total, null, 'rel'), ant(nf(kp.total)));
     kpi(sl, 8.84, 'Google rating', k.rating == null ? '–' : nf(k.rating, 1), delta(k.rating, kp.rating, true, 'dec'), nf(k.nReviews) + ' reviews' + (kp.rating == null || S.semComp ? '' : ' · ' + nf(kp.rating, 1) + ' ' + S.antTxt));
-    sl.addText('1–2 star reviews per month', { x: 0.6, y: 3.4, w: 6, h: 0.3, fontFace: F, fontSize: 13, bold: true, color: C.ink, margin: 0 });
+    sl.addText('1–2 star reviews per month', { x: 0.6, y: 3.4, w: 6, h: 0.3, fontFace: F, fontSize: 14, bold: true, color: C.ink, margin: 0 });
     sl.addChart(pptx.ChartType.bar, [{ name: '1–2 star reviews', labels: mesesTxt, values: S.porMes }], Object.assign({}, EIXOS,
       { x: 0.6, y: 3.75, w: 6, h: 3.1, barDir: 'col', barGapWidthPct: 45, chartColors: [C.teal], showLegend: false, showValue: false }));
-    sl.addText('Average Google rating per month', { x: 6.9, y: 3.4, w: 5.8, h: 0.3, fontFace: F, fontSize: 13, bold: true, color: C.ink, margin: 0 });
+    sl.addText('Average Google rating per month', { x: 6.9, y: 3.4, w: 5.8, h: 0.3, fontFace: F, fontSize: 14, bold: true, color: C.ink, margin: 0 });
     var rat = (S.rating || []).map(function (v) { return v == null ? 0 : v; });
     sl.addChart(pptx.ChartType.line, [{ name: 'Google rating', labels: mesesTxt, values: rat }], Object.assign({}, EIXOS,
       { x: 6.9, y: 3.75, w: 5.8, h: 3.1, chartColors: [C.teal], lineSize: 2, lineDataSymbol: 'none', showLegend: false, valAxisMinVal: 1, valAxisMaxVal: 5, valAxisMajorUnit: 1, valAxisLabelFormatCode: '0.0' }));
 
     // 3. Ratings, and which stores
     sl = pptx.addSlide(); cabecalho(sl, 'Ratings and stores', ++n);
-    sl.addText('Reviews by stars', { x: 0.6, y: 1.55, w: 5.8, h: 0.3, fontFace: F, fontSize: 13, bold: true, color: C.ink, margin: 0 });
+    sl.addText('Reviews by stars', { x: 0.6, y: 1.55, w: 5.8, h: 0.3, fontFace: F, fontSize: 14, bold: true, color: C.ink, margin: 0 });
     var di = S.dist.slice().reverse(); // 1 star at the bottom of the chart, 5 at the top
     sl.addChart(pptx.ChartType.bar, [{ name: 'Reviews', labels: di.map(function (d) { return d.n + ' ★'; }), values: di.map(function (d) { return d.c; }) }], Object.assign({}, EIXOS,
       { x: 0.6, y: 1.9, w: 5.8, h: 2.6, barDir: 'bar', barGapWidthPct: 45, chartColors: di.map(function (d) { return d.n <= 2 ? C.bad : C.teal; }), showLegend: false, showValue: true, dataLabelColor: C.ink2, dataLabelFontSize: 10, dataLabelPosition: 'outEnd', valAxisHidden: true, valGridLine: { style: 'none' } }));
     sl.addTable([[{ text: 'Stars', options: { bold: true, color: C.muted } }, { text: 'Reviews', options: { bold: true, color: C.muted, align: 'right' } }, { text: 'Share', options: { bold: true, color: C.muted, align: 'right' } }]].concat(
       S.dist.map(function (d) { return [d.n === 1 ? '1 star' : d.n + ' stars', { text: nf(d.c), options: { align: 'right' } }, { text: nf(d.c / Math.max(1, k.total) * 100) + '%', options: { align: 'right' } }]; })),
-      { x: 0.6, y: 4.7, w: 5.8, colW: [3.2, 1.3, 1.3], fontFace: F, fontSize: 11, color: C.ink, border: { type: 'solid', pt: 0.5, color: C.line }, rowH: 0.34 });
-    sl.addText('1–2 star reviews, top 12 stores', { x: 6.9, y: 1.55, w: 5.8, h: 0.3, fontFace: F, fontSize: 13, bold: true, color: C.ink, margin: 0 });
+      { x: 0.6, y: 4.7, w: 5.8, colW: [3.2, 1.3, 1.3], fontFace: F, fontSize: 12, color: C.ink, border: { type: 'solid', pt: 0.5, color: C.line }, rowH: 0.34 });
+    sl.addText('1–2 star reviews, top 12 stores', { x: 6.9, y: 1.55, w: 5.8, h: 0.3, fontFace: F, fontSize: 14, bold: true, color: C.ink, margin: 0 });
     var pa = S.porArea.slice(0, 12).reverse();
     sl.addChart(pptx.ChartType.bar, [{ name: '1–2 star reviews', labels: pa.map(function (x) { return x.a; }), values: pa.map(function (x) { return x.n; }) }], Object.assign({}, EIXOS,
       { x: 6.9, y: 1.9, w: 5.8, h: 5.0, barDir: 'bar', barGapWidthPct: 55, chartColors: [C.teal], showLegend: false, showValue: true, dataLabelColor: C.ink2, dataLabelFontSize: 10, dataLabelPosition: 'outEnd', valAxisHidden: true, valGridLine: { style: 'none' } }));
@@ -1572,7 +1583,7 @@
     // 4. Replies
     sl = pptx.addSlide(); cabecalho(sl, 'Replies by month', ++n);
     var tR = soma(S.resp, function (v) { return v; }), tS = soma(S.sem, function (v) { return v; });
-    sl.addText('Reviews with 1 to 3 stars, last 12 months. ' + nf(tR / Math.max(1, tR + tS) * 100) + '% replied.', { x: 0.6, y: 1.5, w: 12, h: 0.35, fontFace: F, fontSize: 13, color: C.ink2, margin: 0 });
+    sl.addText('Reviews with 1 to 3 stars, last 12 months. ' + nf(tR / Math.max(1, tR + tS) * 100) + '% replied.', { x: 0.6, y: 1.5, w: 12, h: 0.35, fontFace: F, fontSize: 14, color: C.ink2, margin: 0 });
     sl.addChart(pptx.ChartType.bar, [{ name: 'Replied', labels: mesesTxt, values: S.resp }, { name: 'No reply', labels: mesesTxt, values: S.sem }], Object.assign({}, EIXOS,
       { x: 0.6, y: 2.0, w: 12.1, h: 4.9, barDir: 'col', barGrouping: 'stacked', barGapWidthPct: 50, chartColors: ['2E8B57', 'E5807A'], showLegend: true, legendPos: 't' }));
 
@@ -1584,31 +1595,31 @@
         { text: S.semComp ? '–' : x.d === 0 ? 'No change' : (x.d > 0 ? '+' : '−') + Math.abs(x.d), options: { align: 'right', color: S.semComp ? C.muted : x.d > 0 ? C.bad : x.d < 0 ? C.good : C.muted } },
         { text: x.med == null ? '–' : nf(x.med, 1), options: { align: 'right' } },
         { text: x.t.nps == null ? '–' : String(x.t.nps), options: { align: 'right' } }];
-    })), { x: 0.6, y: 1.6, w: 12.1, colW: [5.1, 1.9, 2.1, 1.4, 1.6], fontFace: F, fontSize: 13, color: C.ink, border: { type: 'solid', pt: 0.5, color: C.line }, rowH: 0.5, valign: 'middle' });
+    })), { x: 0.6, y: 1.6, w: 12.1, colW: [5.1, 1.9, 2.1, 1.4, 1.6], fontFace: F, fontSize: 14, color: C.ink, border: { type: 'solid', pt: 0.5, color: C.line }, rowH: 0.5, valign: 'middle' });
 
     // 6. What changed
     sl = pptx.addSlide(); cabecalho(sl, 'What changed', ++n);
     if (S.sinal) {
       sl.addText(S.sinal.t.curto + ' at ' + S.sinal.a, { x: 0.6, y: 1.5, w: 8, h: 0.45, fontFace: F, fontSize: 18, bold: true, color: C.ink, margin: 0 });
-      sl.addText(S.frase, { x: 0.6, y: 1.95, w: 8, h: 0.7, fontFace: F, fontSize: 12, color: C.ink2, margin: 0, valign: 'top' });
+      sl.addText(S.frase, { x: 0.6, y: 1.95, w: 8, h: 0.7, fontFace: F, fontSize: 13, color: C.ink2, margin: 0, valign: 'top' });
       sl.addChart(pptx.ChartType.line, [{ name: S.sinal.a, labels: mesesTxt, values: S.sA || [] }, { name: 'Store average', labels: mesesTxt, values: S.sM || [] }], Object.assign({}, EIXOS,
         { x: 0.6, y: 2.75, w: 8, h: 4.15, chartColors: [C.red, C.grey], lineSize: 2, lineDataSymbol: 'none', showLegend: true, legendPos: 't', valAxisMinVal: 0 }));
     } else {
       sl.addText(S.semComp ? 'Pick a shorter period to compare.' : 'No clear increase in this period.', { x: 0.6, y: 1.5, w: 8, h: 0.45, fontFace: F, fontSize: 18, bold: true, color: C.ink, margin: 0 });
     }
-    sl.addText('Also this period', { x: 9.0, y: 1.5, w: 3.7, h: 0.35, fontFace: F, fontSize: 12, bold: true, color: C.muted, margin: 0 });
+    sl.addText('Also this period', { x: 9.0, y: 1.5, w: 3.7, h: 0.35, fontFace: F, fontSize: 13, bold: true, color: C.muted, margin: 0 });
     sl.addText(S.outros.length ? S.outros.map(function (t) { return { text: t, options: { bullet: true, paraSpaceAfter: 10 } }; }) : [{ text: 'Nothing else stood out.' }],
-      { x: 9.0, y: 1.9, w: 3.7, h: 5.0, fontFace: F, fontSize: 12, color: C.ink, valign: 'top', margin: 0 });
+      { x: 9.0, y: 1.9, w: 3.7, h: 5.0, fontFace: F, fontSize: 13, color: C.ink, valign: 'top', margin: 0 });
 
     // 7. Latest comments
     sl = pptx.addSlide(); cabecalho(sl, 'Latest reviews', ++n);
     S.vozes.forEach(function (x, i) {
       var xx = 0.6 + i * 4.12, neg = x.sentimento === 'negative', pos = x.sentimento === 'positive';
       sl.addShape(pptx.ShapeType.roundRect, { x: xx, y: 1.6, w: 3.95, h: 4.6, fill: { color: neg ? 'FBEFED' : pos ? 'EEF7F1' : C.surf }, line: { color: neg ? 'F3D6D2' : pos ? 'D5EBDD' : C.line }, rectRadius: 0.18 });
-      sl.addText((pos ? 'PRAISE' : neg ? 'LOW RATING' : 'MIXED') + ' · ' + nEstrelas(x.estrelas).toUpperCase(), { x: xx + 0.3, y: 1.85, w: 3.4, h: 0.3, fontFace: F, fontSize: 9, bold: true, color: neg ? C.bad : pos ? C.good : C.muted, margin: 0 });
+      sl.addText((pos ? 'PRAISE' : neg ? 'LOW RATING' : 'MIXED') + ' · ' + nEstrelas(x.estrelas).toUpperCase(), { x: xx + 0.3, y: 1.85, w: 3.4, h: 0.3, fontFace: F, fontSize: 11, bold: true, color: neg ? C.bad : pos ? C.good : C.muted, margin: 0 });
       sl.addText(x.texto, { x: xx + 0.3, y: 2.3, w: 3.4, h: 2.6, fontFace: F, fontSize: 16, color: C.ink, valign: 'top', margin: 0 });
-      sl.addText(x.area + ' · ' + x.autor, { x: xx + 0.3, y: 5.15, w: 3.4, h: 0.3, fontFace: F, fontSize: 11, bold: true, color: C.ink, margin: 0 });
-      sl.addText(tema(x.tema).curto + ' · ' + quando(x) + (x.original ? ' · translated from ' + LINGUA[x.lingua] : '') + ' · ' + x.id, { x: xx + 0.3, y: 5.45, w: 3.4, h: 0.3, fontFace: F, fontSize: 10, color: C.muted, margin: 0 });
+      sl.addText(x.area + ' · ' + x.autor, { x: xx + 0.3, y: 5.15, w: 3.4, h: 0.3, fontFace: F, fontSize: 12, bold: true, color: C.ink, margin: 0 });
+      sl.addText(tema(x.tema).curto + ' · ' + quando(x) + (x.original ? ' · translated from ' + LINGUA[x.lingua] : '') + ' · ' + x.id, { x: xx + 0.3, y: 5.45, w: 3.4, h: 0.3, fontFace: F, fontSize: 11, color: C.muted, margin: 0 });
     });
 
     var nome = 'Colibri Google reviews - Overview - ' + (st.area || 'All stores') + ' - ' + periodoTxt(j).replace(/[^\w\s–-]/g, '') + '.pptx';
