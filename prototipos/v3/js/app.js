@@ -1333,7 +1333,9 @@
       '<div class="profile"><aside class="profile-side">' +
       // Store details as a plain label/value sheet (no cover, nothing centred)
       '<section class="ficha" aria-labelledby="t-ficha"><h2 id="t-ficha">Store details</h2><dl>' +
-      '<div><dt>Manager</dt><dd><span class="ficha-quem">' + avatar(info.gestor) + '<span><b>' + esc(info.gestor) + '</b><span class="sub">Store manager</span></span></span>' +
+      // The manager shown with the store: store photo with their face on its corner (as in Airbnb's "Meet your host")
+      '<div class="ficha-host"><dd><span class="ficha-quem"><span class="host-duo">' + (fl ? '<span class="host-loja" style="' + fotoVar(fl.src) + '" role="img" aria-label="' + (fl.propria ? 'Photo of the store' : 'Illustrative photo of another Colibri store') + '"></span>' : '<span class="host-loja sem"></span>') + avatar(info.gestor) + '</span>' +
+      '<span><b>' + esc(info.gestor) + '</b><span class="sub">Manager of Colibri ' + esc(nome) + '</span>' + (fl && !fl.propria ? '<span class="cred">Illustrative store photo</span>' : '') + '</span></span>' +
       '<span class="ficha-acoes"><button type="button" class="btn btn-outline btn-sm" data-contacto="Email">' + ic('email') + 'Email</button><button type="button" class="btn btn-outline btn-sm" data-contacto="Teams">' + ic('conversa') + 'Teams</button></span></dd></div>' +
       '<div><dt>Google profile</dt><dd><a class="link ficha-link" href="' + mapa + '" target="_blank" rel="noopener"><img class="pf-ic" src="' + LOGO.Google + '" alt="">Colibri ' + esc(nome) + '</a></dd></div>' +
       '<div><dt>Services</dt><dd class="servs">' + info.servicos.map(function (sv) { return '<span class="serv">' + ic(ICONE_SERVICO[sv] || 'certo') + esc(sv) + '</span>'; }).join('') + '</dd></div>' +
