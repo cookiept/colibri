@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.36): na ficha Store details, a foto da loja ocupa a largura toda no topo, com o gestor (avatar, nome e "Manager of Colibri <loja>") por cima da foto, no mesmo estilo da lista de lojas.
 - v3 (v4.35): na ficha Store details, o gestor aparece com a foto da loja e a cara dele sobreposta ao canto (como o "Meet your host" do Airbnb), com "Manager of Colibri <loja>" e a indicação quando a foto é ilustrativa.
 - v3 (v4.34): o mapa volta ao ponto com halo e ao rótulo verde para a loja atual (sem o alfinete da v4.32). Mantém-se a transição em que o ponto desliza pela autoestrada.
 - v3 (v4.33): o cartão do gestor (capa com foto redonda ao centro) passa a "Store details", uma ficha simples alinhada à esquerda: Manager com avatar pequeno e botões Email e Teams, link para o perfil Google e serviços. Sai a autoestrada, que já está no mapa.

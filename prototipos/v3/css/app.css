@@ -1663,3 +1663,15 @@ a.viz:hover, a.viz.hl { border-color: var(--teal-300); background: var(--teal-50
 .host-duo .av { position: absolute; right: 0; bottom: 0; width: 44px !important; height: 44px !important; font-size: 14px; border: 3px solid #FFFFFF; box-sizing: border-box; box-shadow: 0 1px 4px rgba(20, 18, 16, .18); }
 .ficha-quem b { font-size: 16px; }
 .ficha-quem .cred { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); }
+
+/* v4.36 · Store details: the manager on a full-width photo of the store */
+.ficha { padding: 0; overflow: hidden; }
+.ficha-capa { position: relative; height: 150px; display: flex; align-items: flex-end; padding: 14px 16px; isolation: isolate; color: #FFFFFF; background: linear-gradient(0deg, rgba(10, 18, 18, .82) 0%, rgba(10, 18, 18, .45) 45%, rgba(10, 18, 18, 0) 75%), var(--foto) center 55% / cover no-repeat; }
+.ficha-capa.sem { background: linear-gradient(135deg, var(--teal), var(--teal-ink)); }
+.capa-cred { position: absolute; top: 10px; right: 10px; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, .9); color: var(--ink-2); font-size: 12px; }
+.ficha-capa .ficha-quem { gap: 12px; }
+.ficha-capa .ficha-quem .av { width: 48px; height: 48px; font-size: 15px; border: 2.5px solid #FFFFFF; box-sizing: border-box; box-shadow: 0 1px 4px rgba(0, 0, 0, .3); }
+.ficha-capa .ficha-quem b { color: #FFFFFF; font-size: 17px; text-shadow: 0 1px 3px rgba(0, 0, 0, .5); }
+.ficha-capa .ficha-quem .sub { color: #FFFFFF; font-size: 13.5px; text-shadow: 0 1px 3px rgba(0, 0, 0, .5); }
+.ficha-corpo { padding: 14px 20px 16px; }
+.ficha-corpo .ficha-acoes { margin: 0 0 4px; }
