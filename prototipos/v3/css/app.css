@@ -1184,3 +1184,44 @@ body, .main { background: var(--canvas); }
 .tbl-lojas td:last-child { min-width: 170px; }
 .tbl-lojas .resp-bar { width: 44px; }
 .tbl-lojas .topic { white-space: nowrap; }
+/* v4.12 · lista de lojas sem scroll próprio: só a página faz scroll */
+.lojas-wrap { overflow: visible; }
+.tbl.tbl-lojas { width: 100%; min-width: 0; }
+.tbl td.com-foto::before { inset: 0; }
+@media (max-width: 1280px) {
+  .tbl-lojas .resp-bar { display: none; }
+  .tbl-lojas .topic { white-space: normal; }
+  .tbl-lojas th, .tbl-lojas td { padding-left: 8px; padding-right: 8px; }
+}
+@media (max-width: 1100px) {
+  .tbl-lojas .c-gestor .who-cell > span:last-child { display: none; }
+  .tbl-lojas thead th:last-child, .tbl-lojas td.c-topic { display: none; }
+  .tbl-lojas .loja-th { width: 36%; }
+  .tbl-lojas .delta-pill { display: none; }
+}
+/* Telemóvel e ecrãs estreitos: cada loja passa a cartão */
+@media (max-width: 900px) {
+  .tbl-lojas thead { display: none; }
+  .tbl-lojas, .tbl-lojas tbody { display: block; }
+  .tbl-lojas tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 10px; padding: 0 0 16px; border-bottom: 1px solid var(--line); }
+  .tbl-lojas tr:last-child { border-bottom: 0; }
+  .tbl-lojas td { display: block; border: 0; padding: 0 14px; text-align: left; }
+  .tbl-lojas td.loja-td { grid-column: 1 / -1; padding: 26px 16px; min-height: 96px; }
+  .tbl-lojas td.com-foto::before { -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 100%); mask-image: none; background: linear-gradient(90deg, rgba(14, 22, 22, .66) 0%, rgba(14, 22, 22, .3) 100%), var(--foto) center 55% / cover no-repeat; }
+  .tbl-lojas td.c-gestor { grid-column: 1 / -1; }
+  .tbl-lojas .c-gestor .who-cell > span:last-child { display: inline; }
+  .tbl-lojas td[data-l]::before { content: attr(data-l); display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; font-family: var(--f-body, inherit); font-weight: 500; }
+  .tbl-lojas td.c-topic { grid-column: auto; display: block; }
+  .tbl.tbl-lojas td.num { text-align: left; }
+  .tbl-lojas .c-topic .topic { white-space: normal; }
+  .tbl-lojas .resp-bar { display: none; }
+  .tbl-lojas .delta-pill { display: inline-flex; }
+  .tbl-lojas tbody tr.row-link:hover td { background: transparent; }
+}
+@media (max-width: 700px) {
+  .heat { min-width: 0; font-size: 11px; border-spacing: 2px; }
+  .heat col.first { width: 92px; }
+  .heat td.a { white-space: normal; line-height: 1.2; padding-right: 4px; }
+  .heat td.c { height: 28px; }
+  .heat th { font-size: 10.5px; }
+}

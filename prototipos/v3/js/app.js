@@ -1011,17 +1011,17 @@
       el.querySelector('[data-limpar]').onclick = function () { st.areasF = { q: '', via: '', servico: '', abertos: '', ordem: st.areasF.ordem }; render(); };
       return;
     }
-    var h = '<section class="panel"><div class="tbl-wrap"><table class="tbl tbl-lojas" style="min-width:920px"><thead><tr><th class="loja-th">Store</th><th>Manager</th><th class="num">Reviews</th><th class="num">1–2★</th><th class="num">Google rating</th><th class="num">Replied</th><th class="num">To handle</th><th>Main topic</th></tr></thead><tbody>' +
+    var h = '<section class="panel"><div class="lojas-wrap"><table class="tbl tbl-lojas"><thead><tr><th class="loja-th">Store</th><th>Manager</th><th class="num">Reviews</th><th class="num">1–2★</th><th class="num">Google rating</th><th class="num">Replied</th><th class="num">To handle</th><th>Main topic</th></tr></thead><tbody>' +
       linhas.map(function (l) {
         var d = delta(l.k.neg, l.kp.neg, false, 'abs');
         return '<tr class="row-link" data-area="' + esc(l.a) + '" tabindex="0"><td' + (fotoLoja(l.a) ? ' class="loja-td com-foto" style="--foto:url(\'' + new URL(fotoLoja(l.a).src, location.href).href + '\')"' : ' class="loja-td"') + '><span class="loja-cell"><span><span class="strong">' + esc(l.a) + '</span><span class="sub">' + l.info.via + ' · ' + l.info.km + ' · ' + l.info.sentido + '</span></span></span></td>' +
-          '<td><span class="who-cell">' + avatar(l.info.gestor) + '<span>' + esc(l.info.gestor) + '</span></span></td>' +
-          '<td class="num"><span class="n">' + nf(l.k.total) + '</span></td>' +
-          '<td class="num"><span class="n">' + nf(l.k.neg) + '</span>' + (d.cls === 'flat' ? '' : ' <span class="delta-pill ' + d.cls + '">' + d.txt + '</span>') + '</td>' +
-          '<td class="num">' + (l.k.rating == null ? '–' : '<span class="n">' + nf(l.k.rating, 1) + '</span><span class="rate-star" aria-hidden="true">★</span>') + '</td>' +
-          '<td class="num">' + (l.k.taxa == null ? '–' : '<span class="resp"><span class="resp-bar" aria-hidden="true"><i style="width:' + Math.round(l.k.taxa) + '%"></i></span><span class="n">' + nf(l.k.taxa) + '%</span></span>') + '</td>' +
-          '<td class="num">' + (l.k.abertos ? '<span class="handle-pill">' + l.k.abertos + '<span> open</span></span>' : '<span class="handle-none">None</span>') + '</td>' +
-          '<td>' + (l.top && l.top[1] ? '<span class="topic">' + esc(l.top[0].nome) + '</span><span class="topic-n">' + l.top[1] + ' reviews</span>' : '–') + '</td></tr>';
+          '<td class="c-gestor"><span class="who-cell">' + avatar(l.info.gestor) + '<span>' + esc(l.info.gestor) + '</span></span></td>' +
+          '<td class="num" data-l="Reviews"><span class="n">' + nf(l.k.total) + '</span></td>' +
+          '<td class="num" data-l="1–2★"><span class="n">' + nf(l.k.neg) + '</span>' + (d.cls === 'flat' ? '' : ' <span class="delta-pill ' + d.cls + '">' + d.txt + '</span>') + '</td>' +
+          '<td class="num" data-l="Rating">' + (l.k.rating == null ? '–' : '<span class="n">' + nf(l.k.rating, 1) + '</span><span class="rate-star" aria-hidden="true">★</span>') + '</td>' +
+          '<td class="num" data-l="Replied">' + (l.k.taxa == null ? '–' : '<span class="resp"><span class="resp-bar" aria-hidden="true"><i style="width:' + Math.round(l.k.taxa) + '%"></i></span><span class="n">' + nf(l.k.taxa) + '%</span></span>') + '</td>' +
+          '<td class="num c-handle" data-l="To handle">' + (l.k.abertos ? '<span class="handle-pill">' + l.k.abertos + '<span> open</span></span>' : '<span class="handle-none">None</span>') + '</td>' +
+          '<td class="c-topic" data-l="Main topic">' + (l.top && l.top[1] ? '<span class="topic">' + esc(l.top[0].nome) + '</span><span class="topic-n">' + l.top[1] + ' reviews</span>' : '–') + '</td></tr>';
       }).join('') + '</tbody></table></div></section>';
 
     // Topics by store: a grid of counts, so a heatmap (one hue, darker = more)
