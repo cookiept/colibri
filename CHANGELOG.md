@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.20): página de cada loja com ficha ao estilo Google Maps (foto limpa, rating com distribuição de 1 a 5 estrelas, posição entre as 35 lojas e a variação, link para o Google Maps) e mapa da autoestrada com as áreas Colibri por km, a loja em destaque e o rating das vizinhas. A versão anterior fica no ramo `versao-4.19`.
 - v3 (v4.19): mais fotos de lojas Colibri. Seixal e Montemor passam a ter foto própria; Palmela, Alcácer do Sal, Almodôvar, Oeiras e Estremoz deixam de repetir fotos de outras lojas (só Feira e Penafiel ainda repetem).
 - v3 (v4.18): nas Reviews, abrir e fechar um grupo (New, In review, etc.) passa a expandir e recolher as linhas, em vez de as fazer aparecer com fade.
 - v3 (v4.17): ao clicar num campo de data, os números deixam de ficar destacados a azul.

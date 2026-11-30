@@ -1100,6 +1100,35 @@
     desenharAreas();
   }
 
+  // Motorway strip map: the Colibri service areas along the store's motorway, placed by km,
+  // with this store highlighted and the neighbours' Google rating in the period (same direction where there is one).
+  var VIAS = {
+    A1: { de: 'Lisboa', ate: 'Porto', km: 303, para: 'North' }, A2: { de: 'Lisboa', ate: 'Algarve', km: 240, para: 'South' },
+    A3: { de: 'Porto', ate: 'Valença', km: 112, para: 'North' }, A4: { de: 'Porto', ate: 'Amarante', km: 60, para: 'East' },
+    A5: { de: 'Lisboa', ate: 'Cascais', km: 25, para: 'West' }, A6: { de: 'Marateca', ate: 'Caia', km: 158, para: 'East' },
+  };
+  function viaMapa(nome, info, j) {
+    var v = VIAS[info.via]; if (!v) return '';
+    var lado = nome.split(' ').pop(), vaiFim = lado === v.para;
+    var areas = [];
+    D.AREAS.forEach(function (a) { var x = D.AREA_INFO[a]; if (x.via === info.via && areas.indexOf(x.area) < 0) areas.push(x.area); });
+    var paradas = areas.map(function (ar) {
+      var lojas = D.AREAS.filter(function (a) { return D.AREA_INFO[a].area === ar; });
+      var loja = ar === info.area ? nome : (lojas.filter(function (a) { return a.split(' ').pop() === lado; })[0] || lojas[0]);
+      var km = parseInt(String(D.AREA_INFO[loja].km).replace(/\D/g, ''), 10);
+      return { area: ar, loja: loja, km: km, r: indicadores(filtrar(j.d0, j.d1, loja)).rating };
+    }).sort(function (a, b) { return a.km - b.km; });
+    var sub = areas.length === 1 ? 'The only Colibri service area on the ' + info.via : areas.length + ' Colibri service areas on the ' + info.via + ' · Google rating, ' + periodoTxt(j);
+    return '<section class="panel via-panel" aria-labelledby="t-via"><div class="panel-head"><h2 id="t-via">On the ' + info.via + ', ' + info.sentido.toLowerCase() + ' towards ' + (vaiFim ? v.ate : v.de) + '</h2><p>' + sub + '</p></div>' +
+      '<div class="via-map' + (vaiFim ? ' para-fim' : ' para-inicio') + '"><span class="via-end ini">' + (vaiFim ? '' : '<span aria-hidden="true">←</span>') + esc(v.de) + '</span><ol class="via-line">' +
+      paradas.map(function (p, i) {
+        var atual = p.area === info.area;
+        var corpo = '<span class="nm">' + esc(atual ? nome : p.area) + '</span><span class="km tnum">km ' + p.km + '</span><span class="rt tnum">' + (p.r == null ? '–' : nf(p.r, 1) + '<i aria-hidden="true">★</i>') + '</span>';
+        return '<li class="via-stop ' + (i % 2 ? 'baixo' : 'cima') + (atual ? ' atual' : '') + '" style="--x:' + (4 + p.km / v.km * 92).toFixed(1) + '%">' +
+          (atual ? '<span class="lbl" aria-current="page">' + corpo + '</span>' : '<a class="lbl" href="#/stores/' + slug(p.loja) + '" title="Open ' + esc(p.loja) + '">' + corpo + '</a>') + '</li>';
+      }).join('') + '</ol><span class="via-end fim">' + esc(v.ate) + (vaiFim ? '<span aria-hidden="true">→</span>' : '') + '</span></div></section>';
+  }
+
   function pgArea(nome) {
     var info = D.AREA_INFO[nome];
     if (!info) return '<section class="panel">' + vazio('Store not found', 'There is no store called ' + esc(nome) + '. The link may be old.', '') + '<p style="text-align:center;padding-bottom:28px"><a class="link" href="#/stores">Back to the 35 stores</a></p></section>';
@@ -1113,20 +1142,46 @@
     var pend = rows.filter(porTratar).sort(function (a, b) { return ORDEM_GRAV[a.gravidade] - ORDEM_GRAV[b.gravidade] || dataDe(b) - dataDe(a); });
 
     var fl = fotoLoja(nome);
+
+    // Position among the 35 stores by Google rating (ties: more reviews first), now and in the previous period
+    function ranking(d0, d1) {
+      return D.AREAS.map(function (a) { var x = indicadores(filtrar(d0, d1, a)); return { a: a, r: x.rating == null ? -1 : x.rating, n: x.nReviews }; })
+        .sort(function (p, q) { return q.r - p.r || q.n - p.n; }).map(function (x) { return x.a; });
+    }
+    var rk = ranking(j.d0, j.d1).indexOf(nome) + 1, rkp = semComparacao(j) ? 0 : ranking(j.p0, j.p1).indexOf(nome) + 1, rkd = rkp ? rkp - rk : null;
+    var rkTick = rkd == null ? '' : rkd === 0 ? '<sup class="tick flat">= 0</sup>' :
+      '<sup class="tick ' + (rkd > 0 ? 'good' : 'bad') + ' tnum"><span aria-hidden="true">' + (rkd > 0 ? '↑' : '↓') + '</span><span class="sr">' + (rkd > 0 ? 'up ' : 'down ') + '</span>' + Math.abs(rkd) + '</sup>';
+
+    // Star breakdown of the period, like the Google Maps profile
+    var g = rows.filter(function (x) { return x.fonte === 'google'; });
+    var dist = [5, 4, 3, 2, 1].map(function (n) { return { n: n, c: g.filter(function (x) { return x.estrelas === n; }).length }; });
+    var dmax = Math.max.apply(null, [1].concat(dist.map(function (x) { return x.c; })));
+    var mapa = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Colibri ' + info.area + ' ' + info.via);
+
     var h = '<div class="area-top"><a class="link back" href="#/stores">' + ic('voltar') + 'Stores</a>' + filtros() + '</div>' +
-      '<section class="store-cover' + (fl ? ' com-foto' : '') + '"' + (fl ? ' style="' + fotoVar(fl.src) + '"' : '') + '><div class="sc-main">' + marco(info, true) + '<div><h1>' + esc(nome) + '</h1><p>' + esc(info.area) + ' service area · ' + info.sentido + '</p></div></div>' +
-      '<ul class="sc-facts"><li><b>' + (k.rating == null ? '–' : nf(k.rating, 1)) + '<i aria-hidden="true">★</i></b><span>Google rating</span></li><li><b>' + nf(k.total) + '</b><span>reviews</span></li><li><b>' + nf(k.abertos) + '</b><span>to handle</span></li></ul>' +
-      (fl ? '<span class="sc-credit">' + (fl.propria ? 'Photo: Colibri' : 'Illustrative photo of another Colibri store') + '</span>' : '') + '</section>' +
+      '<section class="store-card" aria-labelledby="t-loja">' +
+      '<figure class="scd-foto' + (fl ? '' : ' sem-foto') + '"' + (fl ? ' style="' + fotoVar(fl.src) + '"' : '') + '>' + (fl ? '<figcaption>' + (fl.propria ? 'Photo: Colibri' : 'Illustrative photo of another Colibri store') + '</figcaption>' : marco(info, true)) + '</figure>' +
+      '<div class="scd-info">' +
+      '<div class="scd-title">' + marco(info, true) + '<div><h1 id="t-loja">' + esc(nome) + '</h1><p>' + esc(info.area) + ' service area · ' + info.via + ' · ' + info.km + ' · ' + info.sentido + '</p></div></div>' +
+      '<div class="scd-rating">' +
+      '<div class="scd-score"><b class="tnum">' + (k.rating == null ? '–' : nf(k.rating, 1)) + '</b>' + (k.rating == null ? '' : estrelas(Math.round(k.rating))) + '<span>' + nf(k.nReviews) + ' Google ' + (k.nReviews === 1 ? 'review' : 'reviews') + '<br>' + periodoTxt(j) + '</span></div>' +
+      '<ul class="scd-dist" aria-label="Reviews by number of stars">' + dist.map(function (x) {
+        return '<li><span class="s tnum">' + x.n + '</span><span class="bar" aria-hidden="true"><i style="width:' + (x.c / dmax * 100).toFixed(1) + '%"></i></span><span class="c tnum">' + x.c + '<span class="sr"> with ' + nEstrelas(x.n) + '</span></span></li>';
+      }).join('') + '</ul></div>' +
+      '<ul class="scd-facts">' +
+      '<li><b class="tnum">#' + rk + rkTick + '</b><span>of ' + D.AREAS.length + ' stores by rating</span></li>' +
+      '<li><b class="tnum">' + nf(k.total) + '</b><span>reviews in the period</span></li>' +
+      '<li><b class="tnum">' + nf(k.abertos) + '</b><span>to handle</span></li></ul>' +
+      '<div class="scd-actions"><button type="button" class="btn btn-primary" id="a-casos">View store reviews</button><a class="btn btn-outline" href="' + mapa + '" target="_blank" rel="noopener">Open in Google Maps' + ic('seta') + '</a></div>' +
+      '</div></section>' +
+      viaMapa(nome, info, j) +
       '<div class="profile"><aside class="profile-side">' +
-      '<div class="actions"><button type="button" class="btn btn-primary btn-block" id="a-casos">View store reviews</button><a class="btn btn-outline btn-block" href="#/stores">Compare with other stores</a></div>' +
       '<dl class="facts">' +
       '<div><dt>Google profile</dt><dd>Colibri ' + esc(nome) + '</dd></div>' +
-      '<div><dt>Motorway</dt><dd>' + info.via + ' · ' + info.km + '</dd></div>' +
-      '<div><dt>Direction</dt><dd>' + info.sentido + '</dd></div>' +
       '<div><dt>Manager</dt><dd>' + avatar(info.gestor) + esc(info.gestor) + '</dd></div>' +
       '<div><dt>Services</dt><dd>' + info.servicos.map(function (s) { return '<span class="badge">' + esc(s) + '</span>'; }).join('') + '</dd></div>' +
-      '<div><dt>Google rating in the period</dt><dd>' + (k.rating == null ? '–' : '<b class="tnum">' + nf(k.rating, 1) + '</b> ' + estrelas(Math.round(k.rating)) + ' <span style="color:var(--muted);font-size:12px">' + k.nReviews + ' reviews</span>') + '</dd></div>' +
-      '</dl></aside><div class="profile-main">';
+      '<div><dt>Motorway</dt><dd>' + info.via + ' · ' + info.km + ' · ' + info.sentido + '</dd></div>' +
+      '</dl><div class="actions"><a class="btn btn-outline btn-block" href="#/stores">Compare with other stores</a></div></aside><div class="profile-main">';
 
     // Por tratar
     if (queda) h += '<div class="drop-alert" role="note"><span class="al-ic queda" aria-hidden="true">↓</span><div><b>Rating drop alert, ' + quandoData(queda.data) + '</b><span>The last 30 days average ' + nf(queda.para, 1) + ' against ' + nf(queda.de, 1) + ' in the 90 days before. Sent to Operations and Management on Teams.</span></div></div>';
