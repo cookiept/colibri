@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.40): botões e nome deixam de ficar por cima da Carla: figura um pouco mais pequena e texto com 14px de folga, verificado de 390 a 1680px de largura.
 - v3 (v4.39): a Carla fica cortada à cintura, rente ao fundo do cartão (como no 7A), sem fade. Google profile, serviços e "Compare with other stores" passam para um cartão à parte por baixo.
 - v3 (v4.38): cartão da gestora no formato 5A: foto da loja mais alta em cima (190px, cantos arredondados), a Carla recortada a sair da parte de baixo da foto, à esquerda, e nome, função e botões Email e Teams à direita dela.
 - v3 (v4.37): em Penafiel East, a Carla Matos aparece recortada até à cintura à esquerda, à frente de uma foto grande da loja, com o nome a branco à direita (foto gerada por IA, pessoa fictícia; fundo retirado com rembg). As outras lojas mantêm o avatar até terem foto de corpo (lista CORPO em app.js).
