@@ -1048,6 +1048,13 @@
       '<span class="inline">Sort by <select class="select" id="a-ordem" data-label="Sort by">' + [['neg', 'Most 1–2 star reviews'], ['rating', 'Lowest Google rating'], ['abertos', 'Most to handle'], ['nome', 'Name']].map(function (o) { return opt(o[0], o[1], f.ordem); }).join('') + '</select></span>' +
       '</div><div id="areas-corpo"></div>';
   }
+  // To handle: the count as a link to those reviews, and how long the oldest one has been waiting (red past the 3-day limit)
+  function celulaTratar(l, j) {
+    if (!l.k.abertos) return '<span class="handle-none" aria-label="None">—</span>';
+    var d = Math.max.apply(null, filtrar(j.d0, j.d1, l.a).filter(porTratar).map(diasAtras));
+    return '<button type="button" class="handle-n" data-tratar="' + esc(l.a) + '" aria-label="' + l.k.abertos + ' to handle at ' + esc(l.a) + ', open them">' + l.k.abertos + '</button>' +
+      '<span class="handle-age' + (d > 3 ? ' late' : '') + '">' + (d <= 0 ? 'oldest today' : 'oldest ' + d + ' d') + '</span>';
+  }
   function desenharAreas() {
     var el = $('areas-corpo'); if (!el) return;
     var j = janela(), linhas = linhasAreas();
@@ -1066,7 +1073,7 @@
           '<td class="num" data-l="1–2★"><span class="n">' + nf(l.k.neg) + '</span>' + (d.cls === 'flat' ? '' : pilula(d)) + '</td>' +
           '<td class="num" data-l="Rating">' + (l.k.rating == null ? '–' : '<span class="n">' + nf(l.k.rating, 1) + '</span><span class="rate-star" aria-hidden="true">★</span>') + '</td>' +
           '<td class="num" data-l="Replied">' + (l.k.taxa == null ? '–' : '<span class="resp"><span class="resp-bar" aria-hidden="true"><i style="width:' + Math.round(l.k.taxa) + '%"></i></span><span class="n">' + nf(l.k.taxa) + '%</span></span>') + '</td>' +
-          '<td class="num c-handle" data-l="To handle">' + (l.k.abertos ? '<span class="handle-pill">' + l.k.abertos + '<span> open</span></span>' : '<span class="handle-none">None</span>') + '</td>' +
+          '<td class="num c-handle" data-l="To handle">' + celulaTratar(l, j) + '</td>' +
           '<td class="c-topic" data-l="Main topic">' + (l.top && l.top[1] ? '<span class="topic">' + esc(l.top[0].nome) + '</span><span class="topic-n">' + l.top[1] + ' reviews</span>' : '–') + '</td></tr>';
       }).join('') + '</tbody></table></div></section>';
 
@@ -1085,6 +1092,7 @@
         }).join('') + '</tr>';
       }).join('') + '</tbody></table></div></section>';
     el.innerHTML = h;
+    $$('[data-tratar]', el).forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); st.area = b.dataset.tratar; irCasos({ agrupar: 'estado' }); }; });
     $$('tr[data-area]', el).forEach(function (tr) {
       tr.onclick = function () { irArea(tr.dataset.area); };
       tr.onkeydown = function (e) { if (e.key === 'Enter') irArea(tr.dataset.area); };

@@ -1575,3 +1575,21 @@ a.viz:hover, a.viz.hl { border-color: var(--teal-300); background: var(--teal-50
   .scd-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; }
   .scd-facts li:nth-child(3) { padding-left: 0; border-left: 0; }
 }
+
+/* v4.26 · Stores list: "To handle" without pills. The count is a plain link to those reviews, with the age of the oldest under it; slightly larger type */
+.tbl-lojas td { font-size: 15px; }
+.tbl-lojas .n { font-size: 18px; }
+.tbl-lojas td.loja-td .strong { font-size: 17px; }
+.tbl-lojas td.loja-td .sub { font-size: 13px; }
+.tbl-lojas th { font-size: 13px; }
+.tbl-lojas .topic-n, .tbl-lojas .handle-age { font-size: 12.5px; }
+.tbl-lojas td.c-handle { white-space: nowrap; }
+.handle-n { display: block; margin-left: auto; padding: 0; border: 0; background: none; font-family: var(--f-display); font-size: 18px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 4px; text-decoration-thickness: 1.5px; cursor: pointer; }
+.handle-n:hover { color: var(--teal); text-decoration-color: currentColor; }
+.handle-n:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 4px; }
+.handle-age { display: block; margin-top: 2px; color: var(--muted); }
+.handle-age.late { color: var(--bad); font-weight: 600; }
+.handle-none { color: var(--faint); font-size: 18px; }
+@media (max-width: 900px) {
+  .handle-n { margin-left: 0; }
+}

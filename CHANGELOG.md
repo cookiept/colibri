@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.26): lista de lojas sem pílulas em "To handle": o número passa a link que abre essas avaliações, com "oldest N d" por baixo (a vermelho a partir de 3 dias) e "—" quando não há nada. Letra da tabela um pouco maior. Corrigido "1 reviews".
 - v3 (v4.25): no cartão da loja saem os cartões "From" e "Next"; as bolinhas do mapa passam a abrir a Colibri respetiva (tal como as etiquetas). O lado direito fica com o rating comparado com a autoestrada e com as 35 lojas, e uma linha de quatro números: ranking, avaliações, respondidas (com o tempo da primeira resposta) e por tratar, com ligação direta.
 - v3 (v4.24): página da loja abre com um só cartão: o mapa real da autoestrada à esquerda (desenhado ao tamanho da caixa, cerca de 440px de altura em qualquer ecrã) e a ficha à direita, com a Colibri anterior e a seguinte no sentido da viagem e a distância. Sai a foto grande e a lista de áreas; a foto fica na faixa do cartão do gestor. A versão anterior fica no ramo `versao-4.23`.
 - v3 (v4.23): mapa da autoestrada mais baixo (cerca de 400px, antes chegava a 720px) e lista ao lado compacta à mesma altura; etiquetas que se tocariam passam para o outro lado do pino ou escondem-se (a lista mantém-nas).
