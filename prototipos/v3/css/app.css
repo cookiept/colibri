@@ -1335,3 +1335,6 @@ body, .main { background: var(--canvas); }
 .datas input[type="date"]:focus::-webkit-datetime-edit-year-field,
 .datas input[type="date"]:focus::-webkit-datetime-edit-text { background-color: transparent; color: inherit; outline: none; }
 .datas input[type="date"] { color-scheme: light; caret-color: transparent; }
+
+/* v4.18 · Reviews groups open and close by expanding the rows' height (wrapper only lives during the animation) */
+.cases td > .xp { overflow: hidden; text-overflow: inherit; white-space: inherit; }

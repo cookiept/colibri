@@ -817,6 +817,34 @@
       .sort(function (p, q) { return q.itens.length - p.itens.length; });
   }
 
+  // Expand or collapse a group's rows: each row grows from zero height (or shrinks to zero),
+  // pushing the rows below, instead of fading in. Content is wrapped for the duration and unwrapped after.
+  function expandirLinhas(trs, abrir, fim) {
+    if (REDUZ || !trs.length || !Element.prototype.animate) { if (fim) fim(); return; }
+    var EASE = 'cubic-bezier(.2, .8, .2, 1)', anims = [], caixas = [];
+    trs.forEach(function (tr, i) {
+      var atraso = abrir ? Math.min(i, 12) * 16 : 0, dur = abrir ? 280 : 220;
+      Array.prototype.forEach.call(tr.children, function (td) {
+        var cx = document.createElement('div'); cx.className = 'xp';
+        while (td.firstChild) cx.appendChild(td.firstChild);
+        td.appendChild(cx); caixas.push(cx);
+        var cs = getComputedStyle(td), alto = cs.height, borda = cs.borderBottomColor, h = cx.offsetHeight + 'px';
+        var tdK = [{ height: alto, borderBottomColor: borda }, { height: '0px', borderBottomColor: 'transparent' }];
+        var cxK = [{ height: h }, { height: '0px' }];
+        if (abrir) { tdK.reverse(); cxK.reverse(); }
+        var o = { duration: dur, delay: atraso, easing: abrir ? EASE : 'cubic-bezier(.4, 0, .2, 1)', fill: abrir ? 'backwards' : 'forwards' };
+        anims.push(td.animate(tdK, o), cx.animate(cxK, o));
+      });
+    });
+    var feito = false;
+    function acabar() {
+      if (feito) return; feito = true;
+      if (abrir) caixas.forEach(function (cx) { var td = cx.parentNode; if (!td) return; while (cx.firstChild) td.insertBefore(cx.firstChild, cx); td.removeChild(cx); });
+      if (fim) fim();
+    }
+    Promise.all(anims.map(function (a) { return a.finished; })).then(acabar, acabar);
+  }
+
   function desenharTabela() {
     var el = $('casos-tabela'); if (!el) return;
     var lista = casosFiltrados();
@@ -856,10 +884,15 @@
 
     $$('.group-toggle', el).forEach(function (b) {
       b.onclick = function () {
-        var abrir = b.getAttribute('aria-expanded') !== 'true';
-        st.abertos[b.dataset.grupo] = abrir; desenharTabela();
-        if (abrir) $$('tr[data-grupo-de="' + b.dataset.grupo + '"]', el).forEach(function (tr, i) { tr.style.animationDelay = Math.min(i, 10) * 18 + 'ms'; tr.classList.add('row-in'); });
-        var nb = $$('.group-toggle', el).filter(function (x) { return x.dataset.grupo === b.dataset.grupo; })[0]; if (nb) nb.focus();
+        if (el.dataset.anim) return;
+        var abrir = b.getAttribute('aria-expanded') !== 'true', g = b.dataset.grupo;
+        function linhas() { return $$('tr[data-grupo-de="' + g + '"]', el).concat($$('tr.more-row [data-mais="' + g + '"]', el).map(function (x) { return x.closest('tr'); })); }
+        function focar() { var nb = $$('.group-toggle', el).filter(function (x) { return x.dataset.grupo === g; })[0]; if (nb) nb.focus(); }
+        st.abertos[g] = abrir;
+        if (abrir) { desenharTabela(); focar(); expandirLinhas(linhas(), true); return; }
+        // Closing: the arrow turns at once, the rows fold up, then the table is redrawn without them
+        b.setAttribute('aria-expanded', 'false'); el.dataset.anim = '1';
+        expandirLinhas(linhas(), false, function () { delete el.dataset.anim; desenharTabela(); focar(); });
       };
     });
     $$('[data-mais]', el).forEach(function (b) { b.onclick = function () { st.mostrar[b.dataset.mais] = (st.mostrar[b.dataset.mais] || 12) + 12; desenharTabela(); }; });
