@@ -84,6 +84,10 @@
   function slug(area) { return encodeURIComponent(area); }
   var LINGUA = { pt: 'Portuguese', en: 'English', es: 'Spanish', fr: 'French', de: 'German' };
   function mk(nome) { var pal = nome.split(' ').filter(function (w) { return w.length > 2; }); return (pal.length > 1 ? pal[0][0] + pal[pal.length - 1][0] : nome.slice(0, 2)).toUpperCase(); }
+  // Empty state: what happened, what to do, and a button that does it
+  function vazio(titulo, texto, botao) {
+    return '<div class="empty"><span class="empty-ic">' + ic('lupa') + '</span><h3>' + titulo + '</h3><p>' + texto + '</p>' + (botao ? '<button type="button" class="btn btn-outline" data-limpar>' + botao + '</button>' : '') + '</div>';
+  }
   function via(v) { return '<span class="via" title="Motorway ' + v + '">' + v + '</span>'; }
   function nEstrelas(n) { return n === 1 ? '1 star' : n + ' stars'; }
 
@@ -172,15 +176,16 @@
   var charts = [];
   function chart(el, opt) {
     if (!el) return null;
-    if (!window.echarts) { el.innerHTML = '<p class="empty-line">The chart needs an internet connection to load.</p>'; return null; }
+    if (!window.echarts) { el.innerHTML = '<div class="chart-off">' + ic('nuvem') + '<b>Chart unavailable</b><span>The chart library needs an internet connection. The numbers on this page are still correct.</span></div>'; return null; }
     var c = echarts.init(el, null, { renderer: 'svg' });
     c.setOption(Object.assign({ animationDuration: REDUZ ? 0 : 700, animationEasing: 'cubicOut', animationDurationUpdate: REDUZ ? 0 : 400, textStyle: { fontFamily: 'Noto Sans, system-ui, sans-serif' } }, opt));
     charts.push(c);
     return c;
   }
-  var EIXO = { axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: '#6E6D6B', fontSize: 11 } };
-  var GRELHA = { splitLine: { lineStyle: { color: '#EFEDEA' } } };
-  var TOOLTIP = { backgroundColor: '#1E1E1E', borderWidth: 0, textStyle: { color: '#FFFFFF', fontSize: 12 }, extraCssText: 'border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18)' };
+  var EIXO = { axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: '#8F8D8A', fontSize: 11 } };
+  var GRELHA = { splitLine: { lineStyle: { color: '#F1EFEB' } } };
+  // Tooltips as small white cards, like the rest of the interface
+  var TOOLTIP = { backgroundColor: '#FFFFFF', borderColor: '#E6E3DE', borderWidth: 1, padding: [8, 12], textStyle: { color: '#1E1E1E', fontSize: 12, fontFamily: 'Noto Sans, system-ui, sans-serif' }, extraCssText: 'border-radius:12px;box-shadow:0 10px 28px -6px rgba(20,18,16,.18)' };
   function meses12() { var a = []; for (var m = 12; m <= 23; m++) a.push(m); return a; }
 
   // ---------- alerts: what the nightly job sends ----------
@@ -500,8 +505,8 @@
     chart($('ch-rating'), {
       grid: { left: 24, right: 14, top: 12, bottom: 24 },
       tooltip: Object.assign({ trigger: 'axis', valueFormatter: function (v) { return v == null ? '–' : nf(v, 2) + ' out of 5'; } }, TOOLTIP),
-      xAxis: Object.assign({ type: 'category', boundaryGap: false, data: meses.map(function (m) { return mesTxt(m); }) }, EIXO, { axisLabel: { color: '#6E6D6B', fontSize: 11, interval: 2, margin: 8 } }),
-      yAxis: { type: 'value', min: yMin, max: yMax, interval: 0.5, axisLabel: { color: '#6E6D6B', fontSize: 10, inside: false, margin: 4, formatter: function (v) { return nf(v, 1); } }, splitLine: { lineStyle: { color: '#E4E1DC' } } },
+      xAxis: Object.assign({ type: 'category', boundaryGap: false, data: meses.map(function (m) { return mesTxt(m); }) }, EIXO, { axisLabel: { color: '#8F8D8A', fontSize: 11, interval: 2, margin: 8 } }),
+      yAxis: { type: 'value', min: yMin, max: yMax, interval: 0.5, axisLabel: { color: '#8F8D8A', fontSize: 10, inside: false, margin: 4, formatter: function (v) { return nf(v, 1); } }, splitLine: { lineStyle: { color: '#ECE9E4' } } },
       series: [{
         type: 'line', smooth: 0.2, smoothMonotone: 'x', data: serie, symbol: 'none', connectNulls: true,
         markArea: iSel >= 0 ? { silent: true, itemStyle: { color: 'rgba(0,85,85,.06)' }, data: [[{ xAxis: iSel }, { xAxis: meses.length - 1 }]] } : undefined,
@@ -522,7 +527,7 @@
         grid: { left: 30, right: 22, top: 48, bottom: 22 },
         tooltip: Object.assign({ trigger: 'axis' }, TOOLTIP),
         xAxis: Object.assign({ type: 'category', boundaryGap: false, data: meses.map(function (m) { return mesTxt(m); }) }, EIXO),
-        yAxis: { type: 'value', min: 0, minInterval: 1, splitNumber: 3, axisLabel: { color: '#6E6D6B', fontSize: 10 }, splitLine: { lineStyle: { color: '#EFEDEA' } } },
+        yAxis: { type: 'value', min: 0, minInterval: 1, splitNumber: 3, axisLabel: { color: '#8F8D8A', fontSize: 10 }, splitLine: { lineStyle: { color: '#F1EFEB' } } },
         series: [
           { name: 'Store average', type: 'line', smooth: 0.2, smoothMonotone: 'x', data: sM, symbol: 'none', lineStyle: { width: 1.5, type: [4, 3], color: '#9A9895' },
             markArea: iSel2 >= 0 ? { silent: true, itemStyle: { color: 'rgba(0,85,85,.06)' }, label: { show: true, position: 'insideTop', color: '#5E7F7F', fontSize: 10, formatter: 'Selected period' }, data: [[{ xAxis: iSel2 }, { xAxis: meses.length - 1 }]] } : undefined },
@@ -543,7 +548,7 @@
       tooltip: Object.assign({ trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(30,30,30,.04)' } },
         formatter: function (ps) { var i = ps[0].dataIndex, t = resp[i] + sem[i]; return '<div style="opacity:.7;margin-bottom:4px">' + mesTxt(meses[i], true) + '</div>' + ps.map(function (p) { return p.marker + p.seriesName + ' <b style="margin-left:6px">' + p.value + '</b>'; }).join('<br>') + (t ? '<div style="margin-top:4px;opacity:.85">Reply rate <b>' + nf(resp[i] / t * 100) + '%</b></div>' : ''); } }, TOOLTIP),
       xAxis: Object.assign({ type: 'category', data: meses.map(function (m) { return mesTxt(m); }) }, EIXO),
-      yAxis: { type: 'value', splitNumber: 4, axisLabel: { color: '#6E6D6B', fontSize: 11 }, splitLine: { show: false } },
+      yAxis: { type: 'value', splitNumber: 4, axisLabel: { color: '#8F8D8A', fontSize: 11 }, splitLine: { lineStyle: { color: '#F1EFEB' } } },
       series: [
         { name: 'Replied', type: 'bar', stack: 't', barWidth: '52%', data: resp, itemStyle: { color: '#2E8B57', borderRadius: [0, 0, 4, 4], borderColor: '#FFFFFF', borderWidth: 1 } },
         { name: 'No reply', type: 'bar', stack: 't', data: sem, itemStyle: { color: '#E5807A', borderRadius: [4, 4, 0, 0], borderColor: '#FFFFFF', borderWidth: 1 } },
@@ -730,7 +735,11 @@
   function desenharTabela() {
     var el = $('casos-tabela'); if (!el) return;
     var lista = casosFiltrados();
-    if (!lista.length) { el.innerHTML = '<div class="empty"><h3>No reviews match these filters</h3><p>Clear the search or the To handle filter, or pick another period at the top.</p></div>'; return; }
+    if (!lista.length) {
+      el.innerHTML = vazio('No reviews match these filters', 'Nothing ' + (st.area ? 'at ' + esc(st.area) : 'in the 35 stores') + ' for ' + periodoTxt(janela()) + ' with this search and these filters.', 'Clear filters');
+      el.querySelector('[data-limpar]').onclick = function () { irCasos({}); };
+      return;
+    }
     var gs = grupos(lista).filter(function (g) { return g.itens.length; });
     var EST = {}; ESTADOS.forEach(function (e) { EST[e.id] = e; });
     var html = '<table class="tbl cases"><colgroup><col class="c-id"><col class="c-txt"><col class="c-src"><col class="c-area"><col class="c-tema"><col class="c-grav"><col class="c-est"><col class="c-resp"><col class="c-when"></colgroup>' +
@@ -923,7 +932,11 @@
     var el = $('areas-corpo'); if (!el) return;
     var j = janela(), linhas = linhasAreas();
     $('areas-meta').textContent = (linhas.length === D.AREAS.length ? D.AREAS.length + ' stores' : linhas.length + ' of ' + D.AREAS.length + ' stores') + ' · ' + periodoTxt(j);
-    if (!linhas.length) { el.innerHTML = '<section class="panel"><div class="empty"><h3>No store matches</h3><p>Clear the search or change the filters.</p></div></section>'; return; }
+    if (!linhas.length) {
+      el.innerHTML = '<section class="panel">' + vazio('No store matches', 'None of the 35 stores fits this search and these filters.', 'Clear filters') + '</section>';
+      el.querySelector('[data-limpar]').onclick = function () { st.areasF = { q: '', via: '', servico: '', abertos: '', ordem: st.areasF.ordem }; render(); };
+      return;
+    }
     var h = '<section class="panel"><div class="tbl-wrap"><table class="tbl" style="min-width:920px"><thead><tr><th>Store</th><th>Manager</th><th class="num">Reviews</th><th class="num">1–2★</th><th class="num">Google rating</th><th class="num">Replied</th><th class="num">To handle</th><th>Main topic</th></tr></thead><tbody>' +
       linhas.map(function (l) {
         var d = delta(l.k.neg, l.kp.neg, false, 'abs');
@@ -969,7 +982,7 @@
 
   function pgArea(nome) {
     var info = D.AREA_INFO[nome];
-    if (!info) return '<div class="empty"><h3>Store not found</h3><p><a class="link" href="#/stores">Back to stores</a></p></div>';
+    if (!info) return '<section class="panel">' + vazio('Store not found', 'There is no store called ' + esc(nome) + '. The link may be old.', '') + '<p style="text-align:center;padding-bottom:28px"><a class="link" href="#/stores">Back to the 35 stores</a></p></section>';
     var j = janela();
     var rows = filtrar(j.desde, j.ate, nome), prev = filtrar(j.pDesde, j.pAte, nome);
     var k = indicadores(rows), kp = indicadores(prev);
@@ -1046,7 +1059,7 @@
       grid: { left: 4, right: 12, top: 18, bottom: 4, containLabel: true },
       tooltip: Object.assign({ trigger: 'axis' }, TOOLTIP),
       xAxis: Object.assign({ type: 'category', boundaryGap: false, data: meses.map(function (m) { return mesTxt(m); }) }, EIXO),
-      yAxis: Object.assign({ type: 'value', min: 0, splitNumber: 3, axisLabel: { color: '#6E6D6B', fontSize: 11 } }, GRELHA),
+      yAxis: Object.assign({ type: 'value', min: 0, splitNumber: 3, axisLabel: { color: '#8F8D8A', fontSize: 11 } }, GRELHA),
       series: [
         { name: 'Store average', type: 'line', smooth: 0.35, smoothMonotone: 'x', data: sM, symbol: 'none', lineStyle: { width: 1.5, type: [4, 3], color: '#9A9895' } },
         { name: nome, type: 'line', smooth: 0.35, smoothMonotone: 'x', data: sA, symbol: 'circle', symbolSize: 6, lineStyle: { width: 2.5, color: '#005555' }, itemStyle: { color: '#FFFFFF', borderColor: '#005555', borderWidth: 2 },
@@ -1154,7 +1167,11 @@
     var el = $('al-tabela'); if (!el) return;
     var lista = ALERTAS.filter(function (a) { return (!st.alertTipo || a.tipo === st.alertTipo) && (!st.area || a.loja === st.area); });
     $('al-meta').innerHTML = 'Last 30 days · <b class="tnum">' + nf(lista.length) + '</b> ' + (lista.length === 1 ? 'alert' : 'alerts') + ' sent';
-    if (!lista.length) { el.innerHTML = '<div class="empty"><h3>No alerts match</h3><p>Pick another type or store.</p></div>'; return; }
+    if (!lista.length) {
+      el.innerHTML = vazio('No alerts for this choice', 'No alert of this type was sent for ' + esc(st.area || 'these stores') + ' in the last 30 days.', 'Show all alerts');
+      el.querySelector('[data-limpar]').onclick = function () { st.alertTipo = ''; st.area = ''; render(); };
+      return;
+    }
     el.innerHTML = '<table class="tbl alerts" style="min-width:980px"><colgroup><col style="width:118px"><col style="width:138px"><col style="width:156px"><col><col style="width:196px"><col style="width:148px"></colgroup><thead><tr><th>Sent</th><th>Type</th><th>Store</th><th>What happened</th><th>Sent to</th><th>Status</th></tr></thead><tbody>' +
       lista.map(function (a) {
         var e = estadoAlerta(a);
