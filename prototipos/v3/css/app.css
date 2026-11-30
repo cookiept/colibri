@@ -1140,3 +1140,7 @@ body, .main { background: var(--canvas); }
 /* v4.6 · fotos dos gestores (fictícias) por cima das iniciais */
 .av.com-foto { position: relative; overflow: hidden; }
 .av.com-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+/* v4.7 · logótipo à altura da barra de cima, para as duas linhas baterem */
+.brand { box-sizing: border-box; flex-direction: row; align-items: center; gap: 10px; height: 56px; margin: -20px -12px 12px; padding: 0 22px; border-bottom: 1px solid var(--card-line); }
+.brand img { width: auto; height: 30px; max-width: none; align-self: center; }
+.brand span { padding-left: 10px; border-left: 1px solid var(--card-line); line-height: 18px; white-space: nowrap; }

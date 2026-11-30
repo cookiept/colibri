@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.8): logótipo mais pequeno, ao lado de "Google reviews", com a mesma altura da barra de cima para as linhas alinharem.
 - v3 (v4.7): novas fotos dos gestores, cada uma com o seu cenário, roupa, pose e expressão, recortadas centradas no rosto.
 - v3 (v4.4): o "km x" das lojas passa a marco quilométrico, como na estrada: autoestrada em azul em cima e km em branco por baixo (lista de lojas e página da loja).
 - v3 (v4.3): visual de alta fidelidade. Fundo quase branco com cartões brancos de filete fino; escala tipográfica fechada (Noto Sans e Noto Sans Display, do DS Grupo Brisa) com títulos de bloco iguais; número de 1–2 estrelas em destaque; gráficos com grelhas e eixos mais leves e tooltips brancos; placa azul da autoestrada nas lojas; "Synced today, 02:14" no topo; estados vazios com ação (limpar filtros) e aviso quando os gráficos não carregam. A versão anterior fica no ramo `versao-4.1`.
