@@ -1335,7 +1335,7 @@
       '<div class="profile"><aside class="profile-side">' +
       // Store details as a plain label/value sheet (no cover, nothing centred)
       // The manager on a wide photo of their store, name over the photo (the store list uses the same look)
-      '<section class="ficha" aria-labelledby="t-ficha"><h2 id="t-ficha" class="sr">Store details</h2>' +
+      '<section class="ficha' + (CORPO[info.gestor] ? ' com-palco' : '') + '" aria-labelledby="t-ficha"><h2 id="t-ficha" class="sr">Store details</h2>' +
       (CORPO[info.gestor] ?
         // Manager standing in front of the store: cover on top, the cut-out breaks out of its bottom edge, details to her right
         '<div class="ficha-palco"><div class="ficha-capa palco-capa' + (fl ? '' : ' sem') + '"' + (fl ? ' style="' + fotoVar(fl.src) + '" role="img" aria-label="' + (fl.propria ? 'Photo of the store' : 'Illustrative photo of another Colibri store') + '"' : '') + '>' + (fl && !fl.propria ? '<span class="capa-cred">Illustrative photo</span>' : '') + '</div>' +

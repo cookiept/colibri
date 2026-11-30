@@ -1676,13 +1676,15 @@ a.viz:hover, a.viz.hl { border-color: var(--teal-300); background: var(--teal-50
 .ficha-corpo { padding: 14px 20px 16px; }
 .ficha-corpo .ficha-acoes { margin: 0 0 4px; }
 
-/* v4.38 · Manager standing in front of the store: tall inset cover, the waist-up cut-out breaks out of its bottom edge, details to her right */
-.ficha-palco { position: relative; padding: 10px 10px 0; min-height: 300px; }
+/* v4.39 · Manager standing in front of the store (like 7A): her own card with a tall inset cover; the waist-up cut-out
+   stands on the card's bottom edge, details to her right. Google profile and services move to a second card below. */
+.ficha.com-palco { background: none; border: 0; border-radius: 0; overflow: visible; }
+.ficha-palco { position: relative; overflow: hidden; min-height: 370px; padding: 10px; background: #FFFFFF; border: 1px solid var(--line); border-radius: 16px; }
 .palco-capa { height: 190px; border-radius: 12px; padding: 0; background: var(--foto) 62% 50% / cover no-repeat, linear-gradient(135deg, var(--teal-50), var(--teal-100)); }
-.ficha-palco .corpo { position: absolute; left: 14px; top: 46px; height: 260px; width: auto; z-index: 1; filter: drop-shadow(3px 0 8px rgba(0, 0, 0, .18)); -webkit-mask-image: linear-gradient(180deg, #000 82%, transparent 100%); mask-image: linear-gradient(180deg, #000 82%, transparent 100%); }
-.palco-info { margin-left: 150px; padding: 12px 10px 4px 0; }
+.ficha-palco .corpo { position: absolute; left: 12px; bottom: 0; height: 300px; width: auto; z-index: 1; filter: drop-shadow(3px 0 8px rgba(0, 0, 0, .18)); }
+.palco-info { position: relative; z-index: 2; margin-left: 158px; padding: 14px 4px 6px 0; }
 .palco-info b { display: block; font-size: 18px; font-weight: 600; line-height: 1.2; }
 .palco-info .sub { display: block; margin-top: 3px; font-size: 13.5px; line-height: 1.35; color: var(--muted); }
 .palco-info .ficha-acoes { flex-direction: column; gap: 6px; margin-top: 12px; }
 .palco-info .ficha-acoes .btn { justify-content: flex-start; }
-.ficha-palco + .ficha-corpo { padding-top: 6px; }
+.ficha-palco + .ficha-corpo { margin-top: 12px; padding: 6px 20px 16px; background: #FFFFFF; border: 1px solid var(--line); border-radius: 16px; }
