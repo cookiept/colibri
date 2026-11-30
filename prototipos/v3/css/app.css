@@ -1653,3 +1653,24 @@ a.viz:hover, a.viz.hl { border-color: var(--teal-300); background: var(--teal-50
 .vg-lbl.abaixo.atual { transform: translate(-50%, 14px); }
 .vg-lbl.abaixo.atual::before { left: calc(50% - 5px); top: -5px; }
 @media (max-width: 600px) { .vg-lbl.atual { font-size: 13.5px; padding: 4px 9px; } }
+
+/* v4.33 · Store details: a plain label/value sheet instead of the profile card */
+.ficha { background: #FFFFFF; border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px 16px; }
+.ficha h2 { font-size: 15px; font-weight: 600; margin: 0 0 6px; }
+.ficha dl { margin: 0; }
+.ficha dl > div { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.ficha dl > div:last-child { border-bottom: 0; }
+.ficha dt { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.ficha dd { margin: 0; font-size: 14px; color: var(--ink); }
+.ficha-quem { display: flex; align-items: center; gap: 10px; }
+.ficha-quem .av { width: 36px; height: 36px; font-size: 13px; flex: none; }
+.ficha-quem b { display: block; font-weight: 600; font-size: 15px; }
+.ficha-quem .sub { display: block; font-size: 13px; color: var(--muted); }
+.ficha-acoes { display: flex; gap: 8px; margin-top: 10px; }
+.ficha-acoes .btn { flex: 1; justify-content: center; }
+.ficha-acoes .btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ficha-link { display: inline-flex; align-items: center; gap: 8px; }
+.ficha-link .pf-ic { width: 18px; height: 18px; }
+.ficha .servs { display: flex; flex-wrap: wrap; gap: 6px; }
+.ficha-comp { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 14px; }
+.ficha-comp svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }

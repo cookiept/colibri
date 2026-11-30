@@ -48,6 +48,7 @@
     conversa: '<path d="M4 5h16v11H9l-5 4V5z"/>',
     cadeado: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
     nuvem: '<path d="M7 18a5 5 0 0 1-.6-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9H7z"/><path d="M12 11v6m-3-3 3-3 3 3"/>',
+    email: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>',
     copiar: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
     relogio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   };
@@ -1338,14 +1339,13 @@
       '<div class="scd-actions"><button type="button" class="btn btn-primary" id="a-casos">View store reviews</button><a class="btn btn-outline" href="' + mapa + '" target="_blank" rel="noopener">Open in Google Maps' + ic('seta') + '</a></div>' +
       '</div></section>' +
       '<div class="profile"><aside class="profile-side">' +
-      '<section class="pcard" aria-labelledby="t-gestor">' +
-      '<div class="pcard-capa"' + (fl ? ' style="' + fotoVar(fl.src) + '"' : '') + '>' + (fl ? '<span class="pcard-credito">' + (fl.propria ? 'Photo: Colibri' : 'Illustrative photo') + '</span>' : '') + '</div>' +
-      '<div class="pcard-quem">' + avatar(info.gestor) + '<p class="k">Store manager</p><h2 id="t-gestor">' + esc(info.gestor) + '</h2><p class="sub">Colibri ' + esc(nome) + '</p></div>' +
-      '<dl class="pcard-facts">' +
-      '<div><dt>Google profile</dt><dd><img class="pf-ic" src="' + LOGO.Google + '" alt="">Colibri ' + esc(nome) + '</dd></div>' +
-      '<div><dt>Motorway</dt><dd>' + marco(info) + '<span>' + info.via + ' · ' + info.km + '<br><span class="sub">' + info.sentido + '</span></span></dd></div>' +
+      // Store details as a plain label/value sheet (no cover, nothing centred)
+      '<section class="ficha" aria-labelledby="t-ficha"><h2 id="t-ficha">Store details</h2><dl>' +
+      '<div><dt>Manager</dt><dd><span class="ficha-quem">' + avatar(info.gestor) + '<span><b>' + esc(info.gestor) + '</b><span class="sub">Store manager</span></span></span>' +
+      '<span class="ficha-acoes"><button type="button" class="btn btn-outline btn-sm" data-contacto="Email">' + ic('email') + 'Email</button><button type="button" class="btn btn-outline btn-sm" data-contacto="Teams">' + ic('conversa') + 'Teams</button></span></dd></div>' +
+      '<div><dt>Google profile</dt><dd><a class="link ficha-link" href="' + mapa + '" target="_blank" rel="noopener"><img class="pf-ic" src="' + LOGO.Google + '" alt="">Colibri ' + esc(nome) + '</a></dd></div>' +
       '<div><dt>Services</dt><dd class="servs">' + info.servicos.map(function (sv) { return '<span class="serv">' + ic(ICONE_SERVICO[sv] || 'certo') + esc(sv) + '</span>'; }).join('') + '</dd></div>' +
-      '</dl><a class="btn btn-outline btn-block" href="#/stores">Compare with other stores</a></section>' +
+      '</dl><a class="link ficha-comp" href="#/stores">Compare with other stores' + ic('seta') + '</a></section>' +
       '</aside><div class="profile-main">';
 
     // Por tratar
@@ -1404,6 +1404,7 @@
     });
     if (card) card.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-ir]'); if (t) location.hash = t.dataset.ir; });
     $('a-casos').onclick = function () { st.area = nome; irCasos({}); };
+    $$('[data-contacto]').forEach(function (b) { b.onclick = function () { toast((b.dataset.contacto === 'Email' ? 'An email to ' : 'A Teams chat with ') + D.AREA_INFO[nome].gestor + ' would open here.'); }; });
     if ($('a-tratar')) $('a-tratar').onclick = function () { st.area = nome; irCasos({ agrupar: 'estado' }); };
     if ($('a-pend')) $('a-pend').onclick = function () { st.area = nome; irCasos({ agrupar: 'estado' }); };
     $$('[data-abrir]').forEach(function (b) { b.onclick = function () { abrirGaveta(b.dataset.abrir); }; });
