@@ -1688,3 +1688,7 @@ a.viz:hover, a.viz.hl { border-color: var(--teal-300); background: var(--teal-50
 .palco-info .ficha-acoes { flex-direction: column; gap: 6px; margin-top: 12px; }
 .palco-info .ficha-acoes .btn { justify-content: flex-start; }
 .ficha-palco + .ficha-corpo { margin-top: 12px; padding: 6px 20px 16px; background: #FFFFFF; border: 1px solid var(--line); border-radius: 16px; }
+/* v4.41 · Cover runs edge to edge across the card (same height), no inset frame */
+.ficha-palco { padding: 0 0 10px; }
+.palco-capa { border-radius: 0; }
+.palco-info { margin-left: 166px; padding-right: 14px; }

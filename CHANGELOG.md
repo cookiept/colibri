@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.41): a foto da loja no cartão da gestora vai de ponta a ponta na horizontal, sem moldura interior; mesma altura.
 - v3 (v4.40): botões e nome deixam de ficar por cima da Carla: figura um pouco mais pequena e texto com 14px de folga, verificado de 390 a 1680px de largura.
 - v3 (v4.39): a Carla fica cortada à cintura, rente ao fundo do cartão (como no 7A), sem fade. Google profile, serviços e "Compare with other stores" passam para um cartão à parte por baixo.
 - v3 (v4.38): cartão da gestora no formato 5A: foto da loja mais alta em cima (190px, cantos arredondados), a Carla recortada a sair da parte de baixo da foto, à esquerda, e nome, função e botões Email e Teams à direita dela.
