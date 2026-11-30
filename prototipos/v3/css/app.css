@@ -1609,3 +1609,25 @@ a.viz:hover, a.viz.hl { border-color: var(--teal-300); background: var(--teal-50
 .handle-n { font-family: inherit; font-size: 15.5px; font-weight: 600; white-space: nowrap; }
 .tbl-lojas .handle-age { font-size: 13.5px; }
 .tbl-lojas .handle-none { font-size: 14px; color: var(--muted); }
+
+/* v4.28 · Store map: Colibri building icons instead of name cards; motorway marker in the corner */
+.vg-loja { position: absolute; z-index: 1; width: 44px; transform: translate(-50%, calc(-100% - 2px)); line-height: 0; text-decoration: none; transition: transform .15s ease; }
+.vg-loja .vg-ic { display: block; width: 100%; height: auto; filter: drop-shadow(0 1px 1.5px rgba(20, 18, 16, .18)); }
+.vg-loja.atual { width: 68px; z-index: 3; pointer-events: none; }
+a.vg-loja:hover, a.vg-loja:focus-visible, a.vg-loja.hl { z-index: 4; transform: translate(-50%, calc(-100% - 2px)) scale(1.15); transform-origin: 50% 100%; outline: none; }
+a.vg-loja:focus-visible .vg-ic { filter: drop-shadow(0 0 0 2px var(--teal)); outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 4px; }
+.vg-tip { position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); display: none; align-items: baseline; gap: 6px; padding: 4px 9px; border-radius: 7px; background: #FFFFFF; box-shadow: 0 0 0 1px rgba(20, 18, 16, .08), 0 2px 8px rgba(20, 18, 16, .16); font-size: 13px; line-height: 1.3; white-space: nowrap; color: var(--ink); }
+.vg-tip .nm { font-weight: 600; }
+.vg-tip .rt { color: var(--ink-2); }
+.vg-tip .rt i { font-style: normal; color: #E8A317; margin-left: 2px; }
+a.vg-loja:hover .vg-tip, a.vg-loja:focus-visible .vg-tip, a.vg-loja.hl .vg-tip { display: inline-flex; }
+.vg-lbl.atual.dir { transform: translate(40px, calc(-50% - 24px)); }
+.vg-lbl.atual.esq { transform: translate(calc(-100% - 40px), calc(-50% - 24px)); }
+.vg-marco { position: absolute; left: 12px; top: 12px; z-index: 2; line-height: 0; }
+.vg-marco .marco { box-shadow: 0 1px 4px rgba(20, 18, 16, .18); }
+@media (max-width: 600px) { .vg-loja { width: 34px; } .vg-loja.atual { width: 52px; } .vg-lbl.atual.dir { transform: translate(30px, calc(-50% - 18px)); } .vg-lbl.atual.esq { transform: translate(calc(-100% - 30px), calc(-50% - 18px)); } }
+/* tooltip beside the icon, on the side with more room */
+.vg-loja { width: 38px; }
+.vg-tip { bottom: auto; top: 50%; transform: translateY(-50%); }
+.vg-loja.dir .vg-tip { left: calc(100% + 8px); }
+.vg-loja.esq .vg-tip { left: auto; right: calc(100% + 8px); }
