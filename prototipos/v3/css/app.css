@@ -1159,3 +1159,28 @@ body, .main { background: var(--canvas); }
 .tbl td.com-foto .strong { color: #FFFFFF; text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
 .tbl td.com-foto .sub { color: rgba(255, 255, 255, .86); text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
 .tbl td.com-foto .marco { box-shadow: 0 1px 3px rgba(0, 0, 0, .25); border-color: rgba(255, 255, 255, .9); }
+/* v4.11 · datas clicáveis em todo o campo; lista de lojas com mais presença */
+.datas input[type="date"] { cursor: pointer; }
+.datas input[type="date"]::-webkit-calendar-picker-indicator { cursor: pointer; }
+.tbl-lojas td { font-size: 14px; }
+.tbl-lojas td.loja-td { padding-top: 20px; padding-bottom: 20px; }
+.tbl-lojas td.loja-td .strong { font-size: 16px; font-weight: 600; letter-spacing: -.005em; }
+.tbl-lojas td.loja-td .sub { font-size: 12.5px; margin-top: 2px; letter-spacing: .01em; }
+.tbl-lojas .who-cell .av { width: 32px; height: 32px; }
+.tbl-lojas .n { font-family: var(--f-display); font-size: 17px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.delta-pill { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; margin-left: 6px; border-radius: 999px; font-size: 11.5px; font-weight: 600; vertical-align: 2px; }
+.delta-pill.bad { background: #FBEAE8; color: var(--bad, #B3261E); }
+.delta-pill.good { background: #E4F3EA; color: var(--good, #1B7A4B); }
+.rate-star { color: #E8A317; font-size: 14px; margin-left: 4px; vertical-align: 1px; }
+.resp { display: inline-flex; align-items: center; gap: 10px; justify-content: flex-end; }
+.resp-bar { width: 56px; height: 6px; border-radius: 999px; background: #ECEAE6; overflow: hidden; }
+.resp-bar i { display: block; height: 100%; border-radius: inherit; background: var(--teal); }
+.handle-pill { display: inline-flex; align-items: baseline; gap: 3px; height: 28px; padding: 0 11px; align-items: center; border-radius: 999px; background: var(--anal-bg); border: 1px solid #F1DDB0; color: var(--anal-fg); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.handle-pill span { font-weight: 500; font-size: 12.5px; }
+.handle-none { color: var(--faint); font-size: 13px; }
+.topic { display: block; font-weight: 500; color: var(--ink); }
+.topic-n { display: block; font-size: 12px; color: var(--muted); margin-top: 1px; }
+.tbl-lojas .loja-th { width: 27%; }
+.tbl-lojas td:last-child { min-width: 170px; }
+.tbl-lojas .resp-bar { width: 44px; }
+.tbl-lojas .topic { white-space: nowrap; }

@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.11): campos de data abrem o calendário ao clicar em qualquer ponto. Lista de lojas: autoestrada passa a texto (A1 · km 48 · sentido) para a foto respirar; números maiores, descida/subida em pílula, estrela no rating, barra de resposta, "N open" em pílula e tema com nº de avaliações.
 - v3 (v4.10): na lista de lojas, a foto passa a fundo da coluna Store, escurecida à esquerda para o nome se ler e a desvanecer para branco; sai a miniatura.
 - v3 (v4.8): logótipo mais pequeno, ao lado de "Google reviews", com a mesma altura da barra de cima para as linhas alinharem.
 - v3 (v4.7): novas fotos dos gestores, cada uma com o seu cenário, roupa, pose e expressão, recortadas centradas no rosto.
