@@ -12,6 +12,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 - v3: dados de exemplo com 35 lojas, três anos de histórico (dez 2023 a nov 2026), autor em iniciais e avaliações em várias línguas.
 
 ### Adicionado
+- v3 (v4.5): pesquisa por nome no menu de lojas (Overview e Reviews), sem ligar a acentos; os campos de "Custom dates" entram e saem com uma animação curta (respeita reduzir movimento).
 - v3 (v4.4): "Custom dates" no período, para escolher um dia ou um intervalo (de/até). Compara com o mesmo número de dias antes; sem comparação quando o intervalo anterior cai antes de dezembro de 2023.
 - v3: página Alerts com as regras do MVP (1–2 estrelas; descida de nota) e os alertas dos últimos 30 dias.
 - v3: tradução das avaliações com "Show original", e bloco "Read by AI" (tema, sentimento, língua) no painel da avaliação.

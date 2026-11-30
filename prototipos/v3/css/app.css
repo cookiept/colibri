@@ -1112,3 +1112,28 @@ body, .main { background: var(--canvas); }
   .head-actions > .head-sep, .head-actions > #pf-exportar, .head-actions > #pf-organizar { order: 2; }
   .datas .input.pill { flex: 1 1 0; width: auto; }
 }
+/* v4.5 · datas a entrar e a sair com suavidade */
+.datas > * { flex: none; }
+.datas.entrar, .datas.sair { overflow: hidden; }
+.datas.entrar { animation: datas-in .32s cubic-bezier(.2, .8, .2, 1) both; }
+.datas.sair { animation: datas-out .2s cubic-bezier(.4, 0, 1, 1) both; pointer-events: none; }
+@keyframes datas-in { from { max-width: 0; opacity: 0; margin-left: -10px; } to { max-width: 340px; opacity: 1; margin-left: 0; } }
+@keyframes datas-out { from { max-width: 340px; opacity: 1; margin-left: 0; } to { max-width: 0; opacity: 0; margin-left: -10px; } }
+@media (max-width: 720px) {
+  .datas > .input.pill { flex: 1 1 0; }
+  .datas.entrar { animation-name: datas-in-m; }
+  .datas.sair { animation-name: datas-out-m; }
+  @keyframes datas-in-m { from { max-height: 0; opacity: 0; margin-top: -10px; transform: translateY(-4px); } to { max-height: 52px; opacity: 1; margin-top: 0; transform: none; } }
+  @keyframes datas-out-m { from { max-height: 52px; opacity: 1; margin-top: 0; } to { max-height: 0; opacity: 0; margin-top: -10px; } }
+}
+@media (prefers-reduced-motion: reduce) { .datas.entrar, .datas.sair { animation: none; } }
+
+/* v4.5 · menu de lojas com pesquisa */
+.dd-list.com-busca { padding-top: 0; min-width: 260px; }
+.dd-search { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 8px; margin: 0 -6px 6px; padding: 10px 14px; background: #FFFFFF; border-bottom: 1px solid var(--line); }
+.dd-search svg { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
+.dd-q { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 14px; color: var(--ink); padding: 4px 0; }
+.dd-q::placeholder { color: var(--muted); }
+.dd-search:focus-within { box-shadow: inset 0 -2px 0 var(--teal); }
+.dd-opt[hidden] { display: none; }
+.dd-none { margin: 0; padding: 14px 12px 12px; font-size: 13.5px; color: var(--muted); }

@@ -93,6 +93,7 @@
     var km = String(info.km).replace(/^km\s*/, '');
     return '<span class="marco' + (grande ? ' lg' : '') + '" role="img" aria-label="Motorway ' + info.via + ', km ' + km + '" title="' + info.via + ', km ' + km + '"><b>' + info.via + '</b><span>' + km + '</span></span>';
   }
+  function semAcentos(t) { return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
   function nEstrelas(n) { return n === 1 ? '1 star' : n + ' stars'; }
 
   // ---------- transições ----------
@@ -344,15 +345,25 @@
     var per = [[1, 'Last month'], [3, 'Last 3 months'], [6, 'Last 6 months'], [12, 'Last 12 months'], [SEM_COMP, 'Last 3 years'], [DATAS, 'Custom dates']];
     return '<div class="head-actions">' +
       '<label class="sr" for="pf-periodo">Period</label><select class="select pill" id="pf-periodo">' + per.map(function (p) { return '<option value="' + p[0] + '"' + (p[0] === st.periodo ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select>' +
-      (st.periodo === DATAS ? '<span class="datas" role="group" aria-label="Custom dates"><label class="sr" for="pf-de">From</label><input type="date" class="input pill" id="pf-de" min="' + DATA_MIN + '" max="' + DATA_MAX + '" value="' + st.datas.de + '"><span class="datas-sep" aria-hidden="true">–</span><label class="sr" for="pf-ate">To</label><input type="date" class="input pill" id="pf-ate" min="' + DATA_MIN + '" max="' + DATA_MAX + '" value="' + st.datas.ate + '"></span>' : '') +
-      (o.area ? '<label class="sr" for="pf-area">Store</label><select class="select pill" id="pf-area"><option value="">All stores</option>' + D.AREAS.map(function (a) { return '<option' + (a === st.area ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select>' : '') +
+      (st.periodo === DATAS ? '<span class="datas' + (datasEntrar ? ' entrar' : '') + '" role="group" aria-label="Custom dates"><label class="sr" for="pf-de">From</label><input type="date" class="input pill" id="pf-de" min="' + DATA_MIN + '" max="' + DATA_MAX + '" value="' + st.datas.de + '"><span class="datas-sep" aria-hidden="true">–</span><label class="sr" for="pf-ate">To</label><input type="date" class="input pill" id="pf-ate" min="' + DATA_MIN + '" max="' + DATA_MAX + '" value="' + st.datas.ate + '"></span>' : '') +
+      (o.area ? '<label class="sr" for="pf-area">Store</label><select class="select pill" id="pf-area" data-busca="Search store"><option value="">All stores</option>' + D.AREAS.map(function (a) { return '<option' + (a === st.area ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select>' : '') +
       (o.exportar || o.organizar ? '<span class="head-sep" aria-hidden="true"></span>' : '') +
       (o.exportar ? '<button type="button" class="btn btn-dark pill" id="pf-exportar">' + ic('exportar') + 'Export to PowerPoint</button>' : '') +
       (o.organizar ? '<button type="button" class="icon-btn round' + (st.editar ? ' on' : '') + '" id="pf-organizar" aria-pressed="' + !!st.editar + '" aria-label="Arrange blocks" data-tip="Arrange blocks">' + ic('grelha') + '</button>' : '') +
       '</div>';
   }
+  var datasEntrar = false; // the date fields slide in only right after "Custom dates" is picked
   function ligarFiltros() {
-    if ($('pf-periodo')) $('pf-periodo').onchange = function (e) { st.periodo = +e.target.value; st.voz = 0; render(); };
+    datasEntrar = false;
+    var ds = document.querySelector('.datas.entrar');
+    if (ds) ds.addEventListener('animationend', function () { ds.classList.remove('entrar'); }, { once: true });
+    if ($('pf-periodo')) $('pf-periodo').onchange = function (e) {
+      var v = +e.target.value, aberto = document.querySelector('.datas');
+      function ir() { st.periodo = v; st.voz = 0; datasEntrar = v === DATAS; render(); }
+      // Leaving "Custom dates": the fields slide out first, then the page updates
+      if (aberto && v !== DATAS && !REDUZ) { aberto.classList.remove('entrar'); aberto.classList.add('sair'); setTimeout(ir, 200); }
+      else ir();
+    };
     function data(id, campo) {
       if (!$(id)) return;
       $(id).onchange = function (e) {
@@ -1402,19 +1413,34 @@
       btn.setAttribute('aria-expanded', 'false');
       btn.setAttribute('aria-controls', id + '-l');
       btn.setAttribute('aria-label', nome);
-      var list = document.createElement('div');
-      list.className = 'dd-list'; list.id = id + '-l'; list.tabIndex = -1;
-      list.setAttribute('role', 'listbox'); list.setAttribute('aria-label', nome);
-      list.innerHTML = Array.prototype.map.call(sel.options, function (o, i) {
-        return '<div class="dd-opt" role="option" id="' + id + '-' + i + '" data-i="' + i + '" aria-selected="false"><span>' + esc(o.textContent) + '</span>' + ic('certo').replace('<svg', '<svg class="ck"') + '</div>';
+      var list = document.createElement('div'), pesq = sel.dataset.busca, input = null;
+      list.className = 'dd-list' + (pesq ? ' com-busca' : ''); list.tabIndex = -1;
+      var opcoesHtml = Array.prototype.map.call(sel.options, function (o, i) {
+        return '<div class="dd-opt" role="option" id="' + id + '-' + i + '" data-i="' + i + '" data-txt="' + esc(semAcentos(o.textContent)) + '" aria-selected="false"><span>' + esc(o.textContent) + '</span>' + ic('certo').replace('<svg', '<svg class="ck"') + '</div>';
       }).join('');
+      if (pesq) {
+        // Searchable menu (stores): a text box on top filters the options as you type
+        list.innerHTML = '<div class="dd-search">' + ic('lupa') + '<input type="text" class="dd-q" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="' + id + '-l" aria-label="' + esc(pesq) + '" placeholder="' + esc(pesq) + '" autocomplete="off" spellcheck="false"></div>' +
+          '<div class="dd-opts" role="listbox" id="' + id + '-l" aria-label="' + esc(nome) + '">' + opcoesHtml + '</div><p class="dd-none" hidden>No store found</p>';
+        input = list.querySelector('.dd-q');
+      } else {
+        list.id = id + '-l'; list.setAttribute('role', 'listbox'); list.setAttribute('aria-label', nome);
+        list.innerHTML = opcoesHtml;
+      }
       sel.parentNode.insertBefore(dd, sel);
       dd.appendChild(btn); dd.appendChild(list); dd.appendChild(sel);
       sel.classList.add('dd-native'); sel.tabIndex = -1; sel.setAttribute('aria-hidden', 'true');
       sel._dd = { btn: btn };
 
       var ativo = sel.selectedIndex, busca = '', tBusca;
-      function opts() { return $$('.dd-opt', list); }
+      function opts() { return $$('.dd-opt', list).filter(function (x) { return !x.hidden; }); }
+      function idx() { var o = opts()[ativo]; return o ? +o.dataset.i : sel.selectedIndex; }
+      function filtrarOpts() {
+        var q = semAcentos(input.value.trim()), n = 0;
+        $$('.dd-opt', list).forEach(function (x) { var ok = !q || x.dataset.txt.indexOf(q) >= 0; x.hidden = !ok; if (ok) n++; });
+        list.querySelector('.dd-none').hidden = n > 0;
+        if (n) marcar(0); else { ativo = -1; input.removeAttribute('aria-activedescendant'); }
+      }
       function pintar() {
         var o = sel.options[sel.selectedIndex];
         btn.innerHTML = '<span class="dd-val">' + esc(o ? o.textContent : '') + '</span>' + CHEV;
@@ -1423,10 +1449,11 @@
       function marcar(i) {
         var os = opts(); if (!os.length) return;
         ativo = Math.max(0, Math.min(os.length - 1, i));
-        os.forEach(function (x, k) { x.classList.toggle('active', k === ativo); x.setAttribute('aria-selected', String(k === ativo)); });
-        btn.setAttribute('aria-activedescendant', os[ativo].id);
-        var o = os[ativo];
-        if (o.offsetTop < list.scrollTop) list.scrollTop = o.offsetTop - 6;
+        $$('.dd-opt', list).forEach(function (x) { x.classList.toggle('active', false); x.setAttribute('aria-selected', 'false'); });
+        os[ativo].classList.add('active'); os[ativo].setAttribute('aria-selected', 'true');
+        (input || btn).setAttribute('aria-activedescendant', os[ativo].id);
+        var o = os[ativo], topo = input ? list.querySelector('.dd-search').offsetHeight : 0;
+        if (o.offsetTop - topo < list.scrollTop) list.scrollTop = o.offsetTop - topo - 6;
         else if (o.offsetTop + o.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = o.offsetTop + o.offsetHeight - list.clientHeight + 6;
       }
       function abrir(i) {
@@ -1440,6 +1467,7 @@
           dd.classList.toggle('right', r.left + Math.max(list.offsetWidth, r.width) > document.documentElement.clientWidth - 8);
           var host = dd.closest('.w, .page-head, .toolbar, .area-top'); if (host) host.classList.add('dd-host');
           ddAberto = { dd: dd, fechar: fechar };
+          if (input) { input.value = ''; filtrarOpts(); list.scrollTop = 0; input.focus({ preventScroll: true }); }
         }
         marcar(i == null ? sel.selectedIndex : i);
       }
@@ -1449,8 +1477,9 @@
         if (ddAberto && ddAberto.dd === dd) ddAberto = null;
       }
       function escolher(i, manterFoco) {
-        var mudou = i !== sel.selectedIndex, tinhaFoco = document.activeElement === btn;
+        var mudou = i !== sel.selectedIndex, tinhaFoco = document.activeElement === btn || (!!input && document.activeElement === input);
         sel.selectedIndex = i; pintar(); fechar();
+        if (tinhaFoco && input && document.body.contains(btn)) btn.focus();
         if (!mudou) return;
         sel.dispatchEvent(new Event('change', { bubbles: true }));
         // If the page was redrawn, put focus back on the same menu
@@ -1471,11 +1500,12 @@
           if (k === 'ArrowDown' || k === 'Enter' || k === ' ') { e.preventDefault(); abrir(); }
           else if (k === 'ArrowUp' || k === 'Home') { e.preventDefault(); abrir(0); }
           else if (k === 'End') { e.preventDefault(); abrir(n - 1); }
+          else if (letra && input) { e.preventDefault(); abrir(); input.value = k; filtrarOpts(); }
           else if (letra) { var f = procurar(k); abrir(f == null ? undefined : f); }
           return;
         }
-        if (k === 'Enter' || k === ' ' || (k === 'ArrowUp' && e.altKey)) { e.preventDefault(); escolher(ativo, true); }
-        else if (k === 'Tab') escolher(ativo, false);
+        if (k === 'Enter' || k === ' ' || (k === 'ArrowUp' && e.altKey)) { e.preventDefault(); escolher(idx(), true); }
+        else if (k === 'Tab') escolher(idx(), false);
         else if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); fechar(); }
         else if (k === 'ArrowDown') { e.preventDefault(); marcar(ativo + 1); }
         else if (k === 'ArrowUp') { e.preventDefault(); marcar(ativo - 1); }
@@ -1487,8 +1517,22 @@
       });
       btn.addEventListener('click', function () { if (dd.classList.contains('open')) fechar(); else abrir(); });
       btn.addEventListener('blur', function () { setTimeout(function () { if (dd.classList.contains('open') && !dd.contains(document.activeElement) && document.activeElement !== document.body) fechar(); }, 0); });
-      list.addEventListener('mousedown', function (e) { e.preventDefault(); }); // keeps focus on the combobox
-      list.addEventListener('pointermove', function (e) { var o = e.target.closest('.dd-opt'); if (o && +o.dataset.i !== ativo) marcar(+o.dataset.i); });
+      list.addEventListener('mousedown', function (e) { if (e.target !== input) e.preventDefault(); }); // keeps focus on the combobox
+      list.addEventListener('pointermove', function (e) { var o = e.target.closest('.dd-opt'); if (o) { var k2 = opts().indexOf(o); if (k2 !== ativo) marcar(k2); } });
+      if (input) {
+        input.addEventListener('input', filtrarOpts);
+        input.addEventListener('keydown', function (e) {
+          var k = e.key, n = opts().length;
+          if (k === 'ArrowDown') { e.preventDefault(); if (n) marcar(ativo + 1); }
+          else if (k === 'ArrowUp') { e.preventDefault(); if (n) marcar(ativo - 1); }
+          else if (k === 'PageDown') { e.preventDefault(); if (n) marcar(ativo + 10); }
+          else if (k === 'PageUp') { e.preventDefault(); if (n) marcar(ativo - 10); }
+          else if (k === 'Enter') { e.preventDefault(); if (n && ativo >= 0) escolher(idx(), true); }
+          else if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); fechar(); btn.focus(); }
+          else if (k === 'Tab') { fechar(); }
+        });
+        input.addEventListener('blur', function () { setTimeout(function () { if (dd.classList.contains('open') && !dd.contains(document.activeElement) && document.activeElement !== document.body) fechar(); }, 0); });
+      }
       list.addEventListener('click', function (e) { var o = e.target.closest('.dd-opt'); if (o) escolher(+o.dataset.i, true); });
       pintar();
     });
