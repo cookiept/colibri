@@ -187,22 +187,25 @@
   // Rating drop: average of the last 30 days at least 0.4 below the 90 days before, with 8 or more reviews in each
   // (fewer reviews make the average too jumpy and the alert too noisy).
   var DIA = 864e5;
+  function diaN(d) { return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DIA); }
   function mediaEstrelas(rs) { return media(rs, function (x) { return x.estrelas; }); }
   var ALERTAS = (function () {
-    var lista = [], inicio = new Date(HOJE.getTime() - 30 * DIA);
+    // Whole days, so the windows do not move with the time zone or the change to winter time
+    var lista = [], hoje = diaN(HOJE);
     D.MENCOES.forEach(function (x) {
-      var quando = new Date(dataDe(x).getTime() + DIA); // collected at 02:00 the next night
-      if (x.estrelas <= 2 && quando >= inicio && quando <= HOJE) lista.push({ id: 'AL-' + x.id.slice(3), tipo: 'low', data: quando, loja: x.area, x: x });
+      var dx = diaN(dataDe(x)) + 1; // collected at 02:00 the next night
+      var quando = new Date(HOJE.getFullYear(), HOJE.getMonth(), HOJE.getDate() - (hoje - dx));
+      if (x.estrelas <= 2 && dx >= hoje - 30 && dx <= hoje) lista.push({ id: 'AL-' + x.id.slice(3), tipo: 'low', data: quando, loja: x.area, x: x });
     });
     D.AREAS.forEach(function (a) {
       var rs = D.MENCOES.filter(function (x) { return x.area === a; });
       for (var k = 28; k >= 0; k -= 7) {
-        var fim = HOJE.getTime() - k * DIA;
-        var r30 = rs.filter(function (x) { var d = dataDe(x).getTime(); return d < fim && d >= fim - 30 * DIA; });
-        var r90 = rs.filter(function (x) { var d = dataDe(x).getTime(); return d < fim - 30 * DIA && d >= fim - 120 * DIA; });
+        var fim = hoje - k;
+        var r30 = rs.filter(function (x) { var d = diaN(dataDe(x)); return d < fim && d >= fim - 30; });
+        var r90 = rs.filter(function (x) { var d = diaN(dataDe(x)); return d < fim - 30 && d >= fim - 120; });
         if (r30.length < 8 || r90.length < 8) continue;
         var m30 = mediaEstrelas(r30), m90 = mediaEstrelas(r90);
-        if (m90 - m30 >= 0.4) { lista.push({ id: 'AL-D' + D.AREAS.indexOf(a), tipo: 'drop', data: new Date(fim), loja: a, de: m90, para: m30, n: r30.length }); break; }
+        if (m90 - m30 >= 0.4) { lista.push({ id: 'AL-D' + D.AREAS.indexOf(a), tipo: 'drop', data: new Date(HOJE.getFullYear(), HOJE.getMonth(), HOJE.getDate() - k), loja: a, de: m90, para: m30, n: r30.length }); break; }
       }
     });
     return lista.sort(function (p, q) { return q.data - p.data || (q.tipo === 'drop') - (p.tipo === 'drop'); });
