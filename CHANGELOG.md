@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.23): mapa da autoestrada mais baixo (cerca de 400px, antes chegava a 720px) e lista ao lado compacta à mesma altura; etiquetas que se tocariam passam para o outro lado do pino ou escondem-se (a lista mantém-nas).
 - v3 (v4.22): na página da loja, o mapa da autoestrada passa a mapa real: traçado verdadeiro das A1 a A6 (OpenStreetMap, via OSRM) sobre o contorno de Portugal e Espanha (Natural Earth), com as Colibri pelo km, a loja em destaque, a linha a desenhar-se ao abrir, escala em km e, ao lado, a lista no sentido da viagem com a distância entre áreas.
 - v3 (v4.21): filtros aplicados ficam marcados (fundo verde-claro, contorno e ponto antes do valor), incluindo a pesquisa com texto. Na página da loja, a coluna lateral passa a cartão de perfil: foto da loja em faixa, foto grande do gestor, perfil Google, marco da autoestrada e serviços com ícones.
 - v3 (v4.20): página de cada loja com ficha ao estilo Google Maps (foto limpa, rating com distribuição de 1 a 5 estrelas, posição entre as 35 lojas e a variação, link para o Google Maps) e mapa da autoestrada com as áreas Colibri por km, a loja em destaque e o rating das vizinhas. A versão anterior fica no ramo `versao-4.19`.

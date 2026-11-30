@@ -1139,7 +1139,7 @@
       var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
       var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, sx = Math.max(x1 - x0, 0.32) * 1.35, sy = Math.max(y1 - y0, 0.32) * 1.3;
       var W = 600, H = Math.round(W * sy / sx);
-      if (H > 640) { H = 640; sx = sy * W / H; } else if (H < 360) { H = 360; sy = sx * H / W; }
+      if (H > 345) { H = 345; sx = sy * W / H; } else if (H < 280) { H = 280; sy = sx * H / W; }
       var esc_ = W / sx;
       function pt(c) { return [(c[0] * kx - (cx - sx / 2)) * esc_, (-c[1] - (cy - sy / 2)) * esc_]; }
       function caminho(rr, fechar) { return rr.map(function (c, n) { var q = pt(c); return (n ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join('') + (fechar ? 'Z' : ''); }
@@ -1289,6 +1289,20 @@
   }
   function ligarArea(nome) {
     if (!D.AREA_INFO[nome]) return;
+    // Map labels that would touch another one move to the other side of their pin; if that still touches, they hide (the list has them)
+    (function () {
+      var feitos = $$('.vg-lbl.atual').map(function (e) { return e.getBoundingClientRect(); });
+      function toca(r) { return feitos.some(function (f) { return r.left < f.right + 4 && f.left < r.right + 4 && r.top < f.bottom + 2 && f.top < r.bottom + 2; }); }
+      var TROCA = { dir: 'esq', esq: 'dir', acima: 'abaixo', abaixo: 'acima' };
+      $$('.vg-lbl:not(.atual)').forEach(function (e) {
+        if (toca(e.getBoundingClientRect())) {
+          var lado = ['dir', 'esq', 'acima', 'abaixo'].filter(function (c) { return e.classList.contains(c); })[0];
+          e.classList.replace(lado, TROCA[lado]);
+          if (toca(e.getBoundingClientRect())) { e.hidden = true; return; }
+        }
+        feitos.push(e.getBoundingClientRect());
+      });
+    })();
     // Pointing at an area in the list lights it up on the map, and the other way round
     $$('.vg [data-vg]').forEach(function (el) {
       function luz(on) { $$('.vg [data-vg="' + el.dataset.vg + '"]').forEach(function (x) { x.classList.toggle('hl', on); }); }
