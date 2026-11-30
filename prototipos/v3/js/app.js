@@ -311,8 +311,9 @@
     return '<div class="head-actions">' +
       '<label class="sr" for="pf-periodo">Period</label><select class="select pill" id="pf-periodo">' + per.map(function (p) { return '<option value="' + p[0] + '"' + (p[0] === st.periodo ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select>' +
       (o.area ? '<label class="sr" for="pf-area">Store</label><select class="select pill" id="pf-area"><option value="">All stores</option>' + D.AREAS.map(function (a) { return '<option' + (a === st.area ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select>' : '') +
-      (o.organizar ? '<button type="button" class="btn btn-ghost pill" id="pf-repor"' + (st.editar ? '' : ' hidden') + '>Reset order</button><button type="button" class="btn ' + (st.editar ? 'btn-dark' : 'btn-outline') + ' pill" id="pf-organizar" aria-pressed="' + !!st.editar + '">' + ic('grelha') + '<span>' + (st.editar ? 'Done' : 'Arrange') + '</span></button>' : '') +
+      (o.exportar || o.organizar ? '<span class="head-sep" aria-hidden="true"></span>' : '') +
       (o.exportar ? '<button type="button" class="btn btn-dark pill" id="pf-exportar">' + ic('exportar') + 'Export to PowerPoint</button>' : '') +
+      (o.organizar ? '<button type="button" class="icon-btn round' + (st.editar ? ' on' : '') + '" id="pf-organizar" aria-pressed="' + !!st.editar + '" aria-label="Arrange blocks" data-tip="Arrange blocks">' + ic('grelha') + '</button>' : '') +
       '</div>';
   }
   function ligarFiltros() {
@@ -453,7 +454,8 @@
       }).join('') + '</div>' : '<p class="empty-line">No reviews in this period.</p>') + '</section>';
     snap.sinal = sinalAtual; snap.frase = frase; snap.outros = outrosSinais.map(function (o) { return o.html.replace(/<[^>]+>/g, ''); }); snap.vozes = vozes;
     W.sinal = sig; W.voz = vozHtml;
-    h += '<p class="edit-hint" id="edit-hint"' + (st.editar ? '' : ' hidden') + '>Drag the blocks to change the order. The order is saved in this browser for the ' + eq.id + ' team.</p>' + quadro(W);
+    h += '<div class="edit-bar" id="edit-hint" role="region" aria-label="Arrange blocks"' + (st.editar ? '' : ' hidden') + '>' + ic('grelha') + '<p><b>Arranging the overview.</b> Drag the blocks to change the order. It is saved in this browser for the ' + eq.id + ' team.</p>' +
+      '<button type="button" class="btn btn-ghost" id="pf-repor">Reset order</button><button type="button" class="btn btn-dark" id="pf-feito">Done</button></div>' + quadro(W);
     return h;
   }
 
@@ -536,7 +538,7 @@
     var sem = meses.map(function (m) { return pedem.filter(function (x) { return x.m === m && !isResp(x); }).length; });
     snap.resp = resp; snap.sem = sem;
     chart($('ch-volume'), {
-      grid: { left: 0, right: 0, top: 12, bottom: 0, containLabel: true },
+      grid: { left: 6, right: 2, top: 12, bottom: 2, containLabel: true },
       tooltip: Object.assign({ trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(30,30,30,.04)' } },
         formatter: function (ps) { var i = ps[0].dataIndex, t = resp[i] + sem[i]; return '<div style="opacity:.7;margin-bottom:4px">' + mesTxt(meses[i], true) + '</div>' + ps.map(function (p) { return p.marker + p.seriesName + ' <b style="margin-left:6px">' + p.value + '</b>'; }).join('<br>') + (t ? '<div style="margin-top:4px;opacity:.85">Reply rate <b>' + nf(resp[i] / t * 100) + '%</b></div>' : ''); } }, TOOLTIP),
       xAxis: Object.assign({ type: 'category', data: meses.map(function (m) { return mesTxt(m); }) }, EIXO),
@@ -574,10 +576,8 @@
     var b = $('board'); if (!b) return;
     b.classList.toggle('editing', !!st.editar);
     var bt = $('pf-organizar');
-    bt.classList.toggle('btn-dark', !!st.editar); bt.classList.toggle('btn-outline', !st.editar);
+    bt.classList.toggle('on', !!st.editar);
     bt.setAttribute('aria-pressed', String(!!st.editar));
-    bt.querySelector('span').textContent = st.editar ? 'Done' : 'Arrange';
-    $('pf-repor').hidden = !st.editar;
     $('edit-hint').hidden = !st.editar;
   }
   function flip(b, mudar, fixo) {
@@ -598,7 +598,8 @@
   var arrasto = null;
   function ligarQuadro() {
     var b = $('board'); if (!b) return;
-    $('pf-organizar').onclick = function () { st.editar = !st.editar; aplicarEdicao(); };
+    $('pf-organizar').onclick = function () { st.editar = !st.editar; aplicarEdicao(); if (st.editar) $('pf-feito').focus(); };
+    $('pf-feito').onclick = function () { st.editar = false; aplicarEdicao(); $('pf-organizar').focus(); };
     $('pf-repor').onclick = function () {
       var porId = {}; $$('.w', b).forEach(function (el) { porId[el.dataset.wid] = el; });
       flip(b, function () { ordemPadrao().forEach(function (k) { b.appendChild(porId[k]); }); }, null);

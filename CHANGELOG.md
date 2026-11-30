@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3: Arrange sai do meio dos filtros e passa a um botão de ícone depois de Export; ao organizar aparece uma barra própria com Reset order e Done.
 - v3 (v4.0): o protótipo passa a ser a vista do MVP no Azure, só com avaliações Google das 35 lojas. Cases passa a Reviews (`#/reviews`) e Service areas a Stores (`#/stores`); os endereços antigos continuam a funcionar. "Complaints" passa a "1–2 star reviews". Jira, Facebook e Instagram ficam em Sources como "Later phase".
 - v3: dados de exemplo com 35 lojas, três anos de histórico (dez 2023 a nov 2026), autor em iniciais e avaliações em várias línguas.
 
@@ -21,6 +22,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 - v3: variações a verde quando são boas e a vermelho quando são más; rosa Colibri só na marca e na ação principal; aviso de dados fictícios retirado do ecrã.
 
 ### Corrigido
+- v3: o bloco que se arrasta em Arrange já não fica transparente.
+- v3: Stores, Replies by month e Topics passam a ter cartão como os outros blocos.
 - v3: os alertas contam dias inteiros, por isso dão o mesmo número em qualquer fuso horário e depois da mudança para a hora de inverno.
 - v3: o gráfico "Replies by month" ocupa a altura toda do bloco e acaba alinhado com Service areas e Topics.
 - v3: a página ocupa toda a largura do ecrã (sem bloco branco à direita).

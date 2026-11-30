@@ -64,7 +64,7 @@ Os filtros usam menus desenhados pelo site e não a lista do browser. Seguem o p
 
 ## Organizar a Visão geral
 
-- Carregar em **Arrange**, ou manter o dedo/rato premido num bloco, para entrar em modo de edição (os blocos tremem).
+- Carregar no botão de ícone (grelha) ao lado de Export, ou manter o dedo/rato premido num bloco, para entrar em modo de edição (os blocos tremem). Fica fora dos filtros porque é uma ação rara; ao editar aparece uma barra com **Reset order** e **Done**.
 - Arrastar um bloco para o lugar de outro.
 - **Done** ou `Esc` para sair. **Reset order** volta à ordem da equipa.
 - A ordem fica guardada neste browser (`localStorage`), uma por equipa.
