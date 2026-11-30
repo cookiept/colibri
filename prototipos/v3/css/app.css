@@ -1225,3 +1225,5 @@ body, .main { background: var(--canvas); }
   .heat td.c { height: 28px; }
   .heat th { font-size: 10.5px; }
 }
+/* v4.13 · logótipo Google Reviews no lugar do texto */
+.brand img.brand-gr { height: 32px; width: auto; padding-left: 12px; border-left: 1px solid var(--card-line); box-sizing: content-box; }
