@@ -90,6 +90,8 @@
     if (Array.isArray(f)) f = f[/ (North|East)$/.test(nome) ? 0 : 1];
     return { src: 'assets/lojas/' + f + '.jpg?v=1', propria: propria };
   }
+  function fotoUrl(src) { return new URL(src, location.href).href; }
+  function fotoVar(src) { return '--foto:url(\'' + fotoUrl(src) + '\')'; }
   function avatar(nome) {
     var foto = COM_FOTO[nome] ? '<img src="' + fotoGestor(nome) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : '';
     return '<span class="av ' + avCls(nome) + (foto ? ' com-foto' : '') + '" aria-hidden="true">' + esc(nome === 'CX Team' ? 'CX' : iniciais(nome)) + foto + '</span>';
@@ -418,7 +420,11 @@
     function antes(v) { return semComp ? 'History starts in December 2023' : v + ' ' + antTxt; }
     var eq = equipa();
 
-    var h = '<div class="page-head hero"><div><h1>Overview</h1><p class="meta">' + esc(areaTxt()) + ' · ' + periodoTxt(j) + ' · ' + eq.id + ' view</p></div>' + filtros({ area: true, exportar: true, organizar: true }) + '</div>';
+    // Opening band: a real Colibri store photo (the chosen store, or Grândola for all) behind the headline numbers
+    var capa = st.area && fotoLoja(st.area) ? fotoLoja(st.area).src : 'assets/lojas/grandola.jpg?v=1';
+    var h = '<div class="page-head hero cover" style="' + fotoVar(capa) + '"><div class="cover-txt"><h1>Overview</h1><p class="meta">' + esc(areaTxt()) + ' · ' + periodoTxt(j) + ' · ' + eq.id + ' view</p>' +
+      '<ul class="cover-facts"><li><b>' + (k.rating == null ? '–' : nf(k.rating, 1)) + '<i aria-hidden="true">★</i></b><span>Google rating</span></li><li><b>' + nf(k.total) + '</b><span>reviews</span></li><li><b>' + nf(k.neg) + '</b><span>with 1–2 stars</span></li><li><b>' + nf(k.abertos) + '</b><span>to handle</span></li></ul></div>' +
+      filtros({ area: true, exportar: true, organizar: true }) + '</div>';
 
     // ---- Row 1: numbers with a small chart, and the latest alerts
     var meses = meses12();
@@ -453,7 +459,7 @@
     var totA = Math.max(1, soma(porArea, function (x) { return x.n; }));
     var colA = '<section class="col"><div class="col-head"><h2>Stores</h2><a class="link-u" href="#/stores">View all 35</a></div><ul class="dest">' + porArea.slice(0, 5).map(function (x) {
       var p = x.n / totA * 100;
-      return '<li><button type="button" data-area="' + esc(x.a) + '"><span class="mk">' + esc(mk(x.a)) + '</span><span class="t"><span class="row"><span>' + esc(x.a) + '</span><b class="tnum">' + nf(p) + '%<small> · ' + x.n + '</small></b></span><span class="bar"><span class="fill" style="width:0" data-w="' + p.toFixed(1) + '%"></span></span></span></button></li>';
+      return '<li><button type="button" data-area="' + esc(x.a) + '">' + (fotoLoja(x.a) ? '<span class="mk mk-foto" style="background-image:url(\'' + fotoUrl(fotoLoja(x.a).src) + '\')" aria-hidden="true"></span>' : '<span class="mk">' + esc(mk(x.a)) + '</span>') + '<span class="t"><span class="row"><span>' + esc(x.a) + '</span><b class="tnum">' + nf(p) + '%<small> · ' + x.n + '</small></b></span><span class="bar"><span class="fill" style="width:0" data-w="' + p.toFixed(1) + '%"></span></span></span></button></li>';
     }).join('') + '</ul><p class="col-note">Share of all 1–2 star reviews</p></section>';
 
     snap.porArea = porArea;
@@ -467,7 +473,7 @@
     }).filter(function (x) { return x.n > 0; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 5);
     var colT = '<section class="col"><div class="col-head"><h2>Topics</h2><a class="link-u" href="#/reviews">View reviews</a></div><table class="tt"><thead><tr><th>Topic</th><th class="num" title="Driver NPS from the VoC survey">VoC NPS</th><th class="num">1–2★</th></tr></thead><tbody>' + temas.map(function (x) {
       var d = semComp ? (x.med == null ? '' : 'Avg ' + nf(x.med, 1) + ' ★') : x.d === 0 ? 'No change' : (x.d > 0 ? '↑ ' : '↓ ') + Math.abs(x.d) + ' vs. prev.';
-      return '<tr data-tema="' + esc(x.t.nome) + '" tabindex="0"><td><span class="tt-name"><span class="ic-circle">' + ic(x.t.icone) + '</span><span><b>' + esc(x.t.curto) + '</b><span class="' + (semComp ? '' : x.d > 0 ? 'bad' : x.d < 0 ? 'good' : '') + '">' + d + '</span></span></span></td><td class="num">' + (x.t.nps == null ? '–' : x.t.nps) + '</td><td class="num strong">' + x.n + '</td></tr>';
+      return '<tr data-tema="' + esc(x.t.nome) + '" tabindex="0"><td><span class="tt-name"><span class="ic-circle t-' + x.t.icone + '">' + ic(x.t.icone) + '</span><span><b>' + esc(x.t.curto) + '</b><span class="' + (semComp ? '' : x.d > 0 ? 'bad' : x.d < 0 ? 'good' : '') + '">' + d + '</span></span></span></td><td class="num">' + (x.t.nps == null ? '–' : x.t.nps) + '</td><td class="num strong">' + x.n + '</td></tr>';
     }).join('') + '</tbody></table><p class="col-note">Google reviews next to the VoC survey drivers</p></section>';
     W.lojas = colA; W.respostas = colG; W.temas = colT;
     snap.temas = temas;
@@ -526,7 +532,8 @@
     var vozHtml = '<section class="voices" aria-labelledby="t-voz"><div class="col-head"><h2 id="t-voz">Latest reviews</h2><a class="link-u" href="#/reviews">View all reviews</a></div>' +
       (vozes.length ? '<div class="voice-row">' + vozes.map(function (x) {
         var cls = x.sentimento === 'positive' ? '' : x.sentimento === 'neutral' ? ' neu' : ' neg';
-        return '<figure class="voice' + cls + '"><span class="tag">' + TAG[x.sentimento] + ' · ' + nEstrelas(x.estrelas) + '</span>' +
+        var fv = fotoLoja(x.area);
+        return '<figure class="voice' + cls + (fv ? ' com-foto' : '') + '">' + (fv ? '<div class="voice-foto" style="' + fotoVar(fv.src) + '"><span class="tag">' + TAG[x.sentimento] + ' · ' + nEstrelas(x.estrelas) + '</span><span class="voice-loja">' + esc(x.area) + '</span></div>' : '<span class="tag">' + TAG[x.sentimento] + ' · ' + nEstrelas(x.estrelas) + '</span>') +
           '<blockquote>' + esc(x.texto) + '</blockquote>' +
           (x.original ? '<p class="tr-note">Translated from ' + LINGUA[x.lingua] + '</p>' : '') +
           '<figcaption class="who"><span class="src"><img src="' + LOGO.Google + '" alt=""></span><div><b>' + esc(x.area) + '</b><span>' + esc(x.autor) + ' · ' + esc(tema(x.tema).curto) + ' · ' + quando(x) + '</span></div>' +
@@ -544,8 +551,9 @@
     var recentes = ALERTAS.filter(function (a) { return (!st.actTipo || a.tipo === st.actTipo) && (!st.area || a.loja === st.area); }).slice(0, 3);
     if (!recentes.length) return '<li class="act-empty">No alerts of this type in the last 30 days.</li>';
     return recentes.map(function (a) {
-      if (a.tipo === 'drop') return '<li class="act-item"><div class="t"><b>' + esc(a.loja) + '</b><span><i class="al-ic queda">↓</i>Rating ' + nf(a.de, 1) + ' → ' + nf(a.para, 1) + ' · ' + quandoData(a.data) + '</span></div><button type="button" class="btn-view" data-loja="' + esc(a.loja) + '" aria-label="View store ' + esc(a.loja) + '">View</button></li>';
-      return '<li class="act-item"><div class="t"><b>' + esc(a.loja) + '</b><span><i class="al-ic">' + a.x.estrelas + '★<span class="sr"> review</span></i>' + esc(tema(a.x.tema).curto) + ' · ' + quandoData(a.data) + '</span></div><button type="button" class="btn-view" data-abrir="' + a.x.id + '" aria-label="View review ' + a.x.id + '">View</button></li>';
+      var fa = fotoLoja(a.loja) ? '<span class="act-foto" style="background-image:url(\'' + fotoUrl(fotoLoja(a.loja).src) + '\')" aria-hidden="true"></span>' : '';
+      if (a.tipo === 'drop') return '<li class="act-item">' + fa + '<div class="t"><b>' + esc(a.loja) + '</b><span><i class="al-ic queda">↓</i>Rating ' + nf(a.de, 1) + ' → ' + nf(a.para, 1) + ' · ' + quandoData(a.data) + '</span></div><button type="button" class="btn-view" data-loja="' + esc(a.loja) + '" aria-label="View store ' + esc(a.loja) + '">View</button></li>';
+      return '<li class="act-item">' + fa + '<div class="t"><b>' + esc(a.loja) + '</b><span><i class="al-ic">' + a.x.estrelas + '★<span class="sr"> review</span></i>' + esc(tema(a.x.tema).curto) + ' · ' + quandoData(a.data) + '</span></div><button type="button" class="btn-view" data-abrir="' + a.x.id + '" aria-label="View review ' + a.x.id + '">View</button></li>';
     }).join('');
   }
 
@@ -1066,12 +1074,16 @@
 
     var pend = rows.filter(porTratar).sort(function (a, b) { return ORDEM_GRAV[a.gravidade] - ORDEM_GRAV[b.gravidade] || dataDe(b) - dataDe(a); });
 
-    var h = '<div class="area-top"><a class="link back" href="#/stores">' + ic('voltar') + 'Stores</a>' + filtros() + '</div><div class="profile"><aside class="profile-side">' +
-      (fotoLoja(nome) ? '<figure class="loja-foto"><img src="' + fotoLoja(nome).src + '" alt="Colibri ' + esc(info.area) + ' service area" decoding="async" onerror="this.parentNode.hidden=true"><figcaption>' + (fotoLoja(nome).propria ? 'Photo: Colibri' : 'Illustrative photo of another Colibri store') + '</figcaption></figure>' : '<div class="area-mark" aria-hidden="true">' + esc(marca) + '</div>') + '<h1>' + esc(nome) + '</h1><p class="role">' + esc(info.area) + ' service area</p>' +
+    var fl = fotoLoja(nome);
+    var h = '<div class="area-top"><a class="link back" href="#/stores">' + ic('voltar') + 'Stores</a>' + filtros() + '</div>' +
+      '<section class="store-cover' + (fl ? ' com-foto' : '') + '"' + (fl ? ' style="' + fotoVar(fl.src) + '"' : '') + '><div class="sc-main">' + marco(info, true) + '<div><h1>' + esc(nome) + '</h1><p>' + esc(info.area) + ' service area · ' + info.sentido + '</p></div></div>' +
+      '<ul class="sc-facts"><li><b>' + (k.rating == null ? '–' : nf(k.rating, 1)) + '<i aria-hidden="true">★</i></b><span>Google rating</span></li><li><b>' + nf(k.total) + '</b><span>reviews</span></li><li><b>' + nf(k.abertos) + '</b><span>to handle</span></li></ul>' +
+      (fl ? '<span class="sc-credit">' + (fl.propria ? 'Photo: Colibri' : 'Illustrative photo of another Colibri store') + '</span>' : '') + '</section>' +
+      '<div class="profile"><aside class="profile-side">' +
       '<div class="actions"><button type="button" class="btn btn-primary btn-block" id="a-casos">View store reviews</button><a class="btn btn-outline btn-block" href="#/stores">Compare with other stores</a></div>' +
       '<dl class="facts">' +
       '<div><dt>Google profile</dt><dd>Colibri ' + esc(nome) + '</dd></div>' +
-      '<div><dt>Motorway</dt><dd>' + marco(info, true) + '</dd></div>' +
+      '<div><dt>Motorway</dt><dd>' + info.via + ' · ' + info.km + '</dd></div>' +
       '<div><dt>Direction</dt><dd>' + info.sentido + '</dd></div>' +
       '<div><dt>Manager</dt><dd>' + avatar(info.gestor) + esc(info.gestor) + '</dd></div>' +
       '<div><dt>Services</dt><dd>' + info.servicos.map(function (s) { return '<span class="badge">' + esc(s) + '</span>'; }).join('') + '</dd></div>' +

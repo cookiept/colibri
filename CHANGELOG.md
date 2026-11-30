@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.14): mais vida aos componentes. Visão geral abre com uma faixa com foto da loja e os números principais; blocos de números tingidos pelo significado (1–2★ rosa, avaliações verde, rating âmbar); página da loja com foto de capa, marco e números por cima; fotos das lojas no bloco Stores, nos alertas e nas Latest reviews; ícones de tema com cor própria. A versão anterior fica no ramo `versao-4.13`.
 - v3 (v4.13): o texto "Google reviews" ao lado do logótipo Colibri passa ao logótipo Google Reviews.
 - v3 (v4.12): a lista de lojas deixa de ter scroll próprio (só a página faz scroll). Em ecrãs médios esconde o tema e o nome do gestor; abaixo de 900px cada loja passa a cartão. O mapa tema × loja cabe no telemóvel sem scroll lateral.
 - v3 (v4.11): campos de data abrem o calendário ao clicar em qualquer ponto. Lista de lojas: autoestrada passa a texto (A1 · km 48 · sentido) para a foto respirar; números maiores, descida/subida em pílula, estrela no rating, barra de resposta, "N open" em pílula e tema com nº de avaliações.

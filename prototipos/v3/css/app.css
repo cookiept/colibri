@@ -1227,3 +1227,87 @@ body, .main { background: var(--canvas); }
 }
 /* v4.13 · logótipo Google Reviews no lugar do texto */
 .brand img.brand-gr { height: 32px; width: auto; padding-left: 12px; border-left: 1px solid var(--card-line); box-sizing: content-box; }
+
+/* ===================== v4.14 · mais vida aos componentes ===================== */
+/* 1. Faixa de abertura da Visão geral: foto real da loja, escurecida à esquerda */
+.page-head.cover { position: relative; isolation: isolate; align-items: flex-end; min-height: 236px; padding: 32px 32px 28px; border-radius: 24px; color: #FFFFFF; margin-bottom: 28px; }
+.page-head.cover::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(90deg, rgba(10, 18, 18, .78) 0%, rgba(10, 18, 18, .52) 48%, rgba(10, 18, 18, .18) 100%), var(--foto) center 58% / cover no-repeat; }
+.page-head.cover h1 { color: #FFFFFF; }
+.page-head.cover .meta { color: rgba(255, 255, 255, .82); }
+.cover-facts { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 22px 0 0; padding: 0; list-style: none; }
+.cover-facts li { display: flex; flex-direction: column; gap: 2px; }
+.cover-facts b { font-family: var(--f-display); font-size: 28px; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.cover-facts b i { font-style: normal; color: #F5B83D; font-size: 20px; margin-left: 4px; vertical-align: 3px; }
+.cover-facts span { font-size: 12.5px; color: rgba(255, 255, 255, .78); }
+.page-head.cover .head-actions { align-self: flex-end; }
+.page-head.cover .head-sep { background: rgba(255, 255, 255, .35); }
+.page-head.cover .icon-btn.round { background: rgba(255, 255, 255, .92); color: var(--ink); }
+.page-head.cover .datas-sep { color: rgba(255, 255, 255, .8); }
+
+/* 2. Blocos de números tingidos pelo que significam */
+.w[data-wid="baixas"] > .kpi { background: #FBF1F2; border-color: #F2DDE0; }
+.w[data-wid="baixas"] .mini-bars .b { background: #EFCFD5; }
+.w[data-wid="baixas"] .mini-bars .b.on { background: #A8324A; }
+.w[data-wid="volume"] > .kpi { background: #EEF6F5; border-color: #D6E9E7; }
+.w[data-wid="volume"] .dist .track { background: #DCEBE9; }
+.w[data-wid="rating"] > .kpi { background: #FDF6E7; border-color: #F2E4C2; }
+.w[data-wid="alertas"] > .kpi { background: #F4F2EE; }
+.w[data-wid="alertas"] .act-item { background: #FFFFFF; }
+
+/* 3. Página da loja com foto de capa */
+.store-cover { position: relative; isolation: isolate; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px 32px; flex-wrap: wrap; min-height: 260px; padding: 28px 32px; margin: 4px 0 28px; border-radius: 24px; background: var(--teal); color: #FFFFFF; }
+.store-cover.com-foto::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(0deg, rgba(10, 18, 18, .80) 0%, rgba(10, 18, 18, .35) 55%, rgba(10, 18, 18, .10) 100%), var(--foto) center 55% / cover no-repeat; }
+.sc-main { display: flex; align-items: flex-end; gap: 16px; }
+.sc-main h1 { color: #FFFFFF; font-size: 36px; line-height: 1.1; letter-spacing: -.02em; }
+.sc-main p { color: rgba(255, 255, 255, .82); font-size: 14.5px; margin-top: 4px; }
+.store-cover .marco { box-shadow: 0 2px 8px rgba(0, 0, 0, .25); }
+.sc-facts { display: flex; gap: 28px; margin: 0; padding: 0; list-style: none; }
+.sc-facts li { display: flex; flex-direction: column; gap: 2px; text-align: right; }
+.sc-facts b { font-family: var(--f-display); font-size: 28px; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.sc-facts b i { font-style: normal; color: #F5B83D; font-size: 20px; margin-left: 4px; vertical-align: 3px; }
+.sc-facts span { font-size: 12.5px; color: rgba(255, 255, 255, .78); }
+.sc-credit { position: absolute; top: 14px; right: 18px; font-size: 11px; color: rgba(255, 255, 255, .78); text-shadow: 0 1px 2px rgba(0, 0, 0, .4); }
+.profile-side .actions { margin-top: 0; }
+
+/* 4. Fotos das lojas onde se fala de lojas */
+.dest .mk.mk-foto { background-size: cover; background-position: center; background-color: #ECEAE6; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .06); }
+.w > .col .dest .mk.mk-foto { width: 44px; height: 44px; border-radius: 12px; }
+.act-foto { width: 42px; height: 42px; flex: none; border-radius: 10px; background-size: cover; background-position: center; background-color: #ECEAE6; }
+.act-item { padding-left: 10px; }
+.voice.com-foto { padding: 0; overflow: hidden; gap: 0; }
+.voice.com-foto > :not(.voice-foto) { margin-left: 22px; margin-right: 22px; }
+.voice.com-foto blockquote { margin-top: 16px; }
+.voice.com-foto .tr-note { margin-top: 10px; }
+.voice.com-foto .who { margin-top: 16px; margin-bottom: 20px; }
+.voice-foto { position: relative; height: 112px; padding: 14px 16px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; background: linear-gradient(0deg, rgba(10, 18, 18, .70) 0%, rgba(10, 18, 18, .05) 70%), var(--foto) center 55% / cover no-repeat; }
+.voice-foto .tag { background: rgba(255, 255, 255, .94) !important; }
+.voice-loja { color: #FFFFFF; font-weight: 600; font-size: 15px; text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
+
+/* 5. Ícones de tema com cor própria */
+.ic-circle.t-sanita { background: #E6F1F8 !important; color: #1F5C85; }
+.ic-circle.t-pessoa { background: #F1E9F6 !important; color: #6A3C82; }
+.ic-circle.t-chavena { background: #FBEEE2 !important; color: #8A4B12; }
+.ic-circle.t-euro { background: #E8F3EB !important; color: #24693B; }
+.ic-circle.t-cartao { background: #ECEAFA !important; color: #4B3FA0; }
+.ic-circle.t-parque { background: #E4F1F1 !important; color: #005555; }
+.ic-circle.t-mesa { background: #FBEBEE !important; color: #9A2F48; }
+.ic-circle.t-caixa { background: #FFF4D6 !important; color: #7A5A00; }
+.ic-circle.t-recibo { background: #EFEEEA !important; color: #55524C; }
+.ic-circle.t-raio { background: #FFF0DE !important; color: #9A5200; }
+.ic-circle.t-estrela { background: #FCEAF3 !important; color: #8C2A5E; }
+.ic-circle.t-saco { background: #E6F2EE !important; color: #2D6B5B; }
+
+@media (max-width: 720px) {
+  .page-head.cover { padding: 22px 18px 18px; min-height: 0; }
+  .cover-facts { gap: 10px 20px; }
+  .cover-facts b, .sc-facts b { font-size: 22px; }
+  .store-cover { padding: 20px 18px; min-height: 220px; }
+  .sc-main h1 { font-size: 26px; }
+  .sc-facts { gap: 20px; }
+  .sc-facts li { text-align: left; }
+}
+.act-foto { width: 32px; height: 32px; border-radius: 9px; }
+.act-item { gap: 10px; padding-right: 8px; }
+.w[data-wid="alertas"] .btn-view { padding: 0 10px; }
+.w[data-wid="alertas"] .btn-view { width: 30px; padding: 0; font-size: 0; display: grid; place-items: center; }
+.w[data-wid="alertas"] .btn-view::after { content: "›"; font-size: 20px; line-height: 1; margin-top: -2px; }
