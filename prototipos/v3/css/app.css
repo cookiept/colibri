@@ -1316,3 +1316,16 @@ body, .main { background: var(--canvas); }
 @media (max-width: 720px) {
   .page-head.cover::before { background: linear-gradient(180deg, rgba(10, 18, 18, .62) 0%, rgba(10, 18, 18, .55) 60%, rgba(10, 18, 18, .35) 100%), var(--foto) 72% 62% / cover no-repeat; }
 }
+/* v4.16 · subidas e descidas: seta e valor pequenos no canto superior do número */
+.tick { display: inline-flex; align-items: center; gap: 2px; margin-left: 4px; font-family: var(--f-body); font-size: 13px; font-weight: 600; letter-spacing: 0; line-height: 1; vertical-align: top; white-space: nowrap; position: relative; top: .1em; }
+.tick > span[aria-hidden] { font-size: 1.05em; font-weight: 500; }
+.tick.good { color: #1B8A4E; }
+.tick.bad { color: #C2362E; }
+.tick.neutral, .tick.flat { color: var(--muted); }
+.kpi-num { align-items: flex-start; gap: 2px; }
+.kpi-num .tick { margin-top: 4px; font-size: 14px; }
+.stat .v .tick { font-size: 12px; margin-left: 3px; }
+.tbl-lojas td .tick { font-size: 12px; margin-left: 3px; }
+.stat .v { display: flex; align-items: baseline; flex-wrap: nowrap; white-space: nowrap; }
+.stat .v small { margin-left: 3px; }
+.stat .v .tick { align-self: flex-start; top: 0; margin-top: 2px; margin-left: 5px; }

@@ -404,11 +404,14 @@
     if ($('pf-exportar')) $('pf-exportar').onclick = exportarPptx;
   }
   // Variation pill: green when it is good news, red when it is bad, grey when neutral
+  // Change next to a number: a small arrow and value tucked into the number's top-right corner.
+  // Green when it is good news, red when it is bad, grey when it is neither.
   function pilula(d) {
-    if (d.txt === 'no comparison') return '<span class="pill-delta flat">–</span>';
-    if (d.txt === 'no change') return '<span class="pill-delta flat">No change</span>';
+    if (d.txt === 'no comparison') return '';
+    if (d.txt === 'no change') return '<sup class="tick flat">= 0</sup>';
     var cls = d.cls === 'good' ? 'good' : d.cls === 'bad' ? 'bad' : 'neutral';
-    return '<span class="pill-delta ' + cls + ' tnum">' + d.txt.replace('↑ ', '+').replace('↓ ', '−') + '</span>';
+    var sobe = d.txt.indexOf('↑') === 0;
+    return '<sup class="tick ' + cls + ' tnum"><span aria-hidden="true">' + (sobe ? '↑' : '↓') + '</span><span class="sr">' + (sobe ? 'up ' : 'down ') + '</span>' + esc(d.txt.replace(/^[↑↓]\s*/, '')) + '</sup>';
   }
 
   function pgVisao() {
@@ -1025,7 +1028,7 @@
         return '<tr class="row-link" data-area="' + esc(l.a) + '" tabindex="0"><td' + (fotoLoja(l.a) ? ' class="loja-td com-foto" style="--foto:url(\'' + new URL(fotoLoja(l.a).src, location.href).href + '\')"' : ' class="loja-td"') + '><span class="loja-cell"><span><span class="strong">' + esc(l.a) + '</span><span class="sub">' + l.info.via + ' · ' + l.info.km + ' · ' + l.info.sentido + '</span></span></span></td>' +
           '<td class="c-gestor"><span class="who-cell">' + avatar(l.info.gestor) + '<span>' + esc(l.info.gestor) + '</span></span></td>' +
           '<td class="num" data-l="Reviews"><span class="n">' + nf(l.k.total) + '</span></td>' +
-          '<td class="num" data-l="1–2★"><span class="n">' + nf(l.k.neg) + '</span>' + (d.cls === 'flat' ? '' : ' <span class="delta-pill ' + d.cls + '">' + d.txt + '</span>') + '</td>' +
+          '<td class="num" data-l="1–2★"><span class="n">' + nf(l.k.neg) + '</span>' + (d.cls === 'flat' ? '' : pilula(d)) + '</td>' +
           '<td class="num" data-l="Rating">' + (l.k.rating == null ? '–' : '<span class="n">' + nf(l.k.rating, 1) + '</span><span class="rate-star" aria-hidden="true">★</span>') + '</td>' +
           '<td class="num" data-l="Replied">' + (l.k.taxa == null ? '–' : '<span class="resp"><span class="resp-bar" aria-hidden="true"><i style="width:' + Math.round(l.k.taxa) + '%"></i></span><span class="n">' + nf(l.k.taxa) + '%</span></span>') + '</td>' +
           '<td class="num c-handle" data-l="To handle">' + (l.k.abertos ? '<span class="handle-pill">' + l.k.abertos + '<span> open</span></span>' : '<span class="handle-none">None</span>') + '</td>' +
@@ -1100,7 +1103,7 @@
         : '<div class="pending-item"><div class="t"><b style="font-weight:500">Every review at this store is replied or closed.</b></div></div>') + '</section>';
 
     // Números
-    function stat(kx, v, unid, d) { return '<div class="stat"><p class="k">' + kx + '</p><p class="v tnum">' + v + (unid ? '<small>' + unid + '</small>' : '') + '</p><span class="delta ' + d.cls + ' tnum">' + (d.cls === 'flat' && d.txt === 'no change' ? 'Same as before' : d.txt) + '</span></div>'; }
+    function stat(kx, v, unid, d) { return '<div class="stat"><p class="k">' + kx + '</p><p class="v tnum">' + v + (unid ? '<small>' + unid + '</small>' : '') + pilula(d) + '</p></div>'; }
     h += '<section class="panel"><div class="panel-head"><h2>Summary</h2><p>' + periodoTxt(j) + ', compared with the previous period</p></div><div class="stat-row">' +
       stat('Reviews', nf(k.total), '', delta(k.total, kp.total, null, 'rel')) +
       stat('1–2 star reviews', nf(k.neg), '', delta(k.neg, kp.neg, false, 'rel')) +
