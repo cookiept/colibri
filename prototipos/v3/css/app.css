@@ -1137,3 +1137,6 @@ body, .main { background: var(--canvas); }
 .dd-search:focus-within { box-shadow: inset 0 -2px 0 var(--teal); }
 .dd-opt[hidden] { display: none; }
 .dd-none { margin: 0; padding: 14px 12px 12px; font-size: 13.5px; color: var(--muted); }
+/* v4.6 · fotos dos gestores (fictícias) por cima das iniciais */
+.av.com-foto { position: relative; overflow: hidden; }
+.av.com-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
