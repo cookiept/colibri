@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Colibri · Customer feedback</title>
+  <title>Colibri · Google reviews</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Display:wght@500;600&family=Noto+Serif+Display:ital,wght@0,400;0,500;1,400&display=swap" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="css/app.css?v=3.9">
+  <link rel="stylesheet" href="css/app.css?v=4.0">
 </head>
 <body>
 
@@ -27,22 +27,21 @@
   <aside class="sidebar" id="sidebar" aria-label="Main navigation">
     <div class="brand">
       <img src="assets/colibri-logo.png" alt="Colibri">
-      <span>Customer feedback</span>
+      <span>Google reviews</span>
     </div>
 
     <nav class="nav">
       <p class="nav-group">Analysis</p>
       <a href="#/overview" data-route="overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Overview</a>
-      <a href="#/areas" data-route="areas"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Service areas</a>
+      <a href="#/stores" data-route="stores"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Stores</a>
       <a href="#/sources" data-route="sources"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v6c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-6M4.5 11.5v6c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-6"/></svg>Sources</a>
 
       <p class="nav-group">Operations</p>
-      <a href="#/cases" data-route="cases"><svg viewBox="0 0 24 24"><path d="M3 13l2.5-8h13L21 13v6H3v-6z"/><path d="M3 13h5l1.5 2.5h5L16 13h5"/></svg>Cases<span class="nav-count tnum" id="nav-count"></span></a>
+      <a href="#/reviews" data-route="reviews"><svg viewBox="0 0 24 24"><path d="M3 13l2.5-8h13L21 13v6H3v-6z"/><path d="M3 13h5l1.5 2.5h5L16 13h5"/></svg>Reviews<span class="nav-count tnum" id="nav-count"></span></a>
+      <a href="#/alerts" data-route="alerts"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>Alerts</a>
     </nav>
 
-    <div class="sidebar-foot">
-      <div class="me"><span class="av av-3">CX</span><div><b>CX Team</b><span>Grupo Brisa</span></div></div>
-    </div>
+    <div class="sidebar-foot" id="me-foot"></div>
   </aside>
   <div class="scrim" id="scrim" hidden></div>
 
@@ -63,7 +62,7 @@
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
-<script src="js/dados-ficticios.js?v=3.9"></script>
-<script src="js/app.js?v=3.9"></script>
+<script src="js/dados-ficticios.js?v=4.0"></script>
+<script src="js/app.js?v=4.0"></script>
 </body>
 </html>

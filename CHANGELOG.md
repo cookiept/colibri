@@ -5,6 +5,14 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.0): o protótipo passa a ser a vista do MVP no Azure, só com avaliações Google das 35 lojas. Cases passa a Reviews (`#/reviews`) e Service areas a Stores (`#/stores`); os endereços antigos continuam a funcionar. "Complaints" passa a "1–2 star reviews". Jira, Facebook e Instagram ficam em Sources como "Later phase".
+- v3: dados de exemplo com 35 lojas, três anos de histórico (dez 2023 a nov 2026), autor em iniciais e avaliações em várias línguas.
+
+### Adicionado
+- v3: página Alerts com as regras do MVP (1–2 estrelas; descida de nota) e os alertas dos últimos 30 dias.
+- v3: tradução das avaliações com "Show original", e bloco "Read by AI" (tema, sentimento, língua) no painel da avaliação.
+- v3: perfis por equipa (Customer, Operations, Marketing, Management) com ordem da Visão geral própria.
+- v3: período "Last 3 years", filtros por estrelas e língua, e "No reply after 3 days" em To handle.
 - v3: gráficos da Visão geral revistos pelo tipo de dado. Rating Google e What changed com eixo marcado e período sombreado; colunas de reclamações com valor ao passar o rato; contagens na legenda das fontes e nas áreas; taxa de resposta no gráfico de respostas.
 - v3: "What customers say" passa a "Latest comments" (os três comentários mais recentes, de qualquer sentimento). Comentários e título de What changed na letra sem serifa da interface, sem aspas decorativas.
 - v3: ícone de casa de banho no tema Restrooms.
