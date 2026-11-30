@@ -14,6 +14,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 - v3: dados de exemplo com 35 lojas, três anos de histórico (dez 2023 a nov 2026), autor em iniciais e avaliações em várias línguas.
 
 ### Adicionado
+- v3 (v4.9): fotos das lojas (do site da Colibri) na página de cada loja e em miniatura na lista. Aveiras, Santarém, Pombal, Antuã, Grândola e Barcelos têm foto própria; as outras usam uma foto de outra loja sem o nome à vista, assinalada como ilustrativa.
 - v3 (v4.6): fotos dos 35 gestores de loja (pessoas fictícias, geradas por IA) em `assets/gestores/`, na lista de lojas, na página da loja e em Reviews; as iniciais ficam por baixo caso a foto não carregue.
 - v3 (v4.5): pesquisa por nome no menu de lojas (Overview e Reviews), sem ligar a acentos; os campos de "Custom dates" entram e saem com uma animação curta (respeita reduzir movimento).
 - v3 (v4.4): "Custom dates" no período, para escolher um dia ou um intervalo (de/até). Compara com o mesmo número de dias antes; sem comparação quando o intervalo anterior cai antes de dezembro de 2023.

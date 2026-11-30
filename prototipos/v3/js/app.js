@@ -79,6 +79,17 @@
   // Store managers have a photo (fictitious, generated); initials stay underneath in case the photo does not load
   var COM_FOTO = {}; D.AREAS.forEach(function (a) { COM_FOTO[D.AREA_INFO[a].gestor] = true; });
   function fotoGestor(nome) { return 'assets/gestores/' + semAcentos(nome).replace(/\s+/g, '-') + '.jpg?v=2'; }
+  // Store photos (from the Colibri website). Areas without their own photo reuse one where no store name shows, labelled as such.
+  var FOTO_PROPRIA = { 'Aveiras': 'aveiras', 'Santarém': 'santarem', 'Pombal': ['pombal-1', 'pombal-2'], 'Antuã': 'antua', 'Grândola': 'grandola', 'Barcelos': 'barcelos' };
+  var FOTO_OUTRA = { 'Leiria': 'escultura', 'Condeixa': 'projeto', 'Mealhada': 'maia', 'Feira': 'pombal-1', 'Seixal': 'aveiras', 'Palmela': 'escultura',
+    'Alcácer do Sal': 'projeto', 'Almodôvar': 'maia', 'Penafiel': 'pombal-1', 'Oeiras': 'aveiras', 'Montemor': 'escultura', 'Estremoz': 'projeto' };
+  function fotoLoja(nome) {
+    var a = D.AREA_INFO[nome].area, f = FOTO_PROPRIA[a], propria = !!f;
+    if (!f) f = FOTO_OUTRA[a];
+    if (!f) return null;
+    if (Array.isArray(f)) f = f[/ (North|East)$/.test(nome) ? 0 : 1];
+    return { src: 'assets/lojas/' + f + '.jpg?v=1', propria: propria };
+  }
   function avatar(nome) {
     var foto = COM_FOTO[nome] ? '<img src="' + fotoGestor(nome) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : '';
     return '<span class="av ' + avCls(nome) + (foto ? ' com-foto' : '') + '" aria-hidden="true">' + esc(nome === 'CX Team' ? 'CX' : iniciais(nome)) + foto + '</span>';
@@ -999,7 +1010,7 @@
     var h = '<section class="panel"><div class="tbl-wrap"><table class="tbl" style="min-width:920px"><thead><tr><th>Store</th><th>Manager</th><th class="num">Reviews</th><th class="num">1–2★</th><th class="num">Google rating</th><th class="num">Replied</th><th class="num">To handle</th><th>Main topic</th></tr></thead><tbody>' +
       linhas.map(function (l) {
         var d = delta(l.k.neg, l.kp.neg, false, 'abs');
-        return '<tr class="row-link" data-area="' + esc(l.a) + '" tabindex="0"><td><span class="loja-cell">' + marco(l.info) + '<span><span class="strong">' + esc(l.a) + '</span><span class="sub">' + l.info.sentido + '</span></span></span></td>' +
+        return '<tr class="row-link" data-area="' + esc(l.a) + '" tabindex="0"><td><span class="loja-cell">' + (fotoLoja(l.a) ? '<img class="loja-thumb" src="' + fotoLoja(l.a).src + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : '') + marco(l.info) + '<span><span class="strong">' + esc(l.a) + '</span><span class="sub">' + l.info.sentido + '</span></span></span></td>' +
           '<td><span class="who-cell">' + avatar(l.info.gestor) + '<span>' + esc(l.info.gestor) + '</span></span></td>' +
           '<td class="num">' + nf(l.k.total) + '</td>' +
           '<td class="num"><span class="strong">' + nf(l.k.neg) + '</span> <span class="delta ' + d.cls + '">' + (d.cls === 'flat' ? '' : d.txt) + '</span></td>' +
@@ -1052,7 +1063,7 @@
     var pend = rows.filter(porTratar).sort(function (a, b) { return ORDEM_GRAV[a.gravidade] - ORDEM_GRAV[b.gravidade] || dataDe(b) - dataDe(a); });
 
     var h = '<div class="area-top"><a class="link back" href="#/stores">' + ic('voltar') + 'Stores</a>' + filtros() + '</div><div class="profile"><aside class="profile-side">' +
-      '<div class="area-mark" aria-hidden="true">' + esc(marca) + '</div><h1>' + esc(nome) + '</h1><p class="role">' + esc(info.area) + ' service area</p>' +
+      (fotoLoja(nome) ? '<figure class="loja-foto"><img src="' + fotoLoja(nome).src + '" alt="Colibri ' + esc(info.area) + ' service area" decoding="async" onerror="this.parentNode.hidden=true"><figcaption>' + (fotoLoja(nome).propria ? 'Photo: Colibri' : 'Illustrative photo of another Colibri store') + '</figcaption></figure>' : '<div class="area-mark" aria-hidden="true">' + esc(marca) + '</div>') + '<h1>' + esc(nome) + '</h1><p class="role">' + esc(info.area) + ' service area</p>' +
       '<div class="actions"><button type="button" class="btn btn-primary btn-block" id="a-casos">View store reviews</button><a class="btn btn-outline btn-block" href="#/stores">Compare with other stores</a></div>' +
       '<dl class="facts">' +
       '<div><dt>Google profile</dt><dd>Colibri ' + esc(nome) + '</dd></div>' +
