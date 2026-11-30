@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.34): o mapa volta ao ponto com halo e ao rótulo verde para a loja atual (sem o alfinete da v4.32). Mantém-se a transição em que o ponto desliza pela autoestrada.
 - v3 (v4.33): o cartão do gestor (capa com foto redonda ao centro) passa a "Store details", uma ficha simples alinhada à esquerda: Manager com avatar pequeno e botões Email e Teams, link para o perfil Google e serviços. Sai a autoestrada, que já está no mapa.
 - v3 (v4.32): a loja atual no mapa passa a ser um alfinete verde Colibri com o colibri do logótipo, com a ponta na autoestrada; o nome fica num balão branco com seta a apontar para o alfinete. É o alfinete que desliza ao trocar de loja.
 - v3 (v4.31): ao trocar de loja no mapa, o mapa fica fixo e o destaque desliza pela autoestrada até à nova loja (0,5 s); os números e as barras do lado direito contam até aos novos valores e o resto aparece com um fade curto. Respeita "reduzir movimento".

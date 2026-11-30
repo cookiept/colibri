@@ -1634,26 +1634,6 @@ a.viz:hover, a.viz.hl { border-color: var(--teal-300); background: var(--teal-50
 .w > .col .tt th { letter-spacing: .02em; }
 .w > .col .tt-name .ic-circle { flex: none; }
 
-/* v4.32 · Store being viewed: green map pin with the hummingbird, name in a white callout pointing at it */
-.vg-svg .pin-loja { filter: drop-shadow(0 2px 3px rgba(20, 18, 16, .28)); }
-.vg-svg .pl-gota { fill: var(--teal); stroke: #FFFFFF; stroke-width: 2; stroke-linejoin: round; }
-.vg-svg .pl-ave { fill: #FFFFFF; }
-.vg-svg .pl-sombra { fill: rgba(20, 18, 16, .3); }
-.vg-lbl.atual { background: #FFFFFF; color: var(--ink); font-size: 14.5px; padding: 6px 11px; border-radius: 8px; z-index: 2; box-shadow: 0 0 0 1px rgba(20, 18, 16, .08), 0 4px 14px rgba(20, 18, 16, .16); }
-.vg-lbl.atual .nm { font-weight: 700; }
-.vg-lbl.atual .rt { color: var(--ink-2); }
-.vg-lbl.atual .rt i { color: #E8A317; }
-.vg-lbl.atual::before { content: ""; position: absolute; width: 10px; height: 10px; background: #FFFFFF; transform: rotate(45deg); box-shadow: -1px 1px 0 rgba(20, 18, 16, .06); }
-.vg-lbl.dir.atual { transform: translate(24px, calc(-50% - 25px)); }
-.vg-lbl.dir.atual::before { left: -5px; top: calc(50% - 5px); }
-.vg-lbl.esq.atual { transform: translate(calc(-100% - 24px), calc(-50% - 25px)); }
-.vg-lbl.esq.atual::before { right: -5px; top: calc(50% - 5px); box-shadow: 1px -1px 0 rgba(20, 18, 16, .06); }
-.vg-lbl.acima.atual { transform: translate(-50%, calc(-100% - 50px)); }
-.vg-lbl.acima.atual::before { left: calc(50% - 5px); bottom: -5px; }
-.vg-lbl.abaixo.atual { transform: translate(-50%, 14px); }
-.vg-lbl.abaixo.atual::before { left: calc(50% - 5px); top: -5px; }
-@media (max-width: 600px) { .vg-lbl.atual { font-size: 13.5px; padding: 4px 9px; } }
-
 /* v4.33 · Store details: a plain label/value sheet instead of the profile card */
 .ficha { background: #FFFFFF; border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px 16px; }
 .ficha h2 { font-size: 15px; font-weight: 600; margin: 0 0 6px; }

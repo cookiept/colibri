@@ -325,10 +325,10 @@
   // and the figures on the right count to their new values (Web Animations, so it ignores the page's no-animation class)
   function fotoTroca() {
     var m = $('scd-mapa'); if (!m) return null;
-    var pin = m.querySelector('.pin-loja');
+    var pin = m.querySelector('.pin.atual');
     return {
       loja: m.dataset.loja, W: m.clientWidth, H: m.clientHeight,
-      pin: pin ? [+pin.dataset.x, +pin.dataset.y] : null,
+      pin: pin ? [+pin.getAttribute('cx'), +pin.getAttribute('cy')] : null,
       nums: $$('.scd-score b, .scd-facts b').map(function (b) { return b.firstChild && b.firstChild.nodeType === 3 ? b.firstChild.nodeValue : null; }),
       bars: $$('.scd-dist .bar i').map(function (i) { return i.style.width; })
     };
@@ -338,12 +338,12 @@
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var DUR = 520, ease = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
     var velho = D.AREA_INFO[a.loja], novo = D.AREA_INFO[m.dataset.loja];
-    var linha = m.querySelector('.vg-svg .casco'), pin = m.querySelector('.vg-svg .pin-loja'), lbl = m.querySelector('.vg-lbl.atual');
+    var linha = m.querySelector('.vg-svg .casco'), halo = m.querySelector('.vg-svg .halo'), pin = m.querySelector('.vg-svg .pin.atual'), lbl = m.querySelector('.vg-lbl.atual');
     if (a.pin && velho && novo && velho.via === novo.via && a.W === m.clientWidth && a.H === m.clientHeight && linha && pin && linha.getPointAtLength) {
-      var fim = [+pin.dataset.x, +pin.dataset.y], L = linha.getTotalLength();
+      var fim = [+pin.getAttribute('cx'), +pin.getAttribute('cy')], L = linha.getTotalLength();
       var perto = function (q) { var best = 0, bd = Infinity; for (var d = 0; d <= L; d += 1.5) { var pt_ = linha.getPointAtLength(d), e = (pt_.x - q[0]) * (pt_.x - q[0]) + (pt_.y - q[1]) * (pt_.y - q[1]); if (e < bd) { bd = e; best = d; } } return best; };
       var s0 = perto(a.pin), s1 = perto(fim), t0 = null;
-      var por = function (x, y) { pin.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')'); };
+      var por = function (x, y) { [halo, pin].forEach(function (c) { if (c) { c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1)); } }); };
       if (lbl) lbl.style.opacity = '0';
       por(a.pin[0], a.pin[1]);
       var passo = function (ts) {
@@ -1204,14 +1204,6 @@
 
   // Draws the real motorway into the box at its current size: the country around it, the other motorways in grey,
   // the Colibri areas placed by km, this store highlighted. Labels are placed in pixels, then spread so none touch.
-  // The store being viewed: a map pin in Colibri green with the hummingbird from the logo, its tip on the motorway
-  var AVE_D = 'M86 143C86 142 84 133 84 130C84 129 84 127 84 126C83 124 83 110 83 106C83 100 84 93 86 87C86 86 86 84 86 84C86 83 86 82 86 82C87 82 87 80 87 79C88 74 90 69 92 63C92 61 92 61 94 61C95 62 97 62 101 63C102 63 103 63 105 64C111 65 117 65 119 65C121 65 121 64 119 64C118 64 117 64 116 64C116 64 114 63 113 63C110 62 105 61 100 60C99 60 98 60 97 59C96 59 91 58 89 57C88 57 79 54 77 53C76 53 75 52 75 52C74 52 74 52 74 52C74 52 72 51 71 51C69 50 68 50 66 49C66 48 65 48 65 48C64 48 57 44 55 44C55 44 53 43 52 42C50 41 48 40 48 40C47 39 47 39 46 39C46 39 46 38 45 38C45 38 44 37 43 37C43 37 42 36 41 36C40 35 40 35 40 35C40 35 32 30 30 28C29 28 25 25 23 23C19 20 10 11 6 7C5 6 4 4 3 4C2 2 2 2 3 2C3 2 17 3 22 3C23 3 26 4 27 4C29 4 31 4 32 4C34 5 36 5 37 5C38 5 40 5 42 6C43 6 45 6 47 6C53 8 59 9 63 10C65 10 68 11 69 11C72 12 74 12 82 14C84 15 89 17 91 17C91 17 92 18 94 18C95 19 97 19 97 20C98 20 99 20 100 21C101 21 102 22 103 22C103 22 103 22 103 22C103 22 104 22 106 23C106 23 108 24 108 24C109 24 110 25 110 25C111 25 111 26 112 26C112 26 113 24 114 23C118 18 124 13 128 11C129 11 129 10 130 10C131 9 136 7 138 7C141 6 146 5 148 5C153 6 157 7 161 9C166 11 168 12 172 16C174 18 175 18 176 19C176 19 178 19 179 20C180 20 181 20 182 20C183 21 185 21 186 22C186 22 188 22 189 22C190 23 192 23 193 24C193 24 195 24 196 24C197 25 199 25 200 26C200 26 202 26 203 26C204 27 205 27 206 28C207 28 209 28 211 29C215 30 217 31 220 32C221 32 223 32 223 32C224 33 226 33 227 34C231 35 232 35 232 36C232 37 232 38 232 38C231 39 230 39 227 38C222 36 217 35 212 34C211 33 209 33 208 33C207 32 206 32 206 32C205 32 204 32 204 31C202 31 199 30 196 30C191 29 180 29 177 30C176 30 174 30 172 30C170 30 169 31 165 32C161 33 155 36 155 37C155 37 154 37 154 37C154 37 149 40 147 42C145 44 145 44 142 51C142 52 142 53 142 53C142 54 141 54 141 55C140 56 140 58 139 59C137 62 137 62 136 63C135 65 131 71 130 72C130 72 128 73 127 74C125 77 119 82 117 84C116 84 115 85 114 86C112 87 112 87 113 89C114 92 116 96 117 100C119 105 120 108 120 111C120 112 120 113 120 113C121 115 122 123 122 127C122 131 121 131 121 132C121 132 120 132 120 132C120 132 117 133 115 134C115 135 114 135 114 135C113 135 112 136 111 136C108 137 107 138 106 138C106 138 105 138 105 138C104 139 97 141 95 141C93 142 87 143 87 143C86 143 86 143 86 143Z';
-  function pinLoja(x, y) {
-    return '<g class="pin-loja" data-x="' + x.toFixed(1) + '" data-y="' + y.toFixed(1) + '" transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')">' +
-      '<ellipse class="pl-sombra" cx="0" cy="0" rx="6" ry="2.2"/>' +
-      '<path class="pl-gota" d="M0 0C-3 -9 -14 -13 -14 -25A14 14 0 1 1 14 -25C14 -13 3 -9 0 0Z"/>' +
-      '<path class="pl-ave" transform="translate(-9.2 -30.8) scale(.08)" d="' + AVE_D + '"/></g>';
-  }
   function desenharMapa(el) {
     var nome = el.dataset.loja, info = D.AREA_INFO[nome], G = window.COLIBRI_GEO, linha = G && info && G.vias[info.via];
     if (!linha) return;
@@ -1243,7 +1235,7 @@
       Object.keys(G.vias).filter(function (r) { return r !== info.via; }).map(function (r) { return '<path class="outra" d="' + caminho(G.vias[r]) + '"/>'; }).join('') +
       '<path class="casco" d="' + caminho(linha) + '"/><path class="via' + (el.dataset.feito ? ' sem-anim' : '') + '" pathLength="1" d="' + caminho(linha) + '"/>' +
       '<circle class="cidade" cx="' + fimA[0].toFixed(1) + '" cy="' + fimA[1].toFixed(1) + '" r="4"/><circle class="cidade" cx="' + fimB[0].toFixed(1) + '" cy="' + fimB[1].toFixed(1) + '" r="4"/>' +
-      pos.map(function (o) { var c = ' cx="' + o.q[0].toFixed(1) + '" cy="' + o.q[1].toFixed(1) + '"'; return o.p.atual ? pinLoja(o.q[0], o.q[1]) : '<circle class="pin" data-vg="' + esc(o.p.area) + '"' + c + ' r="5"/><circle class="pin-alvo" data-vg="' + esc(o.p.area) + '" data-ir="#/stores/' + slug(o.p.loja) + '"' + c + ' r="13"><title>Open ' + esc(o.p.loja) + '</title></circle>'; }).join('') + '</svg>';
+      pos.map(function (o) { var c = ' cx="' + o.q[0].toFixed(1) + '" cy="' + o.q[1].toFixed(1) + '"'; return o.p.atual ? '<circle class="halo"' + c + ' r="15"/><circle class="pin atual"' + c + ' r="7.5"/>' : '<circle class="pin" data-vg="' + esc(o.p.area) + '"' + c + ' r="5"/><circle class="pin-alvo" data-vg="' + esc(o.p.area) + '" data-ir="#/stores/' + slug(o.p.loja) + '"' + c + ' r="13"><title>Open ' + esc(o.p.loja) + '</title></circle>'; }).join('') + '</svg>';
     function cidade(txt, q, dentro) {
       var dx = q[0] - dentro[0], dy = q[1] - dentro[1], l = Math.hypot(dx, dy) || 1;
       var meia = txt.length * 4.2 + 6, x = Math.max(meia + 4, Math.min(W - meia - 4, q[0] + dx / l * (12 + txt.length * 4))), y = Math.max(12, Math.min(H - 12, q[1] + dy / l * 14));
