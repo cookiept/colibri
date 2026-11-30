@@ -365,7 +365,7 @@
     o = o || {};
     var per = [[1, 'Last month'], [3, 'Last 3 months'], [6, 'Last 6 months'], [12, 'Last 12 months'], [SEM_COMP, 'Last 3 years'], [DATAS, 'Custom dates']];
     return '<div class="head-actions">' +
-      '<label class="sr" for="pf-periodo">Period</label><select class="select pill" id="pf-periodo">' + per.map(function (p) { return '<option value="' + p[0] + '"' + (p[0] === st.periodo ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select>' +
+      '<label class="sr" for="pf-periodo">Period</label><select class="select pill" id="pf-periodo" data-padrao="3">' + per.map(function (p) { return '<option value="' + p[0] + '"' + (p[0] === st.periodo ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select>' +
       (st.periodo === DATAS ? '<span class="datas' + (datasEntrar ? ' entrar' : '') + '" role="group" aria-label="Custom dates"><label class="sr" for="pf-de">From</label><input type="date" class="input pill" id="pf-de" min="' + DATA_MIN + '" max="' + DATA_MAX + '" value="' + st.datas.de + '"><span class="datas-sep" aria-hidden="true">–</span><label class="sr" for="pf-ate">To</label><input type="date" class="input pill" id="pf-ate" min="' + DATA_MIN + '" max="' + DATA_MAX + '" value="' + st.datas.ate + '"></span>' : '') +
       (o.area ? '<label class="sr" for="pf-area">Store</label><select class="select pill" id="pf-area" data-busca="Search store"><option value="">All stores</option>' + D.AREAS.map(function (a) { return '<option' + (a === st.area ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select>' : '') +
       (o.exportar || o.organizar ? '<span class="head-sep" aria-hidden="true"></span>' : '') +
@@ -1129,6 +1129,7 @@
       }).join('') + '</ol><span class="via-end fim">' + esc(v.ate) + (vaiFim ? '<span aria-hidden="true">→</span>' : '') + '</span></div></section>';
   }
 
+  var ICONE_SERVICO = { 'Restaurant': 'mesa', 'Colibri Express': 'chavena', 'Shop': 'saco', 'EV charging': 'raio', 'Kids area': 'pessoa' };
   function pgArea(nome) {
     var info = D.AREA_INFO[nome];
     if (!info) return '<section class="panel">' + vazio('Store not found', 'There is no store called ' + esc(nome) + '. The link may be old.', '') + '<p style="text-align:center;padding-bottom:28px"><a class="link" href="#/stores">Back to the 35 stores</a></p></section>';
@@ -1176,12 +1177,15 @@
       '</div></section>' +
       viaMapa(nome, info, j) +
       '<div class="profile"><aside class="profile-side">' +
-      '<dl class="facts">' +
-      '<div><dt>Google profile</dt><dd>Colibri ' + esc(nome) + '</dd></div>' +
-      '<div><dt>Manager</dt><dd>' + avatar(info.gestor) + esc(info.gestor) + '</dd></div>' +
-      '<div><dt>Services</dt><dd>' + info.servicos.map(function (s) { return '<span class="badge">' + esc(s) + '</span>'; }).join('') + '</dd></div>' +
-      '<div><dt>Motorway</dt><dd>' + info.via + ' · ' + info.km + ' · ' + info.sentido + '</dd></div>' +
-      '</dl><div class="actions"><a class="btn btn-outline btn-block" href="#/stores">Compare with other stores</a></div></aside><div class="profile-main">';
+      '<section class="pcard" aria-labelledby="t-gestor">' +
+      '<div class="pcard-capa"' + (fl ? ' style="' + fotoVar(fl.src) + '"' : '') + ' aria-hidden="true"></div>' +
+      '<div class="pcard-quem">' + avatar(info.gestor) + '<p class="k">Store manager</p><h2 id="t-gestor">' + esc(info.gestor) + '</h2><p class="sub">Colibri ' + esc(nome) + '</p></div>' +
+      '<dl class="pcard-facts">' +
+      '<div><dt>Google profile</dt><dd><img class="pf-ic" src="' + LOGO.Google + '" alt="">Colibri ' + esc(nome) + '</dd></div>' +
+      '<div><dt>Motorway</dt><dd>' + marco(info) + '<span>' + info.via + ' · ' + info.km + '<br><span class="sub">' + info.sentido + '</span></span></dd></div>' +
+      '<div><dt>Services</dt><dd class="servs">' + info.servicos.map(function (sv) { return '<span class="serv">' + ic(ICONE_SERVICO[sv] || 'certo') + esc(sv) + '</span>'; }).join('') + '</dd></div>' +
+      '</dl><a class="btn btn-outline btn-block" href="#/stores">Compare with other stores</a></section>' +
+      '</aside><div class="profile-main">';
 
     // Por tratar
     if (queda) h += '<div class="drop-alert" role="note"><span class="al-ic queda" aria-hidden="true">↓</span><div><b>Rating drop alert, ' + quandoData(queda.data) + '</b><span>The last 30 days average ' + nf(queda.para, 1) + ' against ' + nf(queda.de, 1) + ' in the 90 days before. Sent to Operations and Management on Teams.</span></div></div>';
@@ -1525,6 +1529,7 @@
     var l = sel.id && document.querySelector('label[for="' + sel.id + '"]');
     return l ? l.textContent.trim() : '';
   }
+  var NAO_FILTRO = { 'me-equipa': 1, 'dr-estado': 1, 'c-agrupar': 1, 'a-ordem': 1 };
   function melhorarSelects(root) {
     $$('select.select', root).forEach(function (sel) {
       if (sel._dd) return;
@@ -1570,6 +1575,10 @@
       function pintar() {
         var o = sel.options[sel.selectedIndex];
         btn.innerHTML = '<span class="dd-val">' + esc(o ? o.textContent : '') + '</span>' + CHEV;
+        // A filter that is not on its default is marked, so it is clear the data is narrowed
+        var padrao = sel.dataset.padrao != null ? sel.dataset.padrao : (sel.options[0] ? sel.options[0].value : '');
+        var ligado = !NAO_FILTRO[sel.id] && sel.value !== padrao;
+        btn.classList.toggle('is-set', ligado); dd.classList.toggle('is-set', ligado);
         opts().forEach(function (x, i) { x.classList.toggle('is-value', i === sel.selectedIndex); });
       }
       function marcar(i) {
