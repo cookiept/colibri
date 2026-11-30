@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.32): a loja atual no mapa passa a ser um alfinete verde Colibri com o colibri do logótipo, com a ponta na autoestrada; o nome fica num balão branco com seta a apontar para o alfinete. É o alfinete que desliza ao trocar de loja.
 - v3 (v4.31): ao trocar de loja no mapa, o mapa fica fixo e o destaque desliza pela autoestrada até à nova loja (0,5 s); os números e as barras do lado direito contam até aos novos valores e o resto aparece com um fade curto. Respeita "reduzir movimento".
 - v3 (v4.30): trocar de loja no mapa já não faz transição nem salta para o topo; "View store reviews" mantém a loja no caminho do topo (Stores / Loja / Reviews). Letra um degrau acima em todo o site, incluindo gráficos (nada abaixo de 11px, legendas 12–13px, texto 14px+); textos que usavam o cinzento claro (2,9:1) passam ao cinzento de 4,5:1 ou mais, como pede a WCAG 2.2 (1.4.3); verde das subidas mais escuro; nomes dos grupos em Reviews a preto; fundo mais escuro por trás do texto nas fotos das lojas; Topics com "↑ 16 more" em vez de "↑ 16 vs. prev.".
 - v3 (v4.29): mapa da loja volta aos cards com nome e rating (sem os ícones SVG). Mantém-se o marco no canto e o Sort by da v4.28.
