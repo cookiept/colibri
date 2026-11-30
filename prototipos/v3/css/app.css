@@ -1554,3 +1554,24 @@ a.viz:hover, a.viz.hl { border-color: var(--teal-300); background: var(--teal-50
   .scd-viz { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) { .vg-badge { display: none; } }
+
+/* v4.25 · Store card right side: rating compared with the motorway and the network, four figures in one row; pins on the map open their store */
+.vg-svg .pin { pointer-events: none; }
+.vg-svg .pin-alvo { fill: transparent; cursor: pointer; }
+.scd-comp { margin: -4px 0 0; font-size: 12.5px; color: var(--muted); }
+.scd-comp b { color: var(--ink); font-weight: 600; }
+.scd-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.scd-facts li { gap: 3px; padding: 0 14px; border-left: 1px solid var(--line); min-width: 0; }
+.scd-facts li:first-child { padding-left: 0; border-left: 0; }
+.scd-facts li > span { font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.scd-facts b { font-size: 24px; white-space: nowrap; }
+.scd-facts b i { font-style: normal; font-size: 14px; color: var(--muted); margin-left: 1px; }
+.scd-facts small { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scd-facts li.tem b { color: var(--colibri); }
+.scd-facts .link { font-size: 12px; display: inline-flex; align-items: center; gap: 4px; padding: 0; }
+.scd-facts .link svg { width: 12px; height: 12px; }
+.scd-rating { border-bottom: 0; padding-bottom: 0; }
+@media (max-width: 600px) {
+  .scd-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; }
+  .scd-facts li:nth-child(3) { padding-left: 0; border-left: 0; }
+}

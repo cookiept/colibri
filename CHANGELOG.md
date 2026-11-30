@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.25): no cartão da loja saem os cartões "From" e "Next"; as bolinhas do mapa passam a abrir a Colibri respetiva (tal como as etiquetas). O lado direito fica com o rating comparado com a autoestrada e com as 35 lojas, e uma linha de quatro números: ranking, avaliações, respondidas (com o tempo da primeira resposta) e por tratar, com ligação direta.
 - v3 (v4.24): página da loja abre com um só cartão: o mapa real da autoestrada à esquerda (desenhado ao tamanho da caixa, cerca de 440px de altura em qualquer ecrã) e a ficha à direita, com a Colibri anterior e a seguinte no sentido da viagem e a distância. Sai a foto grande e a lista de áreas; a foto fica na faixa do cartão do gestor. A versão anterior fica no ramo `versao-4.23`.
 - v3 (v4.23): mapa da autoestrada mais baixo (cerca de 400px, antes chegava a 720px) e lista ao lado compacta à mesma altura; etiquetas que se tocariam passam para o outro lado do pino ou escondem-se (a lista mantém-nas).
 - v3 (v4.22): na página da loja, o mapa da autoestrada passa a mapa real: traçado verdadeiro das A1 a A6 (OpenStreetMap, via OSRM) sobre o contorno de Portugal e Espanha (Natural Earth), com as Colibri pelo km, a loja em destaque, a linha a desenhar-se ao abrir, escala em km e, ao lado, a lista no sentido da viagem com a distância entre áreas.

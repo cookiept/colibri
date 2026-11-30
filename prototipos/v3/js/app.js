@@ -1157,7 +1157,7 @@
       Object.keys(G.vias).filter(function (r) { return r !== info.via; }).map(function (r) { return '<path class="outra" d="' + caminho(G.vias[r]) + '"/>'; }).join('') +
       '<path class="casco" d="' + caminho(linha) + '"/><path class="via' + (el.dataset.feito ? ' sem-anim' : '') + '" pathLength="1" d="' + caminho(linha) + '"/>' +
       '<circle class="cidade" cx="' + fimA[0].toFixed(1) + '" cy="' + fimA[1].toFixed(1) + '" r="4"/><circle class="cidade" cx="' + fimB[0].toFixed(1) + '" cy="' + fimB[1].toFixed(1) + '" r="4"/>' +
-      pos.map(function (o) { var c = ' cx="' + o.q[0].toFixed(1) + '" cy="' + o.q[1].toFixed(1) + '"'; return o.p.atual ? '<circle class="halo"' + c + ' r="15"/><circle class="pin atual"' + c + ' r="7.5"/>' : '<circle class="pin" data-vg="' + esc(o.p.area) + '"' + c + ' r="5"/>'; }).join('') + '</svg>';
+      pos.map(function (o) { var c = ' cx="' + o.q[0].toFixed(1) + '" cy="' + o.q[1].toFixed(1) + '"'; return o.p.atual ? '<circle class="halo"' + c + ' r="15"/><circle class="pin atual"' + c + ' r="7.5"/>' : '<circle class="pin" data-vg="' + esc(o.p.area) + '"' + c + ' r="5"/><circle class="pin-alvo" data-vg="' + esc(o.p.area) + '" data-ir="#/stores/' + slug(o.p.loja) + '"' + c + ' r="13"><title>Open ' + esc(o.p.loja) + '</title></circle>'; }).join('') + '</svg>';
     function cidade(txt, q, dentro) {
       var dx = q[0] - dentro[0], dy = q[1] - dentro[1], l = Math.hypot(dx, dy) || 1;
       var meia = txt.length * 4.2 + 6, x = Math.max(meia + 4, Math.min(W - meia - 4, q[0] + dx / l * (12 + txt.length * 4))), y = Math.max(12, Math.min(H - 12, q[1] + dy / l * 14));
@@ -1170,7 +1170,7 @@
       var corpo = '<span class="nm">' + esc(o.p.atual ? nome : o.p.area) + '</span><span class="rt tnum">' + rtVia(o.p) + '</span>';
       var st_ = ' style="left:' + o.q[0].toFixed(0) + 'px;top:' + o.q[1].toFixed(0) + 'px"';
       return o.p.atual ? '<span class="vg-lbl atual ' + lado2 + '"' + st_ + '>' + corpo + '</span>' :
-        '<a class="vg-lbl ' + lado2 + '" href="#/stores/' + slug(o.p.loja) + '" data-vg="' + esc(o.p.area) + '" tabindex="-1"' + st_ + '>' + corpo + '</a>';
+        '<a class="vg-lbl ' + lado2 + '" href="#/stores/' + slug(o.p.loja) + '" data-vg="' + esc(o.p.area) + '" aria-label="Open ' + esc(o.p.loja) + '"' + st_ + '>' + corpo + '</a>';
     }).join('');
     el.innerHTML = svg + rotulos +
       cidade(v.de, fimA, pt(linha[Math.min(4, linha.length - 1)])) + cidade(v.ate, fimB, pt(linha[Math.max(0, linha.length - 5)])) +
@@ -1209,6 +1209,8 @@
     var pend = rows.filter(porTratar).sort(function (a, b) { return ORDEM_GRAV[a.gravidade] - ORDEM_GRAV[b.gravidade] || dataDe(b) - dataDe(a); });
 
     var fl = fotoLoja(nome), pv = paradasVia(nome, info, j);
+    var todas = filtrar(j.d0, j.d1, ''), rTodas = indicadores(todas).rating;
+    var rVia = indicadores(todas.filter(function (x) { return D.AREA_INFO[x.area] && D.AREA_INFO[x.area].via === info.via && x.area !== nome; })).rating;
     // Previous and next Colibri in this store's direction of travel
     function viz(p, qual, cidade) {
       var meu = parseInt(String(info.km).replace(/\D/g, ''), 10);
@@ -1242,11 +1244,12 @@
       '<ul class="scd-dist" aria-label="Reviews by number of stars">' + dist.map(function (x) {
         return '<li><span class="s tnum">' + x.n + '</span><span class="bar" aria-hidden="true"><i style="width:' + (x.c / dmax * 100).toFixed(1) + '%"></i></span><span class="c tnum">' + x.c + '<span class="sr"> with ' + nEstrelas(x.n) + '</span></span></li>';
       }).join('') + '</ul></div>' +
+      '<p class="scd-comp">' + (k.rating == null ? '' : 'Compared with ' + (rVia == null ? '' : '<b class="tnum">' + nf(rVia, 1) + '</b> on the ' + info.via + ' and ') + '<b class="tnum">' + nf(rTodas, 1) + '</b> across the ' + D.AREAS.length + ' stores') + '</p>' +
       '<ul class="scd-facts">' +
-      '<li><b class="tnum">#' + rk + rkTick + '</b><span>of ' + D.AREAS.length + ' stores by rating</span></li>' +
-      '<li><b class="tnum">' + nf(k.total) + '</b><span>reviews in the period</span></li>' +
-      '<li><b class="tnum">' + nf(k.abertos) + '</b><span>to handle</span></li></ul>' +
-      (pv ? '<div class="scd-viz" aria-label="Neighbouring Colibri areas">' + viz(pv.antes, 'antes', pv.origem) + viz(pv.depois, 'depois', pv.destino) + '</div>' : '') +
+      '<li><span>Ranking</span><b class="tnum">#' + rk + rkTick + '</b><small>of ' + D.AREAS.length + ' by rating</small></li>' +
+      '<li><span>Reviews</span><b class="tnum">' + nf(k.total) + '</b><small>in the period</small></li>' +
+      '<li><span>Replied</span><b class="tnum">' + (k.taxa == null ? '–' : nf(k.taxa) + '<i>%</i>') + '</b><small>' + (k.tempo == null ? 'of those asking' : 'first reply ' + nf(k.tempo) + ' h') + '</small></li>' +
+      '<li class="' + (k.abertos ? 'tem' : '') + '"><span>To handle</span><b class="tnum">' + nf(k.abertos) + '</b>' + (k.abertos ? '<button type="button" class="link" id="a-tratar">See them' + ic('seta') + '</button>' : '<small>all done</small>') + '</li></ul>' +
       '<div class="scd-actions"><button type="button" class="btn btn-primary" id="a-casos">View store reviews</button><a class="btn btn-outline" href="' + mapa + '" target="_blank" rel="noopener">Open in Google Maps' + ic('seta') + '</a></div>' +
       '</div></section>' +
       '<div class="profile"><aside class="profile-side">' +
@@ -1314,7 +1317,9 @@
         $$('[data-vg="' + t.dataset.vg + '"]', card).forEach(function (x) { x.classList.toggle('hl', on); });
       });
     });
+    if (card) card.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-ir]'); if (t) location.hash = t.dataset.ir; });
     $('a-casos').onclick = function () { st.area = nome; irCasos({}); };
+    if ($('a-tratar')) $('a-tratar').onclick = function () { st.area = nome; irCasos({ agrupar: 'estado' }); };
     if ($('a-pend')) $('a-pend').onclick = function () { st.area = nome; irCasos({ agrupar: 'estado' }); };
     $$('[data-abrir]').forEach(function (b) { b.onclick = function () { abrirGaveta(b.dataset.abrir); }; });
     $$('.bar-row').forEach(function (b) { b.onclick = function () { st.area = nome; irCasos({ tema: b.dataset.tema }); }; });
