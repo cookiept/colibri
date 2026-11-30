@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.10): na lista de lojas, a foto passa a fundo da coluna Store, escurecida à esquerda para o nome se ler e a desvanecer para branco; sai a miniatura.
 - v3 (v4.8): logótipo mais pequeno, ao lado de "Google reviews", com a mesma altura da barra de cima para as linhas alinharem.
 - v3 (v4.7): novas fotos dos gestores, cada uma com o seu cenário, roupa, pose e expressão, recortadas centradas no rosto.
 - v3 (v4.4): o "km x" das lojas passa a marco quilométrico, como na estrada: autoestrada em azul em cima e km em branco por baixo (lista de lojas e página da loja).

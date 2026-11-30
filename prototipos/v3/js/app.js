@@ -1007,10 +1007,10 @@
       el.querySelector('[data-limpar]').onclick = function () { st.areasF = { q: '', via: '', servico: '', abertos: '', ordem: st.areasF.ordem }; render(); };
       return;
     }
-    var h = '<section class="panel"><div class="tbl-wrap"><table class="tbl" style="min-width:920px"><thead><tr><th>Store</th><th>Manager</th><th class="num">Reviews</th><th class="num">1–2★</th><th class="num">Google rating</th><th class="num">Replied</th><th class="num">To handle</th><th>Main topic</th></tr></thead><tbody>' +
+    var h = '<section class="panel"><div class="tbl-wrap"><table class="tbl" style="min-width:920px"><thead><tr><th class="loja-th">Store</th><th>Manager</th><th class="num">Reviews</th><th class="num">1–2★</th><th class="num">Google rating</th><th class="num">Replied</th><th class="num">To handle</th><th>Main topic</th></tr></thead><tbody>' +
       linhas.map(function (l) {
         var d = delta(l.k.neg, l.kp.neg, false, 'abs');
-        return '<tr class="row-link" data-area="' + esc(l.a) + '" tabindex="0"><td><span class="loja-cell">' + (fotoLoja(l.a) ? '<img class="loja-thumb" src="' + fotoLoja(l.a).src + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : '') + marco(l.info) + '<span><span class="strong">' + esc(l.a) + '</span><span class="sub">' + l.info.sentido + '</span></span></span></td>' +
+        return '<tr class="row-link" data-area="' + esc(l.a) + '" tabindex="0"><td' + (fotoLoja(l.a) ? ' class="loja-td com-foto" style="--foto:url(\'' + new URL(fotoLoja(l.a).src, location.href).href + '\')"' : ' class="loja-td"') + '><span class="loja-cell">' + marco(l.info) + '<span><span class="strong">' + esc(l.a) + '</span><span class="sub">' + l.info.sentido + '</span></span></span></td>' +
           '<td><span class="who-cell">' + avatar(l.info.gestor) + '<span>' + esc(l.info.gestor) + '</span></span></td>' +
           '<td class="num">' + nf(l.k.total) + '</td>' +
           '<td class="num"><span class="strong">' + nf(l.k.neg) + '</span> <span class="delta ' + d.cls + '">' + (d.cls === 'flat' ? '' : d.txt) + '</span></td>' +
