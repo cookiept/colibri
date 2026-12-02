@@ -80,6 +80,9 @@
   // Store managers have a photo (fictitious, generated); initials stay underneath in case the photo does not load
   var COM_FOTO = {}; D.AREAS.forEach(function (a) { COM_FOTO[D.AREA_INFO[a].gestor] = true; });
   // Managers with a waist-up cut-out photo (shown standing in front of their store on the store page)
+  // App icons for the contact buttons (drawn after the Microsoft Outlook and Teams app icons)
+  var IC_OUTLOOK = '<svg class="app-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h11a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 20 20H9z" fill="#28A8EA"/><path d="M9 9.5l6.25 4 6.25-4v9A1.5 1.5 0 0 1 20 20H9z" fill="#0078D4"/><rect x="2.5" y="6.5" width="11" height="11" rx="1.6" fill="#0A64AD"/><ellipse cx="8" cy="12" rx="2.5" ry="3" fill="none" stroke="#FFFFFF" stroke-width="1.6"/></svg>';
+  var IC_TEAMS = '<svg class="app-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18.6" cy="6.6" r="2.2" fill="#5059C9"/><path d="M15.2 9.6h5.8a1 1 0 0 1 1 1v4a2.9 2.9 0 0 1-5.8 0z" fill="#5059C9"/><circle cx="12.6" cy="5.4" r="2.8" fill="#7B83EB"/><path d="M8.2 9h8.6a1 1 0 0 1 1 1v5.3a5.3 5.3 0 0 1-9.6 3z" fill="#7B83EB"/><rect x="2" y="7" width="11" height="11" rx="1.6" fill="#4B53BC"/><path d="M5 10.2h5M7.5 10.2v5.4" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round"/></svg>';
   var CORPO = { 'Carla Matos': 'carla-matos-corpo.webp?v=1' };
   function fotoGestor(nome) { return 'assets/gestores/' + semAcentos(nome).replace(/\s+/g, '-') + '.jpg?v=2'; }
   // Store photos (from the Colibri website). Areas without their own photo reuse one where no store name shows, labelled as such.
@@ -1338,14 +1341,14 @@
       '<section class="ficha' + (CORPO[info.gestor] ? ' com-palco' : '') + '" aria-labelledby="t-ficha"><h2 id="t-ficha" class="sr">Store details</h2>' +
       (CORPO[info.gestor] ?
         // Manager standing in front of the store: cover on top, the cut-out breaks out of its bottom edge, details to her right
-        '<div class="ficha-palco"><div class="ficha-capa palco-capa' + (fl ? '' : ' sem') + '"' + (fl ? ' style="' + fotoVar(fl.src) + '" role="img" aria-label="' + (fl.propria ? 'Photo of the store' : 'Illustrative photo of another Colibri store') + '"' : '') + '>' + (fl && !fl.propria ? '<span class="capa-cred">Illustrative photo</span>' : '') + '</div>' +
+        '<div class="ficha-palco"><div class="ficha-capa palco-capa' + (fl ? '' : ' sem') + '"' + (fl ? ' style="' + fotoVar(fl.src) + '" role="img" aria-label="' + (fl.propria ? 'Photo of the store' : 'Illustrative photo of another Colibri store') + '"' : '') + '>' + '</div>' +
         '<img class="corpo" src="assets/gestores/' + CORPO[info.gestor] + '" alt="" decoding="async">' +
         '<div class="palco-info"><b>' + esc(info.gestor) + '</b><span class="sub">Manager of Colibri ' + esc(nome) + '</span>' +
-        '<span class="ficha-acoes"><button type="button" class="btn btn-outline btn-sm" data-contacto="Email">' + ic('email') + 'Email</button><button type="button" class="btn btn-outline btn-sm" data-contacto="Teams">' + ic('conversa') + 'Teams</button></span></div></div>' +
+        '<span class="ficha-acoes"><button type="button" class="btn btn-outline btn-sm" data-contacto="Email">' + IC_OUTLOOK + 'Email</button><button type="button" class="btn btn-outline btn-sm" data-contacto="Teams">' + IC_TEAMS + 'Teams</button></span></div></div>' +
         '<div class="ficha-corpo"><dl>' :
         '<div class="ficha-capa' + (fl ? '' : ' sem') + '"' + (fl ? ' style="' + fotoVar(fl.src) + '" role="img" aria-label="' + (fl.propria ? 'Photo of the store' : 'Illustrative photo of another Colibri store') + '"' : '') + '>' + (fl && !fl.propria ? '<span class="capa-cred">Illustrative photo</span>' : '') +
         '<span class="ficha-quem">' + avatar(info.gestor) + '<span><b>' + esc(info.gestor) + '</b><span class="sub">Manager of Colibri ' + esc(nome) + '</span></span></span></div>' +
-        '<div class="ficha-corpo"><span class="ficha-acoes"><button type="button" class="btn btn-outline btn-sm" data-contacto="Email">' + ic('email') + 'Email</button><button type="button" class="btn btn-outline btn-sm" data-contacto="Teams">' + ic('conversa') + 'Teams</button></span><dl>') +
+        '<div class="ficha-corpo"><span class="ficha-acoes"><button type="button" class="btn btn-outline btn-sm" data-contacto="Email">' + IC_OUTLOOK + 'Email</button><button type="button" class="btn btn-outline btn-sm" data-contacto="Teams">' + IC_TEAMS + 'Teams</button></span><dl>') +
       '<div><dt>Google profile</dt><dd><a class="link ficha-link" href="' + mapa + '" target="_blank" rel="noopener"><img class="pf-ic" src="' + LOGO.Google + '" alt="">Colibri ' + esc(nome) + '</a></dd></div>' +
       '<div><dt>Services</dt><dd class="servs">' + info.servicos.map(function (sv) { return '<span class="serv">' + ic(ICONE_SERVICO[sv] || 'certo') + esc(sv) + '</span>'; }).join('') + '</dd></div>' +
       '</dl><a class="link ficha-comp" href="#/stores">Compare with other stores' + ic('seta') + '</a></div></section>' +

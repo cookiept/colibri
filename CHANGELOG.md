@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.42): no cartão da gestora sai a etiqueta "Illustrative photo"; os botões Email e Teams têm os ícones das apps Outlook e Teams; a coluna lateral da página da loja passa de 290 para 340px.
 - v3 (v4.41): a foto da loja no cartão da gestora vai de ponta a ponta na horizontal, sem moldura interior; mesma altura.
 - v3 (v4.40): botões e nome deixam de ficar por cima da Carla: figura um pouco mais pequena e texto com 14px de folga, verificado de 390 a 1680px de largura.
 - v3 (v4.39): a Carla fica cortada à cintura, rente ao fundo do cartão (como no 7A), sem fade. Google profile, serviços e "Compare with other stores" passam para um cartão à parte por baixo.

@@ -1692,3 +1692,10 @@ a.viz:hover, a.viz.hl { border-color: var(--teal-300); background: var(--teal-50
 .ficha-palco { padding: 0 0 10px; }
 .palco-capa { border-radius: 0; }
 .palco-info { margin-left: 166px; padding-right: 14px; }
+
+/* v4.42 · Outlook and Teams app icons on the contact buttons; wider side column so the manager card has more room */
+.ficha-acoes .btn svg.app-ic { width: 18px; height: 18px; fill: none; stroke: none; flex: none; }
+.ficha-acoes .btn { gap: 8px; }
+@media (min-width: 1101px) {
+  .profile { grid-template-columns: 340px minmax(0, 1fr); gap: 32px; }
+}
