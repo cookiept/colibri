@@ -626,13 +626,23 @@
   }
 
   // Alerts block: the three most recent alerts, optionally of one type
+  // Latest alerts as a short feed: what happened (the customer's own words, or the rating change), where, when.
+  // Each row is one button; the badge on the left says the kind of alert.
+  var AL_CHEV = '<svg class="al-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg>';
   function listaAtividade() {
     var recentes = ALERTAS.filter(function (a) { return (!st.actTipo || a.tipo === st.actTipo) && (!st.area || a.loja === st.area); }).slice(0, 3);
     if (!recentes.length) return '<li class="act-empty">No alerts of this type in the last 30 days.</li>';
     return recentes.map(function (a) {
-      var fa = fotoLoja(a.loja) ? '<span class="act-foto" style="background-image:url(\'' + fotoUrl(fotoLoja(a.loja).src) + '\')" aria-hidden="true"></span>' : '';
-      if (a.tipo === 'drop') return '<li class="act-item">' + fa + '<div class="t"><b>' + esc(a.loja) + '</b><span><i class="al-ic queda">↓</i>Rating ' + nf(a.de, 1) + ' → ' + nf(a.para, 1) + ' · ' + quandoData(a.data) + '</span></div><button type="button" class="btn-view" data-loja="' + esc(a.loja) + '" aria-label="View store ' + esc(a.loja) + '">View</button></li>';
-      return '<li class="act-item">' + fa + '<div class="t"><b>' + esc(a.loja) + '</b><span><i class="al-ic">' + a.x.estrelas + '★<span class="sr"> review</span></i>' + esc(tema(a.x.tema).curto) + ' · ' + quandoData(a.data) + '</span></div><button type="button" class="btn-view" data-abrir="' + a.x.id + '" aria-label="View review ' + a.x.id + '">View</button></li>';
+      if (a.tipo === 'drop') return '<li class="al-item"><button type="button" class="al-row" data-loja="' + esc(a.loja) + '" aria-label="Rating drop at ' + esc(a.loja) + ', open the store">' +
+        '<span class="al-sev queda" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7l6 6 4-4 6 6M20 10v5h-5"/></svg></span>' +
+        '<span class="al-t"><span class="al-top"><b>' + esc(a.loja) + '</b></span>' +
+        '<span class="al-q">Rating ' + nf(a.de, 1) + ' → <b>' + nf(a.para, 1) + '</b> in 30 days</span>' +
+        '<span class="al-meta">Rating drop · ' + quandoData(a.data) + '</span></span>' + AL_CHEV + '</button></li>';
+      return '<li class="al-item"><button type="button" class="al-row" data-abrir="' + a.x.id + '" aria-label="' + a.x.estrelas + ' star review at ' + esc(a.loja) + ', open it">' +
+        '<span class="al-sev low" aria-hidden="true">' + a.x.estrelas + '<i>★</i></span>' +
+        '<span class="al-t"><span class="al-top"><b>' + esc(a.loja) + '</b></span>' +
+        '<span class="al-q">“' + esc(a.x.texto) + '”</span>' +
+        '<span class="al-meta">' + esc(tema(a.x.tema).curto) + ' · ' + quandoData(a.data) + '</span></span>' + AL_CHEV + '</button></li>';
     }).join('');
   }
 
