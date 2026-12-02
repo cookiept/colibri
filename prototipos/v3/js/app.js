@@ -79,12 +79,12 @@
   function avCls(nome) { var h = 0; for (var i = 0; i < nome.length; i++) h = (h * 31 + nome.charCodeAt(i)) % 997; return 'av-' + (h % 5); }
   // Store managers have a photo (fictitious, generated); initials stay underneath in case the photo does not load
   var COM_FOTO = {}; D.AREAS.forEach(function (a) { COM_FOTO[D.AREA_INFO[a].gestor] = true; });
-  // Managers with a waist-up cut-out photo (shown standing in front of their store on the store page)
   // App icons for the contact buttons (drawn after the Microsoft Outlook and Teams app icons)
   var IC_OUTLOOK = '<svg class="app-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h11a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 20 20H9z" fill="#28A8EA"/><path d="M9 9.5l6.25 4 6.25-4v9A1.5 1.5 0 0 1 20 20H9z" fill="#0078D4"/><rect x="2.5" y="6.5" width="11" height="11" rx="1.6" fill="#0A64AD"/><ellipse cx="8" cy="12" rx="2.5" ry="3" fill="none" stroke="#FFFFFF" stroke-width="1.6"/></svg>';
   var IC_TEAMS = '<svg class="app-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18.6" cy="6.6" r="2.2" fill="#5059C9"/><path d="M15.2 9.6h5.8a1 1 0 0 1 1 1v4a2.9 2.9 0 0 1-5.8 0z" fill="#5059C9"/><circle cx="12.6" cy="5.4" r="2.8" fill="#7B83EB"/><path d="M8.2 9h8.6a1 1 0 0 1 1 1v5.3a5.3 5.3 0 0 1-9.6 3z" fill="#7B83EB"/><rect x="2" y="7" width="11" height="11" rx="1.6" fill="#4B53BC"/><path d="M5 10.2h5M7.5 10.2v5.4" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round"/></svg>';
-  var CORPO = { 'Carla Matos': 'carla-matos-corpo.webp?v=1' };
-  function fotoGestor(nome) { return 'assets/gestores/' + semAcentos(nome).replace(/\s+/g, '-') + '.jpg?v=2'; }
+  // Every manager has a waist-up cut-out for the store card (assets/gestores/<name>-corpo.webp)
+  var CORPO = {}; Object.keys(COM_FOTO).forEach(function (g) { CORPO[g] = semAcentos(g).replace(/\s+/g, '-').toLowerCase() + '-corpo.webp?v=' + (g === 'Carla Matos' ? 1 : 2); });
+  function fotoGestor(nome) { return 'assets/gestores/' + semAcentos(nome).replace(/\s+/g, '-') + '.jpg?v=3'; }
   // Store photos (from the Colibri website). Areas without their own photo reuse one where no store name shows, labelled as such.
   var FOTO_PROPRIA = { 'Aveiras': 'aveiras', 'Santarém': 'santarem', 'Pombal': ['pombal-1', 'pombal-2'], 'Antuã': 'antua', 'Grândola': 'grandola', 'Barcelos': 'barcelos',
     'Seixal': 'seixal', 'Montemor': 'montemor' };
