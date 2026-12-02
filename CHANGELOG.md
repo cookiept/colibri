@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.66): NPS e net scores sem "+"; Sentiment over time passa a sentimento líquido (positivo menos negativo), em que mais alto é melhor, como o NPS. Igual no PowerPoint.
 - v3 (v4.65): na Overview, os filtros passam a ficar sempre por baixo do título, à esquerda, em qualquer largura. As outras páginas mantêm os filtros à direita.
 - v3 (v4.64): na Overview, os filtros também ficam sempre à direita da capa, com ou sem "Custom dates".
 - v3 (v4.63): com "Custom dates", os filtros que passam para a linha de baixo ficam alinhados à direita (antes saltavam para a esquerda). No telemóvel, as datas aparecem logo a seguir ao Period.
