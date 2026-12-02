@@ -1728,3 +1728,5 @@ a.viz:hover, a.viz.hl { border-color: var(--teal-300); background: var(--teal-50
 .lf-loja .vg-lbl { left: 0; top: 0; }
 .lf-loja .vg-lbl[hidden] { display: none; }
 .lf-loja a.vg-lbl { cursor: pointer; }
+/* v4.46 · OpenStreetMap tiles, toned down so the map reads calm and the green pins stand out */
+.lf-mapa .leaflet-tile-pane { filter: saturate(.55) brightness(1.03) contrast(.95); }

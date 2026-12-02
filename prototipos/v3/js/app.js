@@ -1208,7 +1208,7 @@
   function rtVia(p) { return p.r == null ? '–' : nf(p.r, 1) + '<i aria-hidden="true">★</i>'; }
   function havKm(a, b) { var t = Math.PI / 180, dl = (b[1] - a[1]) * t, dn = (b[0] - a[0]) * t, h = Math.pow(Math.sin(dl / 2), 2) + Math.cos(a[1] * t) * Math.cos(b[1] * t) * Math.pow(Math.sin(dn / 2), 2); return 12742 * Math.asin(Math.sqrt(h)); }
 
-  // Real map (Leaflet + CARTO Voyager tiles over OpenStreetMap): streets, towns and rivers around the store, with the
+  // Real map (Leaflet + OpenStreetMap tiles): streets, towns and rivers around the store, with the
   // Colibri areas of this motorway on top. One map is kept and moved between store pages, so going store to store
   // the map glides to the new store and the highlight slides along the motorway. Without Leaflet, the drawn map is used.
   var LF = null, mapaTroca = false;
@@ -1237,8 +1237,9 @@
       L.control.zoom({ position: 'topright', zoomInTitle: 'Zoom in', zoomOutTitle: 'Zoom out' }).addTo(map);
       L.control.scale({ imperial: false, position: 'bottomleft' }).addTo(map);
       map.attributionControl.setPrefix(false);
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        subdomains: 'abcd', maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'
+      // OpenStreetMap's own tiles (no key needed; CARTO now asks for one). Colours are softened in CSS so the Colibri pins lead
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
       }).addTo(map);
       // Labels that would touch one already shown are hidden; the current store always shows
       map.on('zoomend moveend', function () { arrumarRotulos(); });

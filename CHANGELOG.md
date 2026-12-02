@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.46): a CARTO passou a pedir chave para o mapa, por isso o mapa das lojas usa agora as imagens do próprio OpenStreetMap, com as cores suavizadas.
 - v3 (v4.45): o mapa das lojas passa a ser um mapa real (Leaflet 1.9.4 local, com o mapa CARTO Voyager sobre OpenStreetMap). Posições reais das áreas de serviço vindas do OpenStreetMap, botões de zoom, o mapa desliza e o ponto segue a autoestrada entre lojas; o mapa desenhado fica como alternativa.
 - v3 (v4.44): ícones do Outlook e do Teams maiores (27px num botão de 44px).
 - v3 (v4.43): Email e Teams no cartão da gestora passam a botões só com o ícone da app, sem borda, com fundo suave ao passar o rato e o nome da ação num tooltip.
