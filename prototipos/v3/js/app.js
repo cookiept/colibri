@@ -666,11 +666,10 @@
 
     // Sentiment over time: its own card, every source, not tied to NPS or Google
     var temasOptS = D.TEMAS.map(function (t) { return '<option value="' + esc(t.nome) + '"' + (st.ov.stema === t.nome ? ' selected' : '') + '>' + esc(t.nome) + '</option>'; }).join('');
-    var sent = '<section class="panel ov-sent" aria-labelledby="t-sent"><div class="ov-head"><div><h2 id="t-sent">Sentiment over time</h2><p>Comments and scores from every source each month, by sentiment read from the score and the text.</p></div>' +
-      '<div class="segmented" role="group" aria-label="Show"><button type="button" data-escala="pct" aria-pressed="' + (st.ov.escala === 'pct') + '">Share</button><button type="button" data-escala="n" aria-pressed="' + (st.ov.escala === 'n') + '">Volume</button></div></div>' +
+    var sent = '<section class="panel ov-sent" aria-labelledby="t-sent"><div class="ov-head"><div><h2 id="t-sent">Sentiment over time</h2><p>Share of feedback from every source that is negative each month. Sentiment is read from the score and the text.</p></div></div>' +
       '<div class="ov-tools"><label class="sr" for="sent-tema">Theme</label><select class="select mini" id="sent-tema"><option value="">All themes</option>' + temasOptS + '</select>' +
-      '<span class="legend"><span><i style="background:' + COR.neg + '"></i>Negative</span><span><i style="background:' + COR.neu + '"></i>Neutral</span><span><i style="background:' + COR.pos + '"></i>Positive</span></span></div>' +
-      '<div id="ch-sent" role="img" aria-label="Feedback by sentiment per month, last 12 months"></div><p class="ov-read" id="sent-read"></p></section>';
+      '</div>' +
+      '<div id="ch-sent" role="img" aria-label="Share of negative feedback per month, last 12 months"></div><p class="ov-read" id="sent-read"></p></section>';
 
     var acts = '<section class="panel ov-act" aria-labelledby="t-act"><div class="ov-head"><div><h2 id="t-act">Where to act</h2><p>' + (st.area ? 'Themes at ' + esc(st.area) : st.ov.nivel === 'global' ? 'Themes across Colibri' : 'Theme and store') + ', by priority score</p></div>' +
       (st.area ? '' : '<div class="segmented" role="group" aria-label="Level"><button type="button" data-nivel="global" aria-pressed="' + (st.ov.nivel === 'global') + '">Colibri</button><button type="button" data-nivel="local" aria-pressed="' + (st.ov.nivel === 'local') + '">Stores</button></div>') + '</div>' +
@@ -793,42 +792,46 @@
     // the sentence can take height from the chart, so fit the chart again
     if (cc) cc.resize();
   }
-  // Sentiment per month: every source, stacked negative → neutral → positive (share or volume)
+  // Sentiment per month: one line, the share of feedback from every source that is negative
   function graficoSentimento() {
-    var j = janela(), meses = meses12(), pct = st.ov.escala === 'pct';
+    var j = janela(), meses = meses12(), MIN = 10;
     var S = meses.map(function (m) {
       var r = (POR_MES[m] || []).filter(function (x) { return (!st.area || x.area === st.area) && (!st.ov.stema || (x.tema === st.ov.stema && (x.fonte !== 'voc' || x.texto))); });
       var c = { negative: 0, neutral: 0, positive: 0 }; r.forEach(function (x) { c[x.sentimento]++; });
-      return { n: r.length, c: c };
+      return { n: r.length, c: c, neg: r.length >= MIN ? +(c.negative / r.length * 100).toFixed(1) : null };
     });
     snap.sent = { meses: meses, S: S };
-    function val(p, k) { return pct ? (p.n ? +(p.c[k] / p.n * 100).toFixed(1) : 0) : p.c[k]; }
+    var v = S.map(function (p) { return p.neg; }), ok = v.filter(function (x) { return x != null; });
+    if (!ok.length) { $('ch-sent').innerHTML = '<p class="empty-line ov-empty">Too little feedback for this store and theme. Choose All themes or a busier store.</p>'; if ($('sent-read')) $('sent-read').innerHTML = ''; return; }
+    // The axis hugs the data so a few points of change are visible, rounded to tens
+    var lo = Math.max(0, Math.floor((Math.min.apply(null, ok) - 5) / 10) * 10), hi = Math.min(100, Math.ceil((Math.max.apply(null, ok) + 5) / 10) * 10);
     var iSel = meses.indexOf(j.desde);
-    var ser = [['negative', 'Negative', COR.neg], ['neutral', 'Neutral', COR.neu], ['positive', 'Positive', COR.pos]].map(function (k, i) {
-      return { name: k[1], type: 'bar', stack: 's', barWidth: '56%', data: S.map(function (p) { return val(p, k[0]); }),
-        itemStyle: { color: k[2], borderColor: '#FFFFFF', borderWidth: 1, borderRadius: i === 2 ? [4, 4, 0, 0] : 0 } };
-    });
-    if (iSel >= 0) ser[0].markArea = { silent: true, itemStyle: { color: 'rgba(0,85,85,.05)' }, label: { show: true, position: 'top', distance: 6, color: '#5E7F7F', fontSize: 11, formatter: 'Selected period' }, data: [[{ xAxis: iSel }, { xAxis: meses.length - 1 }]] };
-    // One sentence: how the share of negative feedback moved over the year
-    var ok = S.filter(function (p) { return p.n; });
-    if (ok.length > 1 && $('sent-read')) {
-      var a = ok[0], z = ok[ok.length - 1], na = a.c.negative / a.n * 100, nz = z.c.negative / z.n * 100, d = nz - na;
-      $('sent-read').innerHTML = 'Negative feedback was <b class="tnum">' + nf(nz) + '%</b> of the total in ' + mesTxt(meses[S.indexOf(z)]) + ', ' +
-        (Math.abs(d) < 2 ? 'about the same as' : d > 0 ? nf(d) + ' points more than' : nf(-d) + ' points less than') + ' in ' + mesTxt(meses[S.indexOf(a)]) + '. Volume went from ' + nf(a.n) + ' to ' + nf(z.n) + ' a month.';
-      chart($('ch-sent'), {
-      grid: { left: 44, right: 16, top: 30, bottom: 28 },
-      tooltip: Object.assign({ trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(30,30,30,.04)' } }, formatter: function (ps) {
+    var ser = { name: 'Negative', type: 'line', data: v, connectNulls: true, smooth: 0.25, smoothMonotone: 'x', symbol: 'circle', symbolSize: 8, showSymbol: false,
+      lineStyle: { width: 2.5, color: COR.neg }, itemStyle: { color: COR.neg, borderColor: '#FFFFFF', borderWidth: 2 },
+      endLabel: { show: true, formatter: function (p) { return nf(p.value) + '%'; }, color: '#1E1E1E', fontSize: 13, fontWeight: 600, distance: 8 } };
+    if (iSel >= 0) ser.markArea = { silent: true, itemStyle: { color: 'rgba(0,85,85,.05)' }, label: { show: true, position: 'top', distance: 6, color: '#5E7F7F', fontSize: 11, formatter: 'Selected period' }, data: [[{ xAxis: iSel }, { xAxis: meses.length - 1 }]] };
+    // One sentence first, so the chart is sized to the space that is left
+    var iA = v.findIndex(function (x) { return x != null; }), iZ = v.length - 1 - v.slice().reverse().findIndex(function (x) { return x != null; });
+    if ($('sent-read')) {
+      var d = v[iZ] - v[iA];
+      $('sent-read').innerHTML = iA === iZ ? '' : 'Negative feedback was <b class="tnum">' + nf(v[iZ]) + '%</b> of the total in ' + mesTxt(meses[iZ]) + ', ' +
+        (Math.abs(d) < 2 ? 'about the same as' : d > 0 ? nf(d) + ' points more than' : nf(-d) + ' points less than') + ' in ' + mesTxt(meses[iA]) + '.';
+    }
+    var c = chart($('ch-sent'), {
+      grid: { left: 44, right: 52, top: 30, bottom: 28 },
+      tooltip: Object.assign({ trigger: 'axis', axisPointer: { type: 'line', lineStyle: { color: '#D9D5CF' } }, formatter: function (ps) {
         var p = S[ps[0].dataIndex];
-        return '<div style="opacity:.7;margin-bottom:4px">' + mesTxt(meses[ps[0].dataIndex], true) + ' · ' + nf(p.n) + ' in total</div>' + ps.slice().reverse().map(function (q) {
-          var k = { Negative: 'negative', Neutral: 'neutral', Positive: 'positive' }[q.seriesName];
-          return q.marker + q.seriesName + ' <b style="margin-left:6px">' + nf(p.n ? p.c[k] / p.n * 100 : 0) + '%</b> <span style="opacity:.6">· ' + nf(p.c[k]) + '</span>';
-        }).join('<br>');
+        if (p.neg == null) return '<div style="opacity:.7">' + mesTxt(meses[ps[0].dataIndex], true) + '</div>Too little feedback (' + p.n + ')';
+        return '<div style="opacity:.7;margin-bottom:4px">' + mesTxt(meses[ps[0].dataIndex], true) + ' · ' + nf(p.n) + ' in total</div>' +
+          [['negative', 'Negative', COR.neg], ['neutral', 'Neutral', '#B8B3AC'], ['positive', 'Positive', COR.pos]].map(function (k) {
+            return '<span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:' + k[2] + ';margin-right:6px"></span>' + k[1] + ' <b style="margin-left:6px">' + nf(p.c[k[0]] / p.n * 100) + '%</b> <span style="opacity:.6">· ' + nf(p.c[k[0]]) + '</span>';
+          }).join('<br>');
       } }, TOOLTIP),
-      xAxis: Object.assign({ type: 'category', data: meses.map(function (m) { return mesTxt(m); }) }, EIXO),
-      yAxis: { type: 'value', max: pct ? 100 : null, interval: pct ? 25 : null, splitNumber: 4, axisLabel: { color: '#8F8D8A', fontSize: 11, formatter: function (v) { return pct ? v + '%' : nf(v); } }, splitLine: { lineStyle: { color: '#F1EFEB' } } },
-      series: ser,
+      xAxis: Object.assign({ type: 'category', boundaryGap: false, data: meses.map(function (m) { return mesTxt(m); }) }, EIXO),
+      yAxis: { type: 'value', min: lo, max: hi, splitNumber: 4, axisLabel: { color: '#8F8D8A', fontSize: 11, formatter: function (x) { return x + '%'; } }, splitLine: { lineStyle: { color: '#F1EFEB' } } },
+      series: [ser],
     });
-  }
+    if (c) c.resize();
   }
   // A priority row opens the Priorities page on that item
   function ligarPrioLinks(root) {
@@ -1873,9 +1876,9 @@
     var mS = meses12(), lS = mS.map(function (m) { return mesTxt(m); });
     var cS = mS.map(function (m) { var r = (POR_MES[m] || []).filter(function (x) { return !st.area || x.area === st.area; }), c = { negative: 0, neutral: 0, positive: 0, n: r.length }; r.forEach(function (x) { c[x.sentimento]++; }); return c; });
     function pc(k) { return cS.map(function (c) { return c.n ? +(c[k] / c.n * 100).toFixed(1) : 0; }); }
-    sl.addText('Feedback from every source each month, by sentiment (% of the month)', { x: 0.6, y: 1.5, w: 12, h: 0.35, fontFace: F, fontSize: 14, color: C.ink2, margin: 0 });
-    sl.addChart(pptx.ChartType.bar, [{ name: 'Negative', labels: lS, values: pc('negative') }, { name: 'Neutral', labels: lS, values: pc('neutral') }, { name: 'Positive', labels: lS, values: pc('positive') }], Object.assign({}, EIXOS,
-      { x: 0.6, y: 2.0, w: 12.1, h: 4.9, barDir: 'col', barGrouping: 'stacked', barGapWidthPct: 45, chartColors: [COR.neg.slice(1), COR.neu.slice(1), COR.pos.slice(1)], showLegend: true, legendPos: 't', valAxisMaxVal: 100 }));
+    sl.addText('Share of feedback from every source that is negative, each month', { x: 0.6, y: 1.5, w: 12, h: 0.35, fontFace: F, fontSize: 14, color: C.ink2, margin: 0 });
+    sl.addChart(pptx.ChartType.line, [{ name: 'Negative feedback (%)', labels: lS, values: pc('negative') }], Object.assign({}, EIXOS,
+      { x: 0.6, y: 2.0, w: 12.1, h: 4.9, chartColors: [COR.neg.slice(1)], lineSize: 2, lineDataSymbol: 'none', showLegend: false, valAxisLabelFormatCode: '0"%"' }));
 
     // 3 and 4. Where to act, across Colibri and by store
     function tabelaPrio(titulo, lista, comLoja) {

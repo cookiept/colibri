@@ -2084,5 +2084,5 @@ span.sf svg { width: 12px; height: 12px; fill: none; stroke: currentColor; strok
 
 /* v4.54: sentiment in its own card under NPS × Google */
 .ov-sent { margin-top: 20px; border-radius: var(--r-card); border-color: var(--card-line); box-shadow: var(--card-shadow); }
-#ch-sent { height: 280px; margin: 6px 6px 0; }
-@media (max-width: 720px) { #ch-sent { height: 240px; } }
+#ch-sent { height: 220px; margin: 6px 6px 0; }
+@media (max-width: 720px) { #ch-sent { height: 200px; } }
