@@ -1,5 +1,7 @@
 /* Sample data for the prototype.
-   Google reviews of 35 Colibri stores (one Google profile per store), Dec 2023 to Nov 2026.
+   Google reviews of 35 Colibri stores (one Google profile per store), Dec 2023 to Nov 2026, plus the other
+   voices for the VoC 360 view: VoC survey (Qualtrics, NPS), complaints (CRM) and Facebook/Instagram comments,
+   all in one shape (source, date, score, store, journey, reason, sentiment, severity, comment).
    Generated deterministically: the numbers are the same on every reload.
    Store names follow service areas on the motorways, but the reviews, ratings and managers are invented
    and do not represent Colibri. */
@@ -203,5 +205,160 @@
     x.responsavel = AREA_INFO[x.area].gestor;
   });
 
-  window.COLIBRI_DADOS = { FONTES: FONTES, AREAS: AREAS, AREA_INFO: AREA_INFO, TEMAS: TEMAS, MENCOES: MENCOES, HOJE: HOJE, LINGUAS: LINGUAS };
+
+  // ===== VoC 360: common taxonomy, severity rules and the other sources =====
+  // Separate generator (seed3), so the Google numbers above stay exactly as they were.
+  var seed3 = 360;
+  function r3() { seed3 = (seed3 * 1664525 + 1013904223) % 4294967296; return seed3 / 4294967296; }
+  function pick3(arr, pesos) {
+    var t = pesos.reduce(function (a, b) { return a + b; }, 0), r = r3() * t;
+    for (var i = 0; i < arr.length; i++) { r -= pesos[i]; if (r <= 0) return arr[i]; }
+    return arr[arr.length - 1];
+  }
+
+  // Journey moment > theme (the VoC driver) > reason (root cause). One reason per sample comment, in the same order.
+  var JORNADA = [
+    { id: 'arrival', nome: 'Arrival', temas: ['Arrival and parking'] },
+    { id: 'restrooms', nome: 'Restrooms', temas: ['Restrooms'] },
+    { id: 'food', nome: 'Food and drink', temas: ['Food and drinks', 'Dining area', 'Colibri Express service'] },
+    { id: 'shop', nome: 'Shop and services', temas: ['Products', 'Vending machines', 'Kids areas'] },
+    { id: 'pay', nome: 'Paying', temas: ['Checkout and payment', 'Price', 'Refunds and invoicing'] },
+    { id: 'staff', nome: 'Staff', temas: ['Customer service'] },
+  ];
+  var JORNADA_DE = {}; JORNADA.forEach(function (j) { j.temas.forEach(function (t) { JORNADA_DE[t] = j.id; }); });
+  var MOTIVOS = {
+    'Restrooms': ['Supplies and smell', 'Restrooms closed', 'Broken equipment', 'Wet floor'],
+    'Customer service': ['Queues and staffing', 'Staff knowledge', 'Friendliness'],
+    'Food and drinks': ['Food quality', 'Food temperature', 'Choice of dishes'],
+    'Price': ['Price of drinks', 'Price of meals', 'Prices against town'],
+    'Checkout and payment': ['Charged twice', 'Tills open', 'Card machine down'],
+    'Arrival and parking': ['Lorries in car spaces', 'Motorhome spaces', 'Signs'],
+    'Dining area': ['Table cleaning', 'Air conditioning', 'No free seats'],
+    'Vending machines': ['Money kept', 'Machines empty', 'No card payment'],
+    'Refunds and invoicing': ['Invoice not sent', 'Refund delay', 'Wrong receipt'],
+    'Colibri Express service': ['Closed in opening hours', 'Slow service', 'Wrong order'],
+    'Kids areas': ['Broken equipment', 'Cleaning and supervision', 'Baby changing'],
+    'Products': ['Promotion out of stock', 'Empty shelves', 'Regional products'],
+  };
+  var MOTIVO_ELOGIO = ['Clean and friendly', 'Quick stop', 'Renovation', 'Pastéis de nata'];
+  // What each sample comment says that the severity rules look for
+  var SINAIS = {
+    'Restrooms': [[], ['closed'], ['broken'], ['safety']],
+    'Customer service': [['wait'], [], ['rude']],
+    'Food and drinks': [[], [], []],
+    'Price': [[], [], []],
+    'Checkout and payment': [['money'], ['wait'], ['broken']],
+    'Arrival and parking': [[], [], []],
+    'Dining area': [[], ['broken'], []],
+    'Vending machines': [['money'], ['closed'], []],
+    'Refunds and invoicing': [['money'], ['money'], ['money']],
+    'Colibri Express service': [['closed'], ['wait'], []],
+    'Kids areas': [['safety'], ['safety'], []],
+    'Products': [[], [], []],
+  };
+
+  // Severity 1 to 5, set by rules like a Text iQ topic model: the first rule that matches gives the level.
+  // The rules are shown, word for word, on the Method page and next to every comment.
+  var REGRAS = [
+    { id: 'R1', nivel: 5, nome: 'Safety or health risk', quando: 'The comment describes a risk to a person: a wet floor, broken play equipment, children left unsupervised.', teste: function (x) { return x.sinais.indexOf('safety') >= 0 && x.sentimento === 'negative'; } },
+    { id: 'R2', nivel: 4, nome: 'Formal complaint', quando: 'The comment is an entry in the official complaints book (Livro de Reclamações).', teste: function (x) { return x.canal === 'Complaints book'; } },
+    { id: 'R3', nivel: 4, nome: 'Money lost', quando: 'The customer was charged wrongly, lost money or is waiting for a refund or invoice.', teste: function (x) { return x.sinais.indexOf('money') >= 0 && x.sentimento === 'negative'; } },
+    { id: 'R4', nivel: 4, nome: 'Service not available', quando: 'Something the customer needed was closed or broken, with the lowest score (1 star or NPS 0–3).', teste: function (x) { return (x.sinais.indexOf('closed') >= 0 || x.sinais.indexOf('broken') >= 0) && x.muitoMau; } },
+    { id: 'R5', nivel: 3, nome: 'Clear problem, low score', quando: 'A concrete problem with a low score: 1–2 stars, NPS 0–6, or any complaint.', teste: function (x) { return x.sentimento === 'negative'; } },
+    { id: 'R6', nivel: 2, nome: 'Mixed experience', quando: 'A problem mentioned next to a middle score: 3 stars or NPS 7–8.', teste: function (x) { return x.sentimento === 'neutral'; } },
+    { id: 'R7', nivel: 1, nome: 'No problem', quando: 'Praise or a comment without a problem.', teste: function () { return true; } },
+  ];
+  function classificar(x) {
+    for (var i = 0; i < REGRAS.length; i++) if (REGRAS[i].teste(x)) { x.grav = REGRAS[i].nivel; x.regra = REGRAS[i].id; return; }
+  }
+  function enriquecer(x, idx) {
+    var elogio = x.sentimento === 'positive';
+    x.jornada = JORNADA_DE[x.tema];
+    x.motivo = elogio ? MOTIVO_ELOGIO[idx] || 'Praise' : (MOTIVOS[x.tema] || [])[idx] || x.tema;
+    x.sinais = elogio ? [] : ((SINAIS[x.tema] || [])[idx] || []);
+    x.muitoMau = x.estrelas === 1 || (x.nps != null && x.nps <= 3) || x.fonte === 'crm';
+    classificar(x);
+  }
+
+  // Google: add journey, reason and severity to the reviews already generated
+  MENCOES.forEach(function (x) {
+    var lista = x.sentimento === 'positive' ? ELOGIOS : TEXTOS[x.tema];
+    var idx = 0; for (var i = 0; i < lista.length; i++) if (lista[i][0] === x.texto) { idx = i; break; }
+    enriquecer(x, idx);
+  });
+
+  // Transactions per store and month (from the BU), so incidence is per 100,000 transactions and big stores are not penalised
+  var TRANSACOES = {};
+  AREAS.forEach(function (a, i) {
+    TRANSACOES[a] = [];
+    for (var m = -12; m < 24; m++) {
+      var mes = (11 + m + 24) % 12, verao = (mes === 6 || mes === 7) ? 1.4 : (mes === 5 || mes === 8) ? 1.15 : 1;
+      TRANSACOES[a].push(Math.round(AREA_PESOS[i] * 3600 * verao * (0.94 + r3() * 0.12)));
+    }
+  });
+
+  // The other sources, in the same shape as the Google reviews
+  var FONTES_360 = [
+    { id: 'google', nome: 'Google reviews', curto: 'Google', canais: ['Google'], metrica: 'Stars 1–5', publico: true, perfil: 'Name as shown on Google, language', fase: 'Pilot' },
+    { id: 'voc', nome: 'VoC survey (Qualtrics)', curto: 'VoC', canais: ['VoC survey'], metrica: 'NPS 0–10', publico: false, perfil: 'Age band, trip reason, how often they stop', fase: 'Pilot' },
+    { id: 'crm', nome: 'Complaints (CRM)', curto: 'CRM', canais: ['Complaints book', 'Email and phone'], metrica: '–', publico: false, perfil: 'Name and contact (personal data, not shown)', fase: 'Next' },
+    { id: 'meta', nome: 'Facebook and Instagram', curto: 'Social', canais: ['Facebook', 'Instagram'], metrica: '–', publico: true, perfil: 'Public profile name', fase: 'Next' },
+  ];
+  // Theme weights differ by source, so the sources agree on some themes and not on others
+  var PESO_FONTE = {
+    voc: { 'Restrooms': 10, 'Customer service': 18, 'Food and drinks': 16, 'Price': 22, 'Checkout and payment': 6, 'Arrival and parking': 6, 'Dining area': 7, 'Vending machines': 2, 'Refunds and invoicing': 2, 'Colibri Express service': 4, 'Kids areas': 3, 'Products': 4 },
+    crm: { 'Restrooms': 8, 'Customer service': 16, 'Food and drinks': 6, 'Price': 6, 'Checkout and payment': 20, 'Arrival and parking': 3, 'Dining area': 3, 'Vending machines': 6, 'Refunds and invoicing': 26, 'Colibri Express service': 3, 'Kids areas': 2, 'Products': 1 },
+    meta: { 'Restrooms': 18, 'Customer service': 16, 'Food and drinks': 14, 'Price': 18, 'Checkout and payment': 5, 'Arrival and parking': 8, 'Dining area': 6, 'Vending machines': 3, 'Refunds and invoicing': 2, 'Colibri Express service': 3, 'Kids areas': 4, 'Products': 3 },
+  };
+  var IDADES = ['18–29', '30–44', '45–64', '65+'], VIAGENS = ['Work', 'Holiday', 'Family visit', 'Other'], FREQ = ['First time', 'A few times a year', 'Monthly', 'Weekly'];
+  var OUTRAS = [], nn = 0;
+  function temaDe(fonte) { var nomes = Object.keys(PESO_FONTE[fonte]); return pick3(nomes, nomes.map(function (t) { return PESO_FONTE[fonte][t]; })); }
+  for (var m3 = -12; m3 < 24; m3++) {
+    var mes3 = (11 + m3 + 24) % 12, verao3 = (mes3 === 6 || mes3 === 7) ? 1.3 : 1, prog = (m3 + 12) / 35;
+    var porFonte = { voc: Math.round(230 * verao3 + r3() * 30), crm: Math.round(19 * verao3 + r3() * 7), meta: Math.round(26 * verao3 + r3() * 8) };
+    Object.keys(porFonte).forEach(function (f) {
+      for (var k = 0; k < porFonte[f]; k++) {
+        var area = pick3(AREAS, AREA_PESOS), x = { fonte: f, m: m3, dia: 1 + Math.floor(r3() * (m3 === 23 ? 29 : 28)), area: area, nps: null, estrelas: null };
+        var surto = m3 >= 21 && area === 'Aveiras North' && r3() < 0.45;
+        if (f === 'voc') {
+          // NPS slowly improves; Aveiras North restrooms show up here too, so the sources agree
+          var s = pick3([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [3, 1, 2, 3, 3, 5, 7 - prog * 2, 11, 14, 22 + prog * 4, 29 + prog * 6]);
+          if (surto) s = pick3([0, 2, 4, 6], [3, 3, 2, 2]);
+          x.nps = s; x.canal = 'VoC survey';
+          x.sentimento = s <= 6 ? 'negative' : s <= 8 ? 'neutral' : 'positive';
+          x.perfil = { idade: pick3(IDADES, [18, 34, 36, 12]), viagem: pick3(VIAGENS, [38, 30, 22, 10]), freq: pick3(FREQ, [14, 46, 26, 14]) };
+          x.comComentario = r3() < 0.62;
+        } else if (f === 'crm') {
+          x.canal = r3() < 0.55 ? 'Complaints book' : 'Email and phone'; x.sentimento = 'negative'; x.comComentario = true;
+        } else {
+          x.canal = r3() < 0.6 ? 'Facebook' : 'Instagram';
+          x.sentimento = pick3(['negative', 'neutral', 'positive'], x.canal === 'Instagram' ? [28, 14, 58] : [44, 16, 40]);
+          if (surto) x.sentimento = 'negative';
+          x.comComentario = true;
+        }
+        var idx3;
+        if (x.sentimento === 'positive') { idx3 = Math.floor(r3() * ELOGIOS.length); x.tema = TEMA_ELOGIO[idx3]; x.texto = ELOGIOS[idx3][0]; x.original = ELOGIOS[idx3][1]; }
+        else { x.tema = surto ? 'Restrooms' : temaDe(f); idx3 = Math.floor(r3() * TEXTOS[x.tema].length); x.texto = TEXTOS[x.tema][idx3][0]; x.original = TEXTOS[x.tema][idx3][1]; }
+        if (!x.comComentario) { x.texto = ''; x.original = null; }
+        x.lingua = 'pt';
+        x.id = { voc: 'VC-', crm: 'CR-', meta: 'SM-' }[f] + String(20000 + (nn++));
+        x.autor = f === 'crm' ? 'Customer ' + letra3() + '.' : f === 'voc' ? 'Respondent' : letra3() + '. ' + letra3() + '.';
+        // Replies: CRM always gets a written answer (legal deadline); Meta often; the VoC survey has no public reply
+        var dias3 = Math.round((HOJE - new Date(2024, 11 + m3, x.dia)) / 864e5);
+        if (f === 'voc') { x.respondido = false; x.semResposta = true; }
+        else if (f === 'crm') { x.respondido = dias3 > 4 || r3() < 0.4; x.horas = 20 + r3() * 160; }
+        else { x.respondido = r3() < 0.3 + prog * 0.35; x.horas = 2 + r3() * 40; }
+        x.estado = x.respondido ? (dias3 <= 12 ? 'Replied' : 'Closed') : (f === 'voc' ? 'Closed' : dias3 <= 30 ? 'In review' : 'Closed');
+        x.responsavel = AREA_INFO[area].gestor;
+        enriquecer(x, idx3);
+        if (!x.comComentario && x.sentimento !== 'positive') { x.sinais = []; classificar(x); }
+        OUTRAS.push(x);
+      }
+    });
+  }
+  function letra3() { return LETRAS.charAt(Math.floor(r3() * LETRAS.length)); }
+  var FEEDBACK = MENCOES.concat(OUTRAS);
+
+  window.COLIBRI_DADOS = { FONTES: FONTES, AREAS: AREAS, AREA_INFO: AREA_INFO, TEMAS: TEMAS, MENCOES: MENCOES, HOJE: HOJE, LINGUAS: LINGUAS,
+    JORNADA: JORNADA, MOTIVOS: MOTIVOS, REGRAS: REGRAS.map(function (r) { return { id: r.id, nivel: r.nivel, nome: r.nome, quando: r.quando }; }), FONTES_360: FONTES_360, OUTRAS: OUTRAS, FEEDBACK: FEEDBACK, TRANSACOES: TRANSACOES };
 })();

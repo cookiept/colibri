@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.51): o painel passa a VoC 360, mais simples, com cinco páginas. Overview com só 4 números (NPS, rating Google, feedback de todas as fontes, % respondido), o gráfico NPS × Google na mesma escala (por mês ou média de 3 meses, filtro por tema e loja, e vista por tema) e o top 5 de onde atuar. Nova página Priorities (tema × Colibri e tema × loja, com gravidade, incidência por 100 mil transações, amplitude, tendência e consistência entre fontes, e jornada → motivo → comentários). Feedback junta Reviews e Alerts com todas as fontes e gravidade 1–5 por regras, como o Text iQ (alertas = gravidade 4–5). Method substitui Sources: fontes e cobertura, perfil de quem escreve, regras de gravidade, fórmula da prioridade e períodos. As lojas ganham NPS, fontes e onde atuar. Dados de exemplo para VoC, CRM, Facebook/Instagram e transações.
 - v3 (v4.50): cada número da Overview ganha uma linha com o que o explica (tema e loja com mais 1–2 estrelas, taxa e tempo de resposta, melhor e pior loja).
 - v3 (v4.49): o cartão de alertas da Overview passa a ser uma lista: selo com o tipo de alerta, as palavras do cliente (ou a mudança de rating), a loja e quando. A linha toda abre o alerta e a seta fica centrada.
 - v3 (v4.48): todos os gestores passam a ter o cartão igual ao da Carla (recorte à cintura em frente à loja). As fotos redondas foram refeitas a partir das mesmas imagens.
