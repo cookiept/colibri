@@ -2087,17 +2087,13 @@ span.sf svg { width: 12px; height: 12px; fill: none; stroke: currentColor; strok
 #ch-sent { height: 220px; margin: 6px 6px 0; }
 @media (max-width: 720px) { #ch-sent { height: 200px; } }
 
-/* v4.57: Trend ⇄ Theme. The old view fades out, the new one fades in; the theme dots spread out from zero */
-.ov-chart.saindo > :not(.ov-head) { opacity: 0; transform: translateY(4px); transition: opacity .15s ease, transform .15s ease; }
-.ov-chart.entrando > :not(.ov-head) { animation: ov-entra .32s ease both; }
-@keyframes ov-entra { from { opacity: 0; transform: translateY(6px); } }
+/* v4.60: Trend ⇄ Theme. The new view shows at once; only the marks move (lines draw in, theme dots spread out from zero) */
 .db-dot { transition: left .6s cubic-bezier(.2, .8, .2, 1) calc(var(--i, 0) * 35ms); }
 .db-gap { transition: left .6s cubic-bezier(.2, .8, .2, 1) calc(var(--i, 0) * 35ms), width .6s cubic-bezier(.2, .8, .2, 1) calc(var(--i, 0) * 35ms); }
 .db-row .db-dot, .db-row .db-gap { transition-delay: calc(var(--i) * 35ms); }
 .db.anim .db-dot { left: 50% !important; transition: none; }
 .db.anim .db-gap { left: 50% !important; width: 0 !important; transition: none; }
 @media (prefers-reduced-motion: reduce) {
-  .ov-chart.saindo > :not(.ov-head), .ov-chart.entrando > :not(.ov-head) { transition: none; animation: none; }
   .db-dot, .db-gap { transition: none; }
 }
 

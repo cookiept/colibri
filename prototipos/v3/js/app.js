@@ -730,16 +730,11 @@
   }
 
   // A switch inside one Overview card redraws that card only, so the rest of the page stays still
-  // With anim, the old view fades out first and the new one comes in (the theme dots spread out from zero)
+  // With anim, the new view shows at once and only its marks move: lines draw in, theme dots spread out from zero
   function trocarCartao(sel, anim) {
     var velho = document.querySelector('#page ' + sel);
     if (!velho) { render(); return; }
-    if (anim && !REDUZ) {
-      if (velho._saindo) return;
-      velho._saindo = true; velho.classList.add('saindo');
-      setTimeout(function () { trocarCartao(sel, false); entrar(document.querySelector('#page ' + sel)); }, 150);
-      return;
-    }
+    if (anim && !REDUZ) { trocarCartao(sel, false); entrar(document.querySelector('#page ' + sel)); return; }
     var guardado = snap, tmp = document.createElement('div');
     tmp.innerHTML = pgVisao();
     ['conv', 'sent'].forEach(function (k) { if (guardado && guardado[k]) snap[k] = guardado[k]; });
@@ -757,10 +752,8 @@
   }
   function entrar(card) {
     if (!card) return;
-    card.classList.add('entrando');
     var db = card.querySelector('.db');
     if (db) { db.classList.add('anim'); void db.offsetWidth; requestAnimationFrame(function () { requestAnimationFrame(function () { db.classList.remove('anim'); }); }); }
-    setTimeout(function () { card.classList.remove('entrando'); }, 450);
   }
 
   function ligarVisao(root) {
