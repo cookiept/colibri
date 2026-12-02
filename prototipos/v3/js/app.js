@@ -803,8 +803,7 @@
     snap.conv = { meses: meses, nps: A, net: B };
     var todos = A.concat(B).filter(function (v) { return v != null; });
     if (!todos.length) { $('ch-conv').innerHTML = '<p class="empty-line ov-empty">Too few answers for this store and topic. Choose All topics or a busier store.</p>'; return; }
-    var lo = Math.floor((Math.min.apply(null, todos) - 8) / 10) * 10, hi = Math.ceil((Math.max.apply(null, todos) + 8) / 10) * 10;
-    lo = Math.max(-100, lo); hi = Math.min(100, hi);
+    var lo = -100, hi = 100;
     var iSel = meses.indexOf(j.desde);
     function ultimo(arr) { for (var i = arr.length - 1; i >= 0; i--) if (arr[i] != null) return i; return -1; }
     function primeiro(arr) { for (var i = 0; i < arr.length; i++) if (arr[i] != null) return i; return -1; }
@@ -830,7 +829,7 @@
           (gap == null ? '' : '<div style="margin-top:4px;opacity:.85">Gap <b>' + nf(Math.abs(gap)) + '</b> points</div>');
       } }, TOOLTIP),
       xAxis: Object.assign({ type: 'category', boundaryGap: false, data: rotMeses(meses) }, EIXO),
-      yAxis: { type: 'value', min: lo, max: hi, interval: 10, axisLabel: { color: '#8F8D8A', fontSize: 11, formatter: function (v) { return sinal(v); } }, splitLine: { lineStyle: { color: '#F1EFEB' } } },
+      yAxis: { type: 'value', min: lo, max: hi, interval: 50, axisLabel: { color: '#8F8D8A', fontSize: 11, formatter: function (v) { return sinal(v); } }, splitLine: { lineStyle: { color: '#F1EFEB' } } },
       series: ser,
     });
     ajustar(cc);
@@ -846,9 +845,8 @@
     snap.sent = { meses: meses, S: S };
     var v = S.map(function (p) { return p.net; }), ok = v.filter(function (x) { return x != null; });
     if (!ok.length) { $('ch-sent').innerHTML = '<p class="empty-line ov-empty">Too little feedback for this store and topic. Choose All topics or a busier store.</p>'; if ($('sent-read')) $('sent-read').innerHTML = ''; return; }
-    // The axis hugs the data so a few points of change are visible, rounded to tens
-    var mn = Math.min.apply(null, ok), mx = Math.max.apply(null, ok), passo = mx - mn > 40 ? 20 : 10;
-    var lo = Math.max(-100, Math.floor((mn - 5) / passo) * passo), hi = Math.min(100, Math.ceil((mx + 5) / passo) * passo);
+    // The whole scale, −100 to 100, as asked: the place on the scale matters more than small moves
+    var lo = -100, hi = 100, passo = 50;
     var iSel = meses.indexOf(j.desde);
     var ser = linhaPeriodo('Net sentiment', v, COR.sent, iSel, function (p) { return sinal(p.value); });
     if (lo < 0 && hi > 0) ser[ser.length - 1].markLine = { silent: true, symbol: 'none', label: { show: false }, lineStyle: { color: '#C9C6C0', type: 'solid', width: 1 }, data: [{ yAxis: 0 }] };
@@ -1916,7 +1914,7 @@
       sl.addText('NPS and Google net score, on one scale (−100 to 100)' + (st.ov.tema ? ' · ' + st.ov.tema : '') + (st.ov.media3 ? ' · 3-month average' : ''), { x: 0.6, y: 3.45, w: 12, h: 0.3, fontFace: F, fontSize: 14, bold: true, color: C.ink, margin: 0 });
       var lab = S.conv.meses.map(function (m) { return mesTxt(m); });
       sl.addChart(pptx.ChartType.line, [{ name: 'NPS (VoC)', labels: lab, values: S.conv.nps.map(function (v) { return v == null ? 0 : v; }) }, { name: 'Google net score', labels: lab, values: S.conv.net.map(function (v) { return v == null ? 0 : v; }) }], Object.assign({}, EIXOS,
-        { x: 0.6, y: 3.8, w: 12.1, h: 3.1, chartColors: [C.nps, C.google], lineSize: 2, lineDataSymbol: 'none', showLegend: true, legendPos: 't', valAxisLabelFormatCode: '0' }));
+        { x: 0.6, y: 3.8, w: 12.1, h: 3.1, chartColors: [C.nps, C.google], lineSize: 2, lineDataSymbol: 'none', showLegend: true, legendPos: 't', valAxisLabelFormatCode: '0', valAxisMinVal: -100, valAxisMaxVal: 100, valAxisMajorUnit: 50 }));
     }
 
     // Sentiment per month, every source (share of the month)
@@ -1925,7 +1923,7 @@
     var cS = mS.map(function (m) { var r = (POR_MES[m - 2] || []).concat(POR_MES[m - 1] || [], POR_MES[m] || []).filter(function (x) { return !st.area || x.area === st.area; }), c = { negative: 0, neutral: 0, positive: 0, n: r.length }; r.forEach(function (x) { c[x.sentimento]++; }); return c; });
     sl.addText('Net sentiment (% positive minus % negative), every source, 3-month average. Higher is better.', { x: 0.6, y: 1.5, w: 12, h: 0.35, fontFace: F, fontSize: 14, color: C.ink2, margin: 0 });
     sl.addChart(pptx.ChartType.line, [{ name: 'Net sentiment', labels: lS, values: cS.map(function (c) { return c.n ? +((c.positive - c.negative) / c.n * 100).toFixed(1) : 0; }) }], Object.assign({}, EIXOS,
-      { x: 0.6, y: 2.0, w: 12.1, h: 4.9, chartColors: [COR.sent.slice(1)], lineSize: 2, lineDataSymbol: 'none', showLegend: false, valAxisLabelFormatCode: '0' }));
+      { x: 0.6, y: 2.0, w: 12.1, h: 4.9, chartColors: [COR.sent.slice(1)], lineSize: 2, lineDataSymbol: 'none', showLegend: false, valAxisLabelFormatCode: '0', valAxisMinVal: -100, valAxisMaxVal: 100, valAxisMajorUnit: 50 }));
 
     // 3 and 4. Where to act, across Colibri and by store
     function tabelaPrio(titulo, lista, comLoja) {

@@ -2141,3 +2141,7 @@ span.sf svg { width: 12px; height: 12px; fill: none; stroke: currentColor; strok
 /* v4.65: on the Overview cover the filters always sit under the title, on the left */
 .page-head.hero { flex-direction: column; align-items: flex-start; justify-content: space-between; }
 .page-head.hero > .head-actions { margin-left: 0; justify-content: flex-start; align-self: flex-start; }
+
+/* v4.67: whole scale (−100 to 100) on the net-score charts, so a little more height */
+#ch-sent { height: 260px; }
+@media (max-width: 720px) { #ch-sent { height: 230px; } }
