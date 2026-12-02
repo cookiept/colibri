@@ -2135,6 +2135,6 @@ span.sf svg { width: 12px; height: 12px; fill: none; stroke: currentColor; strok
 .dd-pill.is-set .dd-x { right: 11px; }
 .ctl .dd-btn.mini.campo.is-set, .ctl .dd-btn.mini.campo.is-set:hover { background: var(--teal-50); color: var(--teal-ink); }
 /* v4.63: when the filters wrap under the title (e.g. with Custom dates), they stay on the right */
-.page-head:not(.hero) > .head-actions { margin-left: auto; justify-content: flex-end; }
-@media (max-width: 680px) { .page-head:not(.hero) > .head-actions { margin-left: 0; justify-content: flex-start; } }
+.page-head > .head-actions { margin-left: auto; justify-content: flex-end; }
+@media (max-width: 680px) { .page-head > .head-actions { margin-left: 0; justify-content: flex-start; } }
 @media (max-width: 560px) { .head-actions .datas { order: 0; } }
