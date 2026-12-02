@@ -216,7 +216,7 @@
     return arr[arr.length - 1];
   }
 
-  // Journey moment > theme (the VoC driver) > reason (root cause). One reason per sample comment, in the same order.
+  // Journey moment > topic (the VoC driver) > reason (root cause). One reason per sample comment, in the same order.
   var JORNADA = [
     { id: 'arrive', nome: 'Arriving', temas: ['Arrival and parking'] },
     { id: 'during', nome: 'During the stop', temas: ['Restrooms', 'Dining area', 'Kids areas'] },
@@ -304,7 +304,7 @@
     { id: 'crm', nome: 'Complaints (CRM)', curto: 'CRM', canais: ['Complaints book', 'Email and phone'], metrica: '–', publico: false, perfil: 'Name and contact (personal data, not shown)', fase: 'Next' },
     { id: 'meta', nome: 'Facebook and Instagram', curto: 'Social', canais: ['Facebook', 'Instagram'], metrica: 'Facebook: recommends yes or no. Instagram: comment only', publico: true, perfil: 'Public profile name only', fase: 'Next' },
   ];
-  // Theme weights differ by source, so the sources agree on some themes and not on others
+  // Topic weights differ by source, so the sources agree on some topics and not on others
   var PESO_FONTE = {
     voc: { 'Restrooms': 10, 'Customer service': 18, 'Food and drinks': 16, 'Price': 22, 'Checkout and payment': 6, 'Arrival and parking': 6, 'Dining area': 7, 'Vending machines': 2, 'Refunds and invoicing': 2, 'Colibri Express service': 4, 'Kids areas': 3, 'Products': 4 },
     crm: { 'Restrooms': 8, 'Customer service': 16, 'Food and drinks': 6, 'Price': 6, 'Checkout and payment': 20, 'Arrival and parking': 3, 'Dining area': 3, 'Vending machines': 6, 'Refunds and invoicing': 26, 'Colibri Express service': 3, 'Kids areas': 2, 'Products': 1 },

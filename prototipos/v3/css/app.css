@@ -2116,3 +2116,21 @@ span.sf svg { width: 12px; height: 12px; fill: none; stroke: currentColor; strok
 .ov-act .ov-head p { grid-column: 1 / -1; grid-row: 2; }
 @media (max-width: 560px) { .ov-act .ov-head .ctl { grid-column: 1 / -1; grid-row: 3; justify-self: start; margin-top: 10px; } }
 @media (max-width: 560px) { .ov-head { flex-wrap: wrap; } }
+
+/* v4.62: "VoC 360" set in the closest free match to the Colibri wordmark (Exo 2 Bold Italic), as SVG outlines */
+.brand .brand-tag { display: flex; align-items: center; height: 18px; margin-top: 8px; }
+.brand .brand-tag img { height: 12px; width: auto; max-width: none; display: block; padding: 0; border: 0; }
+
+/* v4.62: applied filters read as filled chips with an × to clear them (Stripe, Linear, Google Analytics style) */
+.dd-btn.is-set .dd-val::before { display: none; }
+.dd .dd-x { display: none; position: absolute; right: 6px; top: 50%; z-index: 2; width: 22px; height: 22px; margin-top: -11px; padding: 0; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: transparent; color: var(--teal-ink); cursor: pointer; }
+.dd .dd-x svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.dd .dd-x:hover { background: rgba(0, 60, 60, .1); }
+.dd .dd-x:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
+.dd.is-set .dd-x { display: flex; }
+.dd.is-set .dd-chev { visibility: hidden; }
+/* Applied filters: light teal with a teal edge, so they never look like the Export button */
+.dd-pill .dd-btn.pill.is-set, .dd-pill .dd-btn.pill.is-set:hover { background: var(--teal-50); border-color: var(--teal); box-shadow: 0 0 0 1px var(--teal); color: var(--teal-ink); }
+.dd-pill .dd-btn.pill.is-set .dd-pref { color: var(--teal); opacity: .8; }
+.dd-pill.is-set .dd-x { right: 11px; }
+.ctl .dd-btn.mini.campo.is-set, .ctl .dd-btn.mini.campo.is-set:hover { background: var(--teal-50); color: var(--teal-ink); }

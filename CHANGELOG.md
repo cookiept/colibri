@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.62): "VoC 360" ao lado do logo com a letra mais parecida com a da Colibri (Exo 2 Bold Italic, em SVG). Filtros aplicados ficam em verde claro com um × para limpar. "Theme" passa a "Topic" em todo o site. As linhas do Trend voltam a desenhar-se ao trocar de vista. O sentimento usa médias de 3 meses, como o NPS, para um tópico ter dados suficientes, e o rótulo no fim da linha já não mostra NaN.
 - v3 (v4.61): os gráficos NPS × Google e Sentiment seguem o filtro de período. O período escolhido aparece a cor cheia e os meses antes ficam mais claros. Com 3 anos, o gráfico mostra os 36 meses. A frase por baixo passa a falar do período escolhido.
 - v3 (v4.60): ao trocar entre Trend e Theme o gráfico aparece logo, sem desvanecer. Só as marcas se mexem: as linhas desenham-se e os pontos dos temas saem do zero.
 - v3 (v4.59): os botões View (Trend | Theme) e Ranking (Whole network | Per store) passam para o canto superior direito de cada cartão.
