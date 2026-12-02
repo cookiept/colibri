@@ -1211,7 +1211,23 @@
   // Real map (Leaflet + OpenStreetMap tiles): streets, towns and rivers around the store, with the
   // Colibri areas of this motorway on top. One map is kept and moved between store pages, so going store to store
   // the map glides to the new store and the highlight slides along the motorway. Without Leaflet, the drawn map is used.
-  var LF = null, mapaTroca = false;
+  var LF = null, mapaTroca = false, TRILHOS = {};
+  // Encoded polyline (precision 5) to [[lat, lon], ...]
+  function trilho(via) {
+    if (TRILHOS[via]) return TRILHOS[via];
+    var s = window.COLIBRI_GEO.trilhos && window.COLIBRI_GEO.trilhos[via]; if (!s) return null;
+    var o = [], i = 0, la = 0, lo = 0;
+    while (i < s.length) {
+      for (var w = 0; w < 2; w++) {
+        var r = 0, sh = 0, b;
+        do { b = s.charCodeAt(i++) - 63; r |= (b & 31) << sh; sh += 5; } while (b >= 32);
+        var d = r & 1 ? ~(r >> 1) : r >> 1;
+        if (w) lo += d; else la += d;
+      }
+      o.push([la / 1e5, lo / 1e5]);
+    }
+    return (TRILHOS[via] = o);
+  }
   function desenharMapa(el) {
     var nome = el.dataset.loja, info = D.AREA_INFO[nome], G = window.COLIBRI_GEO, linha = G && info && G.vias[info.via];
     if (!linha) return;
@@ -1252,14 +1268,19 @@
     LF.via = info.via; LF.loja = nome; LF.ll = atual.ll;
     // View: this store and the Colibri before and after it, so the stretch of motorway around it is in sight
     var perto = [atual.ll].concat(pos.filter(function (o) { return o.p === pv.antes || o.p === pv.depois; }).map(function (o) { return o.ll; }));
-    var caixa = L.latLngBounds(perto), pad = { padding: [56, 48], maxZoom: 11 };
+    var caixa = L.latLngBounds(perto), pad = { paddingTopLeft: [60, 56], paddingBottomRight: [76, 44], maxZoom: 11 };
     var mexer = !!de && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
     if (mexer) LF.map.flyToBounds(caixa, L.extend({ duration: 0.7, easeLinearity: 0.3 }, pad)); else LF.map.fitBounds(caixa, pad);
     LF.grupo.clearLayers();
+    // The motorway itself, traced in Colibri green over the road (drawn in on arrival, as before)
+    var tr = trilho(info.via) || linha.map(function (c) { return [c[1], c[0]]; });
+    L.polyline(tr, { className: 'lf-casco', interactive: false, smoothFactor: 1 }).addTo(LF.grupo);
+    var via_ = L.polyline(tr, { className: 'lf-via' + (mexer ? '' : ' desenhar'), interactive: false, smoothFactor: 1 }).addTo(LF.grupo);
+    if (via_.getElement()) via_.getElement().setAttribute('pathLength', '1');
     // Label sides are worked out on the final view
-    var alvoZ = LF.map.getBoundsZoom(caixa, false, L.point(96, 112)); alvoZ = Math.min(alvoZ, 11);
-    var W = el.clientWidth, cen = caixa.getCenter();
-    var px_ = function (ll) { var a = LF.map.project(ll, alvoZ), c = LF.map.project(cen, alvoZ); return L.point(a.x - c.x + W / 2, a.y - c.y); };
+    var alvoZ = LF.map.getBoundsZoom(caixa, false, L.point(136, 100)); alvoZ = Math.min(alvoZ, 11);
+    var W = el.clientWidth, cen = caixa.getCenter(), dx_ = (60 - 76) / 2;
+    var px_ = function (ll) { var a = LF.map.project(ll, alvoZ), c = LF.map.project(cen, alvoZ); return L.point(a.x - c.x + W / 2 + dx_, a.y - c.y); };
     var ca = px_(atual.ll);
     pos.forEach(function (o) {
       if (o.p.atual) return;
@@ -1274,7 +1295,7 @@
     if (mexer) {
       // Slide the highlight along the motorway from the old store to the new one, while the map glides
       var lbl = mk_.getElement() && mk_.getElement().querySelector('.vg-lbl');
-      var px = linha.map(function (c) { return [c[1], c[0]]; });
+      var px = tr;
       var achar = function (ll) { var b = 0, bd = Infinity; px.forEach(function (c, i) { var d = (c[0] - ll[0]) * (c[0] - ll[0]) + (c[1] - ll[1]) * (c[1] - ll[1]); if (d < bd) { bd = d; b = i; } }); return b; };
       var i0 = achar(de), i1 = achar(atual.ll), passo_ = i1 >= i0 ? 1 : -1, rota_ = [de];
       for (var k = i0 + passo_; passo_ > 0 ? k < i1 : k > i1; k += passo_) rota_.push(px[k]);

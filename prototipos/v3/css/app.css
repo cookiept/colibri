@@ -1730,3 +1730,9 @@ a.viz:hover, a.viz.hl { border-color: var(--teal-300); background: var(--teal-50
 .lf-loja a.vg-lbl { cursor: pointer; }
 /* v4.46 · OpenStreetMap tiles, toned down so the map reads calm and the green pins stand out */
 .lf-mapa .leaflet-tile-pane { filter: saturate(.55) brightness(1.03) contrast(.95); }
+/* v4.47 · The motorway traced on the real map: white casing, Colibri green line, drawn in on arrival */
+.lf-mapa path.lf-casco { stroke: #FFFFFF; stroke-width: 9; stroke-opacity: .9; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.lf-mapa path.lf-via { stroke: var(--teal); stroke-width: 4.5; stroke-opacity: 1; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.lf-mapa path.lf-via.desenhar { stroke-dasharray: 1; stroke-dashoffset: 1; animation: vg-desenhar 1.2s cubic-bezier(.4, 0, .2, 1) .1s forwards; }
+@media (prefers-reduced-motion: reduce) { .lf-mapa path.lf-via.desenhar { animation: none; stroke-dashoffset: 0; } }
+#page.sem-anim .lf-mapa path.lf-via { stroke-dashoffset: 0; }
