@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.57): ao trocar entre Trend e Theme, a vista antiga desaparece suavemente e a nova entra. Na vista Theme, os pontos de cada tema partem do zero e deslizam até ao valor, um tema de cada vez. Respeita a opção do sistema de reduzir animações.
 - v3 (v4.56): o cartão Sentiment over time passa a ser uma só linha com a % de feedback negativo por mês (o eixo ajusta-se aos dados, o tooltip mostra negativo, neutro e positivo). Igual no PowerPoint.
 - v3 (v4.55): na Overview, os botões Trend/Theme, Month by month/3-month average, Colibri/Stores, Share/Volume e os filtros de tema só redesenham o próprio cartão. Os números e os outros gráficos ficam quietos.
 - v3 (v4.54): na Overview, o cartão NPS × Google fica só com as vistas Trend e Theme. O sentimento passa a ter um cartão próprio por baixo (Sentiment over time, com tema e % ou volume). A frase do gráfico NPS × Google deixa de tapar os meses.

@@ -700,9 +700,9 @@
     if (!ls.length) return '<p class="empty-line ov-empty">Too few answers per theme for this store and period. Pick a longer period.</p>';
     function px(v) { return ((v + 100) / 2).toFixed(1) + '%'; }
     return '<div class="db" role="list">' + '<div class="db-axis" aria-hidden="true"><span style="left:0">−100</span><span style="left:25%">−50</span><span style="left:50%">0</span><span style="left:75%">50</span><span style="left:100%">100</span></div>' +
-      ls.map(function (x) {
+      ls.map(function (x, i) {
         var lo = Math.min(x.a.v, x.b.v), hi = Math.max(x.a.v, x.b.v), longe = Math.abs(x.gap) >= 25;
-        return '<div class="db-row" role="listitem" aria-label="' + esc(x.t.nome) + ': NPS ' + sinal(x.a.v) + ', Google ' + sinal(x.b.v) + '"><span class="db-l">' + iconeTema(x.t.nome) + esc(x.t.curto) + '</span>' +
+        return '<div class="db-row" style="--i:' + i + '" role="listitem" aria-label="' + esc(x.t.nome) + ': NPS ' + sinal(x.a.v) + ', Google ' + sinal(x.b.v) + '"><span class="db-l">' + iconeTema(x.t.nome) + esc(x.t.curto) + '</span>' +
           '<span class="db-track"><i class="db-zero"></i><i class="db-gap" style="left:' + px(lo) + ';width:' + (hi - lo) / 2 + '%"></i>' +
           '<i class="db-dot nps" style="left:' + px(x.a.v) + '" data-tip="NPS ' + sinal(x.a.v) + ' · ' + x.a.n + ' answers"></i><i class="db-dot g" style="left:' + px(x.b.v) + '" data-tip="Google ' + sinal(x.b.v) + ' · ' + x.b.n + ' reviews"></i></span>' +
           '<span class="db-v tnum' + (longe ? ' longe' : '') + '" data-n="' + nf(Math.abs(x.gap)) + '">' + (longe ? 'Disagree ' : '') + nf(Math.abs(x.gap)) + '</span></div>';
@@ -721,9 +721,16 @@
   }
 
   // A switch inside one Overview card redraws that card only, so the rest of the page stays still
-  function trocarCartao(sel) {
+  // With anim, the old view fades out first and the new one comes in (the theme dots spread out from zero)
+  function trocarCartao(sel, anim) {
     var velho = document.querySelector('#page ' + sel);
     if (!velho) { render(); return; }
+    if (anim && !REDUZ) {
+      if (velho._saindo) return;
+      velho._saindo = true; velho.classList.add('saindo');
+      setTimeout(function () { trocarCartao(sel, false); entrar(document.querySelector('#page ' + sel)); }, 150);
+      return;
+    }
     var guardado = snap, tmp = document.createElement('div');
     tmp.innerHTML = pgVisao();
     ['conv', 'sent'].forEach(function (k) { if (guardado && guardado[k]) snap[k] = guardado[k]; });
@@ -738,12 +745,26 @@
     crescer(novo);
     if (chaveFoco) { var f = novo.querySelector(chaveFoco); if (f) f.focus({ preventScroll: true }); }
   }
+  function entrar(card) {
+    if (!card) return;
+    card.classList.add('entrando');
+    var db = card.querySelector('.db');
+    if (db) { db.classList.add('anim'); void db.offsetWidth; requestAnimationFrame(function () { requestAnimationFrame(function () { db.classList.remove('anim'); }); }); }
+    setTimeout(function () { card.classList.remove('entrando'); }, 450);
+  }
 
   function ligarVisao(root) {
     root = root || document;
     var j = janela();
     function aqui(id) { var e = $(id); return !!e && (root === document || root.contains(e)); }
-    $$('[data-vista]', root).forEach(function (b) { b.onclick = function () { st.ov.vista = b.dataset.vista; trocarCartao('.ov-chart'); }; });
+    $$('[data-vista]', root).forEach(function (b) {
+      b.onclick = function () {
+        if (st.ov.vista === b.dataset.vista) return;
+        st.ov.vista = b.dataset.vista;
+        $$('[data-vista]', b.parentNode).forEach(function (o) { o.setAttribute('aria-pressed', o === b); });
+        trocarCartao('.ov-chart', true);
+      };
+    });
     $$('[data-suave]', root).forEach(function (b) { b.onclick = function () { st.ov.media3 = b.dataset.suave === '1'; trocarCartao('.ov-chart'); }; });
     $$('[data-escala]', root).forEach(function (b) { b.onclick = function () { st.ov.escala = b.dataset.escala; trocarCartao('.ov-sent'); }; });
     $$('.ov-act [data-nivel]', root).forEach(function (b) { b.onclick = function () { st.ov.nivel = b.dataset.nivel; trocarCartao('.ov-act'); }; });
