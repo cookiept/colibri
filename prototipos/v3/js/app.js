@@ -721,17 +721,38 @@
     });
   }
 
-  function ligarVisao() {
+  // A switch inside one Overview card redraws that card only, so the rest of the page stays still
+  function trocarCartao(sel) {
+    var velho = document.querySelector('#page ' + sel);
+    if (!velho) { render(); return; }
+    var guardado = snap, tmp = document.createElement('div');
+    tmp.innerHTML = pgVisao();
+    ['conv', 'sent'].forEach(function (k) { if (guardado && guardado[k]) snap[k] = guardado[k]; });
+    var novo = tmp.querySelector(sel);
+    if (!novo) { render(); return; }
+    charts = charts.filter(function (c) { if (velho.contains(c.getDom())) { c.dispose(); return false; } return true; });
+    var foco = document.activeElement && velho.contains(document.activeElement) ? document.activeElement : null;
+    var chaveFoco = foco ? ['data-vista', 'data-suave', 'data-escala', 'data-nivel'].filter(function (a) { return foco.hasAttribute(a); }).map(function (a) { return '[' + a + '="' + foco.getAttribute(a) + '"]'; })[0] : null;
+    velho.replaceWith(novo);
+    ligarVisao(novo);
+    melhorarSelects(novo);
+    crescer(novo);
+    if (chaveFoco) { var f = novo.querySelector(chaveFoco); if (f) f.focus({ preventScroll: true }); }
+  }
+
+  function ligarVisao(root) {
+    root = root || document;
     var j = janela();
-    $$('[data-vista]').forEach(function (b) { b.onclick = function () { st.ov.vista = b.dataset.vista; render(); }; });
-    $$('[data-suave]').forEach(function (b) { b.onclick = function () { st.ov.media3 = b.dataset.suave === '1'; render(); }; });
-    $$('[data-escala]').forEach(function (b) { b.onclick = function () { st.ov.escala = b.dataset.escala; render(); }; });
-    $$('.ov-act [data-nivel]').forEach(function (b) { b.onclick = function () { st.ov.nivel = b.dataset.nivel; render(); }; });
-    if ($('ov-tema')) $('ov-tema').onchange = function (e) { st.ov.tema = e.target.value; render(); };
-    if ($('sent-tema')) $('sent-tema').onchange = function (e) { st.ov.stema = e.target.value; render(); };
-    ligarPrioLinks(document);
-    if ($('ch-sent')) graficoSentimento();
-    if (!$('ch-conv')) return;
+    function aqui(id) { var e = $(id); return !!e && (root === document || root.contains(e)); }
+    $$('[data-vista]', root).forEach(function (b) { b.onclick = function () { st.ov.vista = b.dataset.vista; trocarCartao('.ov-chart'); }; });
+    $$('[data-suave]', root).forEach(function (b) { b.onclick = function () { st.ov.media3 = b.dataset.suave === '1'; trocarCartao('.ov-chart'); }; });
+    $$('[data-escala]', root).forEach(function (b) { b.onclick = function () { st.ov.escala = b.dataset.escala; trocarCartao('.ov-sent'); }; });
+    $$('.ov-act [data-nivel]', root).forEach(function (b) { b.onclick = function () { st.ov.nivel = b.dataset.nivel; trocarCartao('.ov-act'); }; });
+    if (aqui('ov-tema')) $('ov-tema').onchange = function (e) { st.ov.tema = e.target.value; trocarCartao('.ov-chart'); };
+    if (aqui('sent-tema')) $('sent-tema').onchange = function (e) { st.ov.stema = e.target.value; trocarCartao('.ov-sent'); };
+    ligarPrioLinks(root);
+    if (aqui('ch-sent')) graficoSentimento();
+    if (!aqui('ch-conv')) return;
     var meses = meses12(), s = serieConv(meses);
     var A = s.map(function (p) { return p.nps; }), B = s.map(function (p) { return p.net; });
     snap.conv = { meses: meses, nps: A, net: B };

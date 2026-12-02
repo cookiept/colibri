@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.55): na Overview, os botões Trend/Theme, Month by month/3-month average, Colibri/Stores, Share/Volume e os filtros de tema só redesenham o próprio cartão. Os números e os outros gráficos ficam quietos.
 - v3 (v4.54): na Overview, o cartão NPS × Google fica só com as vistas Trend e Theme. O sentimento passa a ter um cartão próprio por baixo (Sentiment over time, com tema e % ou volume). A frase do gráfico NPS × Google deixa de tapar os meses.
 - v3 (v4.53): em Priorities, ao abrir um tema vê-se o momento da jornada (Arriving, During the stop, At the counter, Shopping, Paying, After the stop), o caminho momento › tema e os motivos com contagem e %. Clicar num motivo mostra só os comentários desse motivo e cada comentário diz o seu motivo.
 - v3 (v4.52): incentivar a partilha. Reviews Google por 10 mil transações no cartão Google da Overview, na tabela e na ordenação das lojas, no resumo de cada loja e numa faixa "Ask for reviews" com as lojas um quarto ou mais abaixo da média. Facebook passa a mostrar a recomendação sim/não (sem estrelas) e o Instagram só comentários. Nova vista Sentiment no gráfico da Overview (negativo, neutro e positivo por mês, em % ou volume) e diapositivo no PowerPoint. Method diz que o Google só dá o nome público.
