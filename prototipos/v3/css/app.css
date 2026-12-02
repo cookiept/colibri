@@ -2145,3 +2145,16 @@ span.sf svg { width: 12px; height: 12px; fill: none; stroke: currentColor; strok
 /* v4.67: whole scale (−100 to 100) on the net-score charts, so a little more height */
 #ch-sent { height: 260px; }
 @media (max-width: 720px) { #ch-sent { height: 230px; } }
+
+/* v4.68: Topic view reads on its own: Worse/Better on the axis, a Gap column, "N pts" */
+.db-head { display: grid; grid-template-columns: 150px minmax(0, 1fr) 92px; row-gap: 2px; font-size: 11px; color: var(--faint); }
+.db-head .db-axis { margin: 0; }
+.db-gh { text-align: right; font-weight: 600; color: var(--muted); font-size: 11.5px; align-self: end; }
+.db-dir { display: flex; justify-content: space-between; color: var(--muted); }
+.db-v.longe { font-size: 13px; }
+.db-v.longe::after { content: none; }
+@media (max-width: 720px) {
+  .db-head { grid-template-columns: 104px minmax(0, 1fr) 46px; }
+  .db-head .db-axis { margin: 0; }
+  .db-v, .db-v.longe { font-size: 12px; }
+}

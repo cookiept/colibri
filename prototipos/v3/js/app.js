@@ -730,14 +730,15 @@
     }).filter(function (x) { return x.a.n >= 8 && x.b.n >= 8; }).sort(function (p, q) { return Math.abs(q.gap) - Math.abs(p.gap); });
     if (!ls.length) return '<p class="empty-line ov-empty">Too few answers per topic for this store and period. Pick a longer period.</p>';
     function px(v) { return ((v + 100) / 2).toFixed(1) + '%'; }
-    return '<div class="db" role="list">' + '<div class="db-axis" aria-hidden="true"><span style="left:0">−100</span><span style="left:25%">−50</span><span style="left:50%">0</span><span style="left:75%">50</span><span style="left:100%">100</span></div>' +
+    return '<div class="db" role="list">' + '<div class="db-head" aria-hidden="true"><span></span><span class="db-axis"><span style="left:0">−100</span><span style="left:25%">−50</span><span style="left:50%">0</span><span style="left:75%">50</span><span style="left:100%">100</span></span><span class="db-gh">Gap</span>' +
+      '<span></span><span class="db-dir"><span>← Worse</span><span>Better →</span></span><span></span></div>' +
       ls.map(function (x, i) {
         var lo = Math.min(x.a.v, x.b.v), hi = Math.max(x.a.v, x.b.v), longe = Math.abs(x.gap) >= 25;
         return '<div class="db-row" style="--i:' + i + '" role="listitem" aria-label="' + esc(x.t.nome) + ': NPS ' + sinal(x.a.v) + ', Google ' + sinal(x.b.v) + '"><span class="db-l">' + iconeTema(x.t.nome) + esc(x.t.curto) + '</span>' +
           '<span class="db-track"><i class="db-zero"></i><i class="db-gap" style="left:' + px(lo) + ';width:' + (hi - lo) / 2 + '%"></i>' +
           '<i class="db-dot nps" style="left:' + px(x.a.v) + '" data-tip="NPS ' + sinal(x.a.v) + ' · ' + x.a.n + ' answers"></i><i class="db-dot g" style="left:' + px(x.b.v) + '" data-tip="Google ' + sinal(x.b.v) + ' · ' + x.b.n + ' reviews"></i></span>' +
-          '<span class="db-v tnum' + (longe ? ' longe' : '') + '" data-n="' + nf(Math.abs(x.gap)) + '">' + (longe ? 'Disagree ' : '') + nf(Math.abs(x.gap)) + '</span></div>';
-      }).join('') + '</div><p class="ov-read">Topics with comments in both sources. The number is the gap in points; 25 or more counts as disagreeing.</p>';
+          '<span class="db-v tnum' + (longe ? ' longe' : '') + '" data-n="' + nf(Math.abs(x.gap)) + '">' + nf(Math.abs(x.gap)) + ' pts</span></div>';
+      }).join('') + '</div><p class="ov-read">Topics with comments in both sources. Gap is the distance between the two dots, in points. 25 points or more is in bold: the two sources tell different stories about that topic, so it is worth a look.</p>';
   }
 
   // Monthly NPS and Google net score for the chart (optionally one topic, optionally pooled over 3 months)
