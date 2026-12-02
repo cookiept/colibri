@@ -398,6 +398,7 @@
 
     var pg = $('page'), migalhas;
     var antes = trocaLoja ? fotoTroca() : null;
+    mapaTroca = trocaLoja;
     pg.classList.toggle('sem-anim', trocaLoja); if (trocaLoja) pg.classList.add('sem-trans');
     if (r.p === 'reviews') { pg.innerHTML = pgCasos(); migalhas = deLoja && st.area === deLoja ? [['Stores', '#/stores'], [deLoja, '#/stores/' + slug(deLoja)], ['Reviews']] : [['Reviews']]; ligarCasos(); }
     else if (r.p === 'alerts') { pg.innerHTML = pgAlertas(); migalhas = [['Alerts']]; ligarAlertas(); }
@@ -1207,9 +1208,116 @@
   function rtVia(p) { return p.r == null ? '–' : nf(p.r, 1) + '<i aria-hidden="true">★</i>'; }
   function havKm(a, b) { var t = Math.PI / 180, dl = (b[1] - a[1]) * t, dn = (b[0] - a[0]) * t, h = Math.pow(Math.sin(dl / 2), 2) + Math.cos(a[1] * t) * Math.cos(b[1] * t) * Math.pow(Math.sin(dn / 2), 2); return 12742 * Math.asin(Math.sqrt(h)); }
 
+  // Real map (Leaflet + CARTO Voyager tiles over OpenStreetMap): streets, towns and rivers around the store, with the
+  // Colibri areas of this motorway on top. One map is kept and moved between store pages, so going store to store
+  // the map glides to the new store and the highlight slides along the motorway. Without Leaflet, the drawn map is used.
+  var LF = null, mapaTroca = false;
+  function desenharMapa(el) {
+    var nome = el.dataset.loja, info = D.AREA_INFO[nome], G = window.COLIBRI_GEO, linha = G && info && G.vias[info.via];
+    if (!linha) return;
+    if (!window.L || !el.clientWidth) return desenharMapaSvg(el);
+    var pv = paradasVia(nome, info, janela()), v = pv.v;
+    var acum = [0]; for (var n = 1; n < linha.length; n++) acum.push(acum[n - 1] + havKm(linha[n - 1], linha[n]));
+    var total = acum[acum.length - 1];
+    function noKm(km) {
+      var d = Math.min(km / v.km * total, total), m = 1;
+      while (m < acum.length - 1 && acum[m] < d) m++;
+      var f = (d - acum[m - 1]) / ((acum[m] - acum[m - 1]) || 1), a = linha[m - 1], b = linha[m];
+      return [a[1] + (b[1] - a[1]) * f, a[0] + (b[0] - a[0]) * f];
+    }
+    function sitio(p) { var c = G.lojas && G.lojas[p.area]; return c ? [c[1], c[0]] : noKm(p.km); }
+    var pos = pv.paradas.map(function (p) { return { p: p, ll: sitio(p) }; });
+    var atual = pos.filter(function (o) { return o.p.atual; })[0];
+    var de = mapaTroca && LF && LF.via === info.via && LF.loja !== nome ? LF.ll : null;
+    mapaTroca = false;
+    if (!LF) {
+      var div = document.createElement('div'); div.className = 'lf-mapa';
+      el.appendChild(div);
+      var map = L.map(div, { zoomControl: false, scrollWheelZoom: false, dragging: !L.Browser.mobile, tap: false, zoomSnap: 0.25, minZoom: 6, maxZoom: 17, keyboard: false });
+      L.control.zoom({ position: 'topright', zoomInTitle: 'Zoom in', zoomOutTitle: 'Zoom out' }).addTo(map);
+      L.control.scale({ imperial: false, position: 'bottomleft' }).addTo(map);
+      map.attributionControl.setPrefix(false);
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        subdomains: 'abcd', maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'
+      }).addTo(map);
+      // Labels that would touch one already shown are hidden; the current store always shows
+      map.on('zoomend moveend', function () { arrumarRotulos(); });
+      LF = { div: div, map: map, grupo: L.layerGroup().addTo(map) };
+    }
+    if (LF.div.parentNode !== el) { el.textContent = ''; el.appendChild(LF.div); }
+    var velhoMarco = el.querySelector('.vg-marco'); if (velhoMarco) el.removeChild(velhoMarco);
+    el.insertAdjacentHTML('beforeend', '<span class="vg-marco">' + marco(info, true) + '</span>');
+    LF.map.invalidateSize(false);
+    LF.via = info.via; LF.loja = nome; LF.ll = atual.ll;
+    // View: this store and the Colibri before and after it, so the stretch of motorway around it is in sight
+    var perto = [atual.ll].concat(pos.filter(function (o) { return o.p === pv.antes || o.p === pv.depois; }).map(function (o) { return o.ll; }));
+    var caixa = L.latLngBounds(perto), pad = { padding: [56, 48], maxZoom: 11 };
+    var mexer = !!de && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (mexer) LF.map.flyToBounds(caixa, L.extend({ duration: 0.7, easeLinearity: 0.3 }, pad)); else LF.map.fitBounds(caixa, pad);
+    LF.grupo.clearLayers();
+    // Label sides are worked out on the final view
+    var alvoZ = LF.map.getBoundsZoom(caixa, false, L.point(96, 112)); alvoZ = Math.min(alvoZ, 11);
+    var W = el.clientWidth, cen = caixa.getCenter();
+    var px_ = function (ll) { var a = LF.map.project(ll, alvoZ), c = LF.map.project(cen, alvoZ); return L.point(a.x - c.x + W / 2, a.y - c.y); };
+    var ca = px_(atual.ll);
+    pos.forEach(function (o) {
+      if (o.p.atual) return;
+      var q = px_(o.ll), lado = Math.abs(q.x - ca.x) < 30 ? (ca.x > W * 0.6 ? 'esq' : 'dir') : (q.x > ca.x ? 'dir' : 'esq');
+      var html = '<span class="lf-pin" data-vg="' + esc(o.p.area) + '" data-ir="#/stores/' + slug(o.p.loja) + '" title="Open ' + esc(o.p.loja) + '"></span><a class="vg-lbl ' + lado + '" href="#/stores/' + slug(o.p.loja) + '" data-vg="' + esc(o.p.area) + '" aria-label="Open ' + esc(o.p.loja) + '"><span class="nm">' + esc(o.p.area) + '</span><span class="rt tnum">' + rtVia(o.p) + '</span></a>';
+      L.marker(o.ll, { icon: L.divIcon({ className: 'lf-loja', html: html, iconSize: [0, 0], iconAnchor: [0, 0] }), keyboard: false }).addTo(LF.grupo);
+    });
+    var ladoA = ca.x > W * 0.62 ? 'esq' : 'dir';
+    var mk_ = L.marker(de || atual.ll, { zIndexOffset: 1000, keyboard: false, interactive: false, icon: L.divIcon({ className: 'lf-loja lf-atual', iconSize: [0, 0], iconAnchor: [0, 0],
+      html: '<span class="lf-halo"></span><span class="lf-pin atual"></span><span class="vg-lbl atual ' + ladoA + '"><span class="nm">' + esc(nome) + '</span><span class="rt tnum">' + rtVia(atual.p) + '</span></span>' }) }).addTo(LF.grupo);
+    LF.atual = mk_;
+    if (mexer) {
+      // Slide the highlight along the motorway from the old store to the new one, while the map glides
+      var lbl = mk_.getElement() && mk_.getElement().querySelector('.vg-lbl');
+      var px = linha.map(function (c) { return [c[1], c[0]]; });
+      var achar = function (ll) { var b = 0, bd = Infinity; px.forEach(function (c, i) { var d = (c[0] - ll[0]) * (c[0] - ll[0]) + (c[1] - ll[1]) * (c[1] - ll[1]); if (d < bd) { bd = d; b = i; } }); return b; };
+      var i0 = achar(de), i1 = achar(atual.ll), passo_ = i1 >= i0 ? 1 : -1, rota_ = [de];
+      for (var k = i0 + passo_; passo_ > 0 ? k < i1 : k > i1; k += passo_) rota_.push(px[k]);
+      rota_.push(atual.ll);
+      var seg = [0]; for (var r = 1; r < rota_.length; r++) seg.push(seg[r - 1] + Math.hypot(rota_[r][0] - rota_[r - 1][0], rota_[r][1] - rota_[r - 1][1]));
+      var tot = seg[seg.length - 1] || 1, t0 = null, DUR = 700, ease = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+      if (lbl) lbl.style.opacity = '0';
+      var anda = function (ts) {
+        if (LF.atual !== mk_) return;
+        if (t0 == null) t0 = ts;
+        var k2 = Math.min(1, (ts - t0) / DUR), d = ease(k2) * tot, m2 = 1;
+        while (m2 < seg.length - 1 && seg[m2] < d) m2++;
+        var f = (d - seg[m2 - 1]) / ((seg[m2] - seg[m2 - 1]) || 1), a = rota_[m2 - 1], b = rota_[m2];
+        mk_.setLatLng(k2 < 1 ? [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f] : atual.ll);
+        if (k2 < 1) requestAnimationFrame(anda);
+        else if (lbl) { lbl.style.opacity = ''; if (lbl.animate) lbl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }); arrumarRotulos(); }
+      };
+      requestAnimationFrame(anda);
+    }
+    arrumarRotulos();
+  }
+  function arrumarRotulos() {
+    if (!LF || !LF.div.isConnected) return;
+    var caixa = LF.div.getBoundingClientRect();
+    var feitos = $$('.vg-lbl.atual', LF.div).map(function (e) { return e.getBoundingClientRect(); });
+    var marco_ = LF.div.parentNode && LF.div.parentNode.querySelector('.vg-marco');
+    if (marco_) feitos.push(marco_.getBoundingClientRect());
+    $$('.leaflet-control', LF.div).forEach(function (c) { feitos.push(c.getBoundingClientRect()); });
+    function mal(r) { return r.left < caixa.left + 2 || r.right > caixa.right - 2 || r.top < caixa.top + 2 || r.bottom > caixa.bottom - 2 || feitos.some(function (f) { return r.left < f.right + 4 && f.left < r.right + 4 && r.top < f.bottom + 2 && f.top < r.bottom + 2; }); }
+    var TROCA = { dir: 'esq', esq: 'dir' };
+    $$('.vg-lbl:not(.atual)', LF.div).forEach(function (e) {
+      e.hidden = false;
+      if (mal(e.getBoundingClientRect())) {
+        var l2 = e.classList.contains('dir') ? 'dir' : 'esq';
+        e.classList.replace(l2, TROCA[l2]);
+        if (mal(e.getBoundingClientRect())) { e.classList.replace(TROCA[l2], l2); e.hidden = true; return; }
+      }
+      feitos.push(e.getBoundingClientRect());
+    });
+  }
+
   // Draws the real motorway into the box at its current size: the country around it, the other motorways in grey,
   // the Colibri areas placed by km, this store highlighted. Labels are placed in pixels, then spread so none touch.
-  function desenharMapa(el) {
+  function desenharMapaSvg(el) {
     var nome = el.dataset.loja, info = D.AREA_INFO[nome], G = window.COLIBRI_GEO, linha = G && info && G.vias[info.via];
     if (!linha) return;
     var pv = paradasVia(nome, info, janela()), v = pv.v;
@@ -1276,7 +1384,7 @@
     });
   }
   var tMapa;
-  window.addEventListener('resize', function () { clearTimeout(tMapa); tMapa = setTimeout(function () { var m = document.getElementById('scd-mapa'); if (m) desenharMapa(m); }, 150); });
+  window.addEventListener('resize', function () { clearTimeout(tMapa); tMapa = setTimeout(function () { var m = document.getElementById('scd-mapa'); if (!m) return; if (LF && LF.div.parentNode === m) { LF.map.invalidateSize(); arrumarRotulos(); } else desenharMapa(m); }, 150); });
 
   var ICONE_SERVICO = { 'Restaurant': 'mesa', 'Colibri Express': 'chavena', 'Shop': 'saco', 'EV charging': 'raio', 'Kids area': 'pessoa' };
   function pgArea(nome) {

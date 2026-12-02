@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.45): store map is now a real map (Leaflet 1.9.4, local copy, with CARTO Voyager tiles over OpenStreetMap). Real service-area positions from OpenStreetMap, zoom buttons, the map glides and the highlight slides between stores; the drawn map stays as a fallback.
 - v3 (v4.44): ícones do Outlook e do Teams maiores (27px num botão de 44px).
 - v3 (v4.43): Email e Teams no cartão da gestora passam a botões só com o ícone da app, sem borda, com fundo suave ao passar o rato e o nome da ação num tooltip.
 - v3 (v4.42): no cartão da gestora sai a etiqueta "Illustrative photo"; os botões Email e Teams têm os ícones das apps Outlook e Teams; a coluna lateral da página da loja passa de 290 para 340px.

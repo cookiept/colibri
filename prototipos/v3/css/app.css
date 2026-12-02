@@ -1711,3 +1711,20 @@ a.viz:hover, a.viz.hl { border-color: var(--teal-300); background: var(--teal-50
 /* v4.44 · Slightly larger contact icons */
 .act-ic { width: 44px; height: 44px; border-radius: 11px; }
 .act-ic svg.app-ic { width: 27px; height: 27px; }
+
+/* v4.45 · Store map: a real map (Leaflet + CARTO Voyager tiles) with the Colibri areas on top */
+.scd-mapa .lf-mapa { position: absolute; inset: 0; background: #F2EFE9; font: inherit; }
+.scd-mapa .vg-marco { z-index: 1001; }
+.lf-mapa .leaflet-control-zoom { border: 0; box-shadow: 0 1px 4px rgba(20, 18, 16, .2); border-radius: 8px; overflow: hidden; }
+.lf-mapa .leaflet-control-zoom a { width: 32px; height: 32px; line-height: 30px; color: var(--ink); font-size: 18px; }
+.lf-mapa .leaflet-control-attribution { font-size: 11px; color: var(--ink-2); background: rgba(255, 255, 255, .85); border-top-left-radius: 6px; padding: 1px 6px; }
+.lf-mapa .leaflet-control-attribution a { color: var(--ink-2); }
+.lf-mapa .leaflet-control-scale-line { border-color: var(--ink-2); color: var(--ink-2); font-size: 11px; background: rgba(255, 255, 255, .8); }
+.lf-loja { background: none; border: 0; }
+.lf-loja .lf-pin { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; background: #FFFFFF; border: 3px solid var(--teal); box-sizing: border-box; cursor: pointer; transition: transform .15s ease, background .15s ease; box-shadow: 0 1px 3px rgba(20, 18, 16, .3); }
+.lf-loja .lf-pin.hl { background: var(--teal-100); transform: scale(1.25); }
+.lf-loja .lf-pin.atual { left: -9px; top: -9px; width: 18px; height: 18px; background: var(--teal); border: 3.5px solid #FFFFFF; cursor: default; box-shadow: 0 1px 4px rgba(0, 85, 85, .45); }
+.lf-loja .lf-halo { position: absolute; left: -18px; top: -18px; width: 36px; height: 36px; border-radius: 50%; background: var(--teal); opacity: .18; }
+.lf-loja .vg-lbl { left: 0; top: 0; }
+.lf-loja .vg-lbl[hidden] { display: none; }
+.lf-loja a.vg-lbl { cursor: pointer; }
