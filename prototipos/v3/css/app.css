@@ -2112,3 +2112,11 @@ span.sf svg { width: 12px; height: 12px; fill: none; stroke: currentColor; strok
 .dd-pref { font-weight: 500; opacity: .62; margin-right: 2px; }
 .pr-toolbar .ctl { flex: none; }
 @media (max-width: 560px) { .head-actions .dd.dd-pill { flex: 1 1 100%; } }
+/* v4.59: the view switch sits in the top-right corner of its card */
+.ov-head .ctl { flex: none; }
+.ov-tools:empty { display: none; }
+.ov-act .ov-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; }
+.ov-act .ov-head > div:first-child { display: contents; }
+.ov-act .ov-head p { grid-column: 1 / -1; grid-row: 2; }
+@media (max-width: 560px) { .ov-act .ov-head .ctl { grid-column: 1 / -1; grid-row: 3; justify-self: start; margin-top: 10px; } }
+@media (max-width: 560px) { .ov-head { flex-wrap: wrap; } }

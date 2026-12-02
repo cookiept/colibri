@@ -659,8 +659,8 @@
       temas: ['NPS and Google, by theme', 'Where the two sources agree and where they do not, for ' + periodoTxt(j) + '.'],
     }[V];
     var leg = '<span class="legend"><span><i style="background:' + COR.nps + ';height:3px"></i>NPS (VoC)</span><span><i style="background:' + COR.google + ';height:3px"></i>Google net score</span></span>';
-    var graf = '<section class="panel ov-chart" aria-labelledby="t-conv"><div class="ov-head"><div><h2 id="t-conv">' + CAB[0] + '</h2><p>' + CAB[1] + '</p></div></div>' +
-      '<div class="ov-tools">' + ctlSwitch('View', 'data-vista', V, [['tempo', 'Trend'], ['temas', 'Theme']]) + (V !== 'temas' ? ctlTema('ov-tema', st.ov.tema) : '') +
+    var graf = '<section class="panel ov-chart" aria-labelledby="t-conv"><div class="ov-head"><div><h2 id="t-conv">' + CAB[0] + '</h2><p>' + CAB[1] + '</p></div>' + ctlSwitch('View', 'data-vista', V, [['tempo', 'Trend'], ['temas', 'Theme']]) + '</div>' +
+      '<div class="ov-tools">' + (V !== 'temas' ? ctlTema('ov-tema', st.ov.tema) : '') +
       leg + '</div>' +
       (V === 'tempo' ? '<div id="ch-conv" role="img" aria-label="NPS and Google net score by month, last 12 months"></div><p class="ov-read" id="ov-read"></p>' : dumbbell(rows)) + '</section>';
 
@@ -670,8 +670,8 @@
       '<div id="ch-sent" role="img" aria-label="Share of negative feedback per month, last 12 months"></div><p class="ov-read" id="sent-read"></p></section>';
 
     var acts = '<section class="panel ov-act" aria-labelledby="t-act"><div class="ov-head"><div><h2 id="t-act">Where to act</h2><p>' +
-      (st.area ? 'Themes at ' + esc(st.area) + ', by priority score.' : st.ov.nivel === 'global' ? 'Each theme across all 35 stores added together, by priority score.' : 'Each theme at each store, such as Restrooms at one store, by priority score.') + '</p></div></div>' +
-      (st.area ? '' : '<div class="ov-tools">' + ctlSwitch('Ranking', 'data-nivel', st.ov.nivel, [['global', 'Whole network'], ['local', 'Per store']]) + '</div>') +
+      (st.area ? 'Themes at ' + esc(st.area) + ', by priority score.' : st.ov.nivel === 'global' ? 'Each theme across all 35 stores added together, by priority score.' : 'Each theme at each store, such as Restrooms at one store, by priority score.') + '</p></div>' +
+      (st.area ? '' : ctlSwitch('Ranking', 'data-nivel', st.ov.nivel, [['global', 'Whole network'], ['local', 'Per store']])) + '</div>' +
       listaPrio(st.area ? prioridades('local', j, st.area) : prioridades(st.ov.nivel, j), 5, true) +
       '<a class="link-u ov-all" href="#/priorities">All priorities and how they are scored</a></section>';
     snap = { j: j, semComp: semComp, antTxt: antTxt, n1: n1, n0: n0, g1: g1, g0: g0, r1: r1, r0: r0, total: rows.length, totalP: prev.length, porF: porF };
