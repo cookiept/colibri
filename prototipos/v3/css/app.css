@@ -2138,3 +2138,6 @@ span.sf svg { width: 12px; height: 12px; fill: none; stroke: currentColor; strok
 .page-head > .head-actions { margin-left: auto; justify-content: flex-end; }
 @media (max-width: 680px) { .page-head > .head-actions { margin-left: 0; justify-content: flex-start; } }
 @media (max-width: 560px) { .head-actions .datas { order: 0; } }
+/* v4.65: on the Overview cover the filters always sit under the title, on the left */
+.page-head.hero { flex-direction: column; align-items: flex-start; justify-content: space-between; }
+.page-head.hero > .head-actions { margin-left: 0; justify-content: flex-start; align-self: flex-start; }

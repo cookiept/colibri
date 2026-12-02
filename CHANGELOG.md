@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.65): na Overview, os filtros passam a ficar sempre por baixo do título, à esquerda, em qualquer largura. As outras páginas mantêm os filtros à direita.
 - v3 (v4.64): na Overview, os filtros também ficam sempre à direita da capa, com ou sem "Custom dates".
 - v3 (v4.63): com "Custom dates", os filtros que passam para a linha de baixo ficam alinhados à direita (antes saltavam para a esquerda). No telemóvel, as datas aparecem logo a seguir ao Period.
 - v3 (v4.62): "VoC 360" ao lado do logo com a letra mais parecida com a da Colibri (Exo 2 Bold Italic, em SVG). Filtros aplicados ficam em verde claro com um × para limpar. "Theme" passa a "Topic" em todo o site. As linhas do Trend voltam a desenhar-se ao trocar de vista. O sentimento usa médias de 3 meses, como o NPS, para um tópico ter dados suficientes, e o rótulo no fim da linha já não mostra NaN.
