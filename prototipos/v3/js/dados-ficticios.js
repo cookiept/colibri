@@ -299,10 +299,10 @@
 
   // The other sources, in the same shape as the Google reviews
   var FONTES_360 = [
-    { id: 'google', nome: 'Google reviews', curto: 'Google', canais: ['Google'], metrica: 'Stars 1–5', publico: true, perfil: 'Name as shown on Google, language', fase: 'Pilot' },
+    { id: 'google', nome: 'Google reviews', curto: 'Google', canais: ['Google'], metrica: 'Stars 1–5', publico: true, perfil: 'Public name only', fase: 'Pilot' },
     { id: 'voc', nome: 'VoC survey (Qualtrics)', curto: 'VoC', canais: ['VoC survey'], metrica: 'NPS 0–10', publico: false, perfil: 'Age band, trip reason, how often they stop', fase: 'Pilot' },
     { id: 'crm', nome: 'Complaints (CRM)', curto: 'CRM', canais: ['Complaints book', 'Email and phone'], metrica: '–', publico: false, perfil: 'Name and contact (personal data, not shown)', fase: 'Next' },
-    { id: 'meta', nome: 'Facebook and Instagram', curto: 'Social', canais: ['Facebook', 'Instagram'], metrica: '–', publico: true, perfil: 'Public profile name', fase: 'Next' },
+    { id: 'meta', nome: 'Facebook and Instagram', curto: 'Social', canais: ['Facebook', 'Instagram'], metrica: 'Facebook: recommends yes or no. Instagram: comment only', publico: true, perfil: 'Public profile name only', fase: 'Next' },
   ];
   // Theme weights differ by source, so the sources agree on some themes and not on others
   var PESO_FONTE = {
@@ -335,6 +335,8 @@
           x.sentimento = pick3(['negative', 'neutral', 'positive'], x.canal === 'Instagram' ? [28, 14, 58] : [44, 16, 40]);
           if (surto) x.sentimento = 'negative';
           x.comComentario = true;
+          // Facebook recommendation: yes or no, no stars. Mixed comments are posts without a recommendation.
+          x.recomenda = x.canal === 'Facebook' && x.sentimento !== 'neutral' ? x.sentimento === 'positive' : null;
         }
         var idx3;
         if (x.sentimento === 'positive') { idx3 = Math.floor(r3() * ELOGIOS.length); x.tema = TEMA_ELOGIO[idx3]; x.texto = ELOGIOS[idx3][0]; x.original = ELOGIOS[idx3][1]; }

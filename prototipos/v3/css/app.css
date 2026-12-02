@@ -2032,3 +2032,17 @@ span.sf svg { width: 12px; height: 12px; fill: none; stroke: currentColor; strok
 }
 .ov-chart #ch-conv { flex: 1 1 300px; min-height: 300px; }
 .fb td.id { white-space: nowrap; }
+
+/* v4.52: Facebook recommendations, sentiment view, review sharing */
+.rec { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 6px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.rec.sim { background: var(--teal-50); color: var(--teal-ink); }
+.rec.nao { background: #F7DCD8; color: #8C1D18; }
+.ov-head .segmented { flex: none; }
+.share-strip { display: flex; align-items: center; gap: 16px 24px; flex-wrap: wrap; margin: 0 0 16px; padding: 14px 18px; background: var(--card); border: 1px solid var(--card-line); border-radius: 16px; box-shadow: var(--card-shadow); }
+.sh-txt { flex: 1 1 360px; display: flex; flex-direction: column; gap: 3px; font-size: 13.5px; color: var(--ink-2); line-height: 1.45; }
+.sh-txt > b { font-size: 14px; color: var(--ink); }
+.sh-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.sh-list button { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: #FFFFFF; font-size: 13px; color: var(--ink-2); }
+.sh-list button:hover { border-color: var(--teal); color: var(--teal); }
+.sh-list b { color: #8C1D18; font-weight: 600; }
+.tbl-lojas .n.poucas { color: #8C1D18; font-weight: 600; }
