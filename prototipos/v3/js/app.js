@@ -250,11 +250,13 @@
   // A line in two layers: the months before the period are light, the period itself is in full colour
   function linhaPeriodo(nome, dados, cor, iSel, rotulo) {
     var base = { type: 'line', connectNulls: true, smooth: 0.25, smoothMonotone: 'x', symbol: 'circle', symbolSize: 8, showSymbol: false };
-    var frente = Object.assign({}, base, { name: nome, data: iSel > 0 ? dados.map(function (v, i) { return i >= iSel ? v : null; }) : dados,
+    // [month, value] pairs instead of leading nulls (ECharts misplaces the end label when a line starts with nulls)
+    function parte(f) { return dados.map(function (v, i) { return [i, v]; }).filter(function (d, i) { return f(i); }); }
+    var frente = Object.assign({}, base, { name: nome, data: iSel > 0 ? parte(function (i) { return i >= iSel; }) : dados,
       lineStyle: { width: 2.5, color: cor }, itemStyle: { color: cor, borderColor: '#FFFFFF', borderWidth: 2 },
       endLabel: { show: true, formatter: rotulo, color: '#1E1E1E', fontSize: 13, fontWeight: 600, distance: 8 } });
     if (!(iSel > 0)) return [frente];
-    var fundo = Object.assign({}, base, { name: nome + ' (before)', data: dados.map(function (v, i) { return i <= iSel ? v : null; }), z: 1,
+    var fundo = Object.assign({}, base, { name: nome + ' (before)', data: parte(function (i) { return i <= iSel; }), z: 1,
       lineStyle: { width: 2, color: cor, opacity: .3 }, itemStyle: { color: cor, opacity: .4, borderColor: '#FFFFFF', borderWidth: 2 }, emphasis: { disabled: true } });
     return [fundo, frente];
   }
@@ -807,7 +809,7 @@
     var cc = chart($('ch-conv'), {
       grid: { left: 40, right: 44, top: 28, bottom: 28 },
       tooltip: Object.assign({ trigger: 'axis', axisPointer: { type: 'line', lineStyle: { color: '#C9C6C0' } }, formatter: function (ps) {
-        var i = ps[0].dataIndex, p = s[i], gap = p.nps != null && p.net != null ? p.nps - p.net : null;
+        var i = rotMeses(meses).indexOf(ps[0].axisValue), p = s[i], gap = p.nps != null && p.net != null ? p.nps - p.net : null;
         return '<div style="opacity:.7;margin-bottom:4px">' + (st.ov.media3 ? mesTxt(meses[i] - 2) + '–' : '') + mesTxt(meses[i], true) + '</div>' +
           '<span style="display:inline-block;width:10px;height:3px;background:' + COR.nps + ';margin-right:6px;vertical-align:middle"></span>NPS <b>' + sinal(p.nps) + '</b> <span style="opacity:.6">· ' + p.na + ' answers</span><br>' +
           '<span style="display:inline-block;width:10px;height:3px;background:' + COR.google + ';margin-right:6px;vertical-align:middle"></span>Google <b>' + sinal(p.net) + '</b> <span style="opacity:.6">· ' + p.nb + ' reviews</span>' +
@@ -855,9 +857,9 @@
     var c = chart($('ch-sent'), {
       grid: { left: 44, right: 52, top: 30, bottom: 28 },
       tooltip: Object.assign({ trigger: 'axis', axisPointer: { type: 'line', lineStyle: { color: '#D9D5CF' } }, formatter: function (ps) {
-        var p = S[ps[0].dataIndex];
-        if (p.neg == null) return '<div style="opacity:.7">' + mesTxt(meses[ps[0].dataIndex], true) + '</div>Too little feedback (' + p.n + ')';
-        return '<div style="opacity:.7;margin-bottom:4px">' + mesTxt(meses[ps[0].dataIndex], true) + ' · ' + nf(p.n) + ' in total</div>' +
+        var iM = rotMeses(meses).indexOf(ps[0].axisValue), p = S[iM];
+        if (p.neg == null) return '<div style="opacity:.7">' + mesTxt(meses[iM], true) + '</div>Too little feedback (' + p.n + ')';
+        return '<div style="opacity:.7;margin-bottom:4px">' + mesTxt(meses[iM], true) + ' · ' + nf(p.n) + ' in total</div>' +
           [['negative', 'Negative', COR.neg], ['neutral', 'Neutral', '#B8B3AC'], ['positive', 'Positive', COR.pos]].map(function (k) {
             return '<span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:' + k[2] + ';margin-right:6px"></span>' + k[1] + ' <b style="margin-left:6px">' + nf(p.c[k[0]] / p.n * 100) + '%</b> <span style="opacity:.6">· ' + nf(p.c[k[0]]) + '</span>';
           }).join('<br>');
