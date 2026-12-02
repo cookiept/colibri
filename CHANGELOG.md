@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.50): cada número da Overview ganha uma linha com o que o explica (tema e loja com mais 1–2 estrelas, taxa e tempo de resposta, melhor e pior loja).
 - v3 (v4.49): o cartão de alertas da Overview passa a ser uma lista: selo com o tipo de alerta, as palavras do cliente (ou a mudança de rating), a loja e quando. A linha toda abre o alerta e a seta fica centrada.
 - v3 (v4.48): todos os gestores passam a ter o cartão igual ao da Carla (recorte à cintura em frente à loja). As fotos redondas foram refeitas a partir das mesmas imagens.
 - v3 (v4.47): a autoestrada volta a aparecer traçada a verde no mapa real, agora com o traçado exato da estrada (OSRM sobre OpenStreetMap), e desenha-se ao abrir a loja como antes.

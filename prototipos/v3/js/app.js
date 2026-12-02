@@ -528,6 +528,23 @@
 
     W.rating = '<article class="kpi kpi-line"><h2>Google rating</h2><div class="kpi-num"><b>' + (k.rating == null ? '–' : nf(k.rating, 1)) + '</b>' + pilula(delta(k.rating, kp.rating, true, 'dec')) + '</div><p class="kpi-sub tnum">' + (semComp ? 'Average of ' + nf(k.nReviews) + ' reviews' : (kp.rating == null ? 'no comparison' : nf(kp.rating, 1) + ' ' + antTxt)) + '</p><div id="ch-rating" role="img" aria-label="Average Google rating by month, last 12 months"></div></article>';
 
+    // One line under each number saying what drives it, so the card answers "why" before the chart
+    function porque(itens) { itens = itens.filter(Boolean); return itens.length ? '<ul class="kpi-why">' + itens.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>' : ''; }
+    function topo(lista, chave) { var c = {}; lista.forEach(function (x) { c[x[chave]] = (c[x[chave]] || 0) + 1; }); var m = Object.keys(c).sort(function (p, q) { return c[q] - c[p]; })[0]; return m ? { v: m, n: c[m] } : null; }
+    var tTema = topo(neg, 'tema'), tLoja = st.area ? null : topo(neg, 'area');
+    W.baixas = W.baixas.replace('</p>', '</p>' + porque([
+      tTema && 'Most about <b>' + esc(tema(tTema.v).curto) + '</b> <span class="tnum">(' + tTema.n + ')</span>',
+      tLoja && 'Most at <b>' + esc(tLoja.v) + '</b> <span class="tnum">(' + tLoja.n + ')</span>'
+    ]));
+    W.volume = W.volume.replace('</p>', '</p>' + porque([
+      k.taxa != null && '<b class="tnum">' + nf(k.taxa) + '%</b> of the reviews that ask for one got a reply',
+      k.tempo != null && 'First reply in <b class="tnum">' + nf(k.tempo) + ' h</b> on average'
+    ]));
+    var rl = st.area ? [] : D.AREAS.map(function (a) { var g = rows.filter(function (x) { return x.area === a && x.fonte === 'google'; }); return { a: a, r: g.length >= 5 ? mediaEstrelas(g) : null }; }).filter(function (x) { return x.r != null; }).sort(function (p, q) { return q.r - p.r; });
+    W.rating = W.rating.replace('</p>', '</p>' + porque(rl.length > 1 ? [
+      'Best: <b>' + esc(rl[0].a) + '</b> <span class="tnum">' + nf(rl[0].r, 1) + '★</span>',
+      'Lowest: <b>' + esc(rl[rl.length - 1].a) + '</b> <span class="tnum">' + nf(rl[rl.length - 1].r, 1) + '★</span>'
+    ] : []));
     snap.dist = dist;
     W.alertas = '<article class="kpi kpi-act"><div class="kpi-head"><h2>Alerts</h2><label class="sr" for="act-tipo">Alert type</label><select class="select mini" id="act-tipo">' +
       [['', 'All'], ['low', '1–2 stars'], ['drop', 'Rating drops']].map(function (o) { return '<option value="' + o[0] + '"' + (st.actTipo === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>' +
