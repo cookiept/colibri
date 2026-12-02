@@ -156,7 +156,7 @@
   var st = {
     periodo: 3, area: '', datas: { de: '2026-11-23', ate: '2026-11-29' },
     fb: { q: '', fonte: '', grav: '', tema: '', resp: '', agrupar: 'grav' },
-    prio: { nivel: 'global', jornada: '', aberto: null, mais: 0 },
+    prio: { nivel: 'global', jornada: '', aberto: null, mais: 0, motivo: '' },
     ov: { vista: 'tempo', tema: '', media3: true, nivel: 'global', escala: 'pct' },
     abertos: {}, mostrar: {}, drawer: null, original: false,
     areasF: { q: '', via: '', servico: '', abertos: '', ordem: 'rating' },
@@ -858,7 +858,7 @@
       '<p class="pr-foot">' + (local ? 'A theme is ranked at a store when it has 3 or more problem comments there. ' : '') + 'Incidence is per 100,000 transactions, so busy stores are not penalised for being busy.</p>';
     return h;
   }
-  // Journey › theme, without repeating a name (Restrooms is both)
+  // Journey moment › theme
   function caminho(jid, t) { var n = JORN[jid].nome; return n === t ? [t] : [n, t]; }
   function JORNADA_DE(t) { for (var i = 0; i < D.JORNADA.length; i++) if (D.JORNADA[i].temas.indexOf(t) >= 0) return D.JORNADA[i].id; return null; }
 
@@ -881,16 +881,26 @@
     it.itens.forEach(function (x) { porM[x.motivo] = (porM[x.motivo] || 0) + 1; });
     var mot = Object.keys(porM).map(function (m) { return { m: m, n: porM[m] }; }).sort(function (p, q) { return q.n - p.n; });
     var mx = Math.max.apply(null, [1].concat(mot.map(function (x) { return x.n; })));
-    var coms = it.itens.slice().sort(function (p, q) { return q.grav - p.grav || dataDe(q) - dataDe(p); });
+    var mSel = porM[st.prio.motivo] ? st.prio.motivo : '';
+    var coms = it.itens.filter(function (x) { return !mSel || x.motivo === mSel; }).sort(function (p, q) { return q.grav - p.grav || dataDe(q) - dataDe(p); });
+    var nComs = coms.length;
     var vistos = {}; coms = coms.filter(function (x) { if (vistos[x.texto]) return false; vistos[x.texto] = 1; return true; }).slice(0, 4);
+    var jid = JORNADA_DE(it.tema), jn = JORN[jid], jI = D.JORNADA.indexOf(jn);
     var porF = ORDEM_FONTE.map(function (f) { return { f: f, n: it.itens.filter(function (x) { return x.fonte === f; }).length }; }).filter(function (x) { return x.n; });
-    return '<div class="pr-detail"><div class="pr-why-col"><p class="pr-path">' + caminho(JORNADA_DE(it.tema), it.tema).map(esc).join('<span aria-hidden="true">›</span>') + (it.area ? '<span aria-hidden="true">›</span>' + esc(it.area) : '') + '</p>' +
-      '<h3>Why customers complain</h3><ul class="pr-mot">' + mot.map(function (x) {
-        return '<li><span class="l">' + esc(x.m) + '</span><span class="track"><span class="fill" style="width:' + (x.n / mx * 100).toFixed(1) + '%"></span></span><b class="tnum">' + x.n + '</b></li>';
-      }).join('') + '</ul><p class="pr-srcline">' + porF.map(function (x) { return '<span>' + marcaFonte(x.f) + FONTE[x.f].curto + ' <b class="tnum">' + x.n + '</b></span>'; }).join('') + '</p>' +
+    return '<div class="pr-detail"><div class="pr-why-col">' +
+      // Where in the stop: the six moments, this one marked
+      '<div class="pr-jrn"><p class="pr-jrn-k">Moment of the journey</p><ol class="pr-rail" aria-label="Journey">' + D.JORNADA.map(function (x, i) {
+        return '<li class="' + (i === jI ? 'on' : i < jI ? 'antes' : '') + '"' + (i === jI ? ' aria-current="step"' : '') + '><i aria-hidden="true"></i><span>' + esc(x.nome) + '</span></li>';
+      }).join('') + '</ol></div>' +
+      '<dl class="pr-path"><div><dt>Moment</dt><dd>' + esc(jn.nome) + '</dd></div><span aria-hidden="true">›</span><div><dt>Theme</dt><dd>' + esc(it.tema) + '</dd></div>' +
+      (it.area ? '<span aria-hidden="true">›</span><div><dt>Store</dt><dd>' + esc(it.area) + '</dd></div>' : '') + '</dl>' +
+      '<h3>Reasons behind it <small>' + it.n + ' problem comments</small></h3><ul class="pr-mot pr-mot-btn">' + mot.map(function (x) {
+        var on = x.m === mSel;
+        return '<li><button type="button" data-motivo="' + esc(x.m) + '" aria-pressed="' + on + '"' + (on ? ' class="on"' : '') + '><span class="l">' + esc(x.m) + '</span><span class="track"><span class="fill" style="width:' + (x.n / mx * 100).toFixed(1) + '%"></span></span><b class="tnum">' + x.n + '</b><span class="pc tnum">' + nf(x.n / it.n * 100) + '%</span></button></li>';
+      }).join('') + '</ul><p class="pr-hint">Pick a reason to read its comments.</p><p class="pr-srcline">' + porF.map(function (x) { return '<span>' + marcaFonte(x.f) + FONTE[x.f].curto + ' <b class="tnum">' + x.n + '</b></span>'; }).join('') + '</p>' +
       '<p class="pr-pts">Score ' + it.score + ': ' + PESOS[it.area ? 'local' : 'global'].map(function (w) { return w[1].toLowerCase() + ' ' + nf(w[2] * it.pts[w[0]]) + '/' + w[2]; }).join(', ') + '.</p></div>' +
-      '<div class="pr-com-col"><h3>What they wrote</h3><ul class="pr-com">' + coms.map(function (x) {
-        return '<li><button type="button" data-abrir="' + x.id + '">' + marcaFonte(x.fonte, x.canal) + '<span class="t"><span class="q">“' + esc(x.texto) + '”</span><span class="m">' + selo(x.grav) + '<span>' + esc(x.area) + ' · ' + quando(x) + '</span></span></span></button></li>';
+      '<div class="pr-com-col"><h3>What they wrote <small>' + (mSel ? esc(mSel) + ' · ' + nComs + (nComs === 1 ? ' comment' : ' comments') + ' · <button type="button" class="link" data-motivo="">All reasons</button>' : 'Most severe first') + '</small></h3><ul class="pr-com">' + coms.map(function (x) {
+        return '<li><button type="button" data-abrir="' + x.id + '">' + marcaFonte(x.fonte, x.canal) + '<span class="t"><span class="mot">' + esc(x.motivo) + '</span><span class="q">“' + esc(x.texto) + '”</span><span class="m">' + selo(x.grav) + '<span>' + esc(x.area) + ' · ' + quando(x) + '</span></span></span></button></li>';
       }).join('') + '</ul><button type="button" class="btn btn-outline" data-verfb="' + esc(it.id) + '">View all ' + it.n + ' in Feedback' + ic('seta') + '</button></div></div>';
   }
 
@@ -900,10 +910,13 @@
     $$('[data-pnivel]').forEach(function (b) { b.onclick = function () { p.nivel = b.dataset.pnivel; p.aberto = null; p.mais = 0; render(); }; });
     if ($('pr-mais')) $('pr-mais').onclick = function () { p.mais = Math.max(15, p.mais || 0) + 15; render(); };
     $$('tr[data-pid]').forEach(function (tr) {
-      var go = function () { p.aberto = p.aberto === tr.dataset.pid ? null : tr.dataset.pid; var y = window.scrollY; render(); window.scrollTo(0, y); var n = document.querySelector('tr[data-pid="' + CSS.escape(tr.dataset.pid) + '"]'); if (n) n.focus({ preventScroll: true }); };
+      var go = function () { p.aberto = p.aberto === tr.dataset.pid ? null : tr.dataset.pid; p.motivo = ''; var y = window.scrollY; render(); window.scrollTo(0, y); var n = document.querySelector('tr[data-pid="' + CSS.escape(tr.dataset.pid) + '"]'); if (n) n.focus({ preventScroll: true }); };
       tr.onclick = go; tr.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
     });
     $$('.pr-com [data-abrir]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); abrirGaveta(b.dataset.abrir); }; });
+    $$('.pr-detail [data-motivo]').forEach(function (b) {
+      b.onclick = function (e) { e.stopPropagation(); p.motivo = p.motivo === b.dataset.motivo ? '' : b.dataset.motivo; var y = window.scrollY; render(); window.scrollTo(0, y); };
+    });
     $$('[data-verfb]').forEach(function (b) {
       b.onclick = function () { var a = b.dataset.verfb.split('|'); if (a[0]) st.area = a[0]; irFeedback({ tema: a[1], grav: '3+' }); };
     });

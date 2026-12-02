@@ -218,12 +218,12 @@
 
   // Journey moment > theme (the VoC driver) > reason (root cause). One reason per sample comment, in the same order.
   var JORNADA = [
-    { id: 'arrival', nome: 'Arrival', temas: ['Arrival and parking'] },
-    { id: 'restrooms', nome: 'Restrooms', temas: ['Restrooms'] },
-    { id: 'food', nome: 'Food and drink', temas: ['Food and drinks', 'Dining area', 'Colibri Express service'] },
-    { id: 'shop', nome: 'Shop and services', temas: ['Products', 'Vending machines', 'Kids areas'] },
-    { id: 'pay', nome: 'Paying', temas: ['Checkout and payment', 'Price', 'Refunds and invoicing'] },
-    { id: 'staff', nome: 'Staff', temas: ['Customer service'] },
+    { id: 'arrive', nome: 'Arriving', temas: ['Arrival and parking'] },
+    { id: 'during', nome: 'During the stop', temas: ['Restrooms', 'Dining area', 'Kids areas'] },
+    { id: 'counter', nome: 'At the counter', temas: ['Food and drinks', 'Colibri Express service', 'Customer service'] },
+    { id: 'shop', nome: 'Shopping', temas: ['Products', 'Vending machines'] },
+    { id: 'pay', nome: 'Paying', temas: ['Checkout and payment', 'Price'] },
+    { id: 'after', nome: 'After the stop', temas: ['Refunds and invoicing'] },
   ];
   var JORNADA_DE = {}; JORNADA.forEach(function (j) { j.temas.forEach(function (t) { JORNADA_DE[t] = j.id; }); });
   var MOTIVOS = {
