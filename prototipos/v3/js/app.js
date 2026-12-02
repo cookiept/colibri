@@ -530,6 +530,8 @@
     else { pg.innerHTML = pgVisao(); migalhas = [['Overview']]; ligarVisao(); }
     ligarFiltros();
     melhorarSelects(pg);
+    // The custom dropdowns can change the height around a chart, so fit the charts again
+    charts.forEach(function (c) { c.resize(); });
 
     $('crumbs').innerHTML = '<a href="#/overview">VoC 360</a>' + migalhas.map(function (m, i) {
       return '<span class="sep" aria-hidden="true">/</span>' + (m[1] ? '<a href="' + m[1] + '">' + esc(m[0]) + '</a>' : '<span aria-current="page">' + esc(m[0]) + '</span>');
@@ -560,9 +562,9 @@
     o = o || {};
     var per = [[1, 'Last month'], [3, 'Last 3 months'], [6, 'Last 6 months'], [12, 'Last 12 months'], [SEM_COMP, 'Last 3 years'], [DATAS, 'Custom dates']];
     return '<div class="head-actions">' +
-      '<label class="sr" for="pf-periodo">Period</label><select class="select pill" id="pf-periodo" data-padrao="3">' + per.map(function (p) { return '<option value="' + p[0] + '"' + (p[0] === st.periodo ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select>' +
+      '<label class="sr" for="pf-periodo">Period</label><select class="select pill" id="pf-periodo" data-padrao="3" data-pref="Period">' + per.map(function (p) { return '<option value="' + p[0] + '"' + (p[0] === st.periodo ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select>' +
       (st.periodo === DATAS ? '<span class="datas' + (datasEntrar ? ' entrar' : '') + '" role="group" aria-label="Custom dates"><label class="sr" for="pf-de">From</label><input type="date" class="input pill" id="pf-de" min="' + DATA_MIN + '" max="' + DATA_MAX + '" value="' + st.datas.de + '"><span class="datas-sep" aria-hidden="true">–</span><label class="sr" for="pf-ate">To</label><input type="date" class="input pill" id="pf-ate" min="' + DATA_MIN + '" max="' + DATA_MAX + '" value="' + st.datas.ate + '"></span>' : '') +
-      (o.area ? '<label class="sr" for="pf-area">Store</label><select class="select pill" id="pf-area" data-busca="Search store"><option value="">All stores</option>' + D.AREAS.map(function (a) { return '<option' + (a === st.area ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select>' : '') +
+      (o.area ? '<label class="sr" for="pf-area">Store</label><select class="select pill" id="pf-area" data-busca="Search store" data-pref="Store"><option value="">All</option>' + D.AREAS.map(function (a) { return '<option' + (a === st.area ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select>' : '') +
       (o.exportar ? '<span class="head-sep" aria-hidden="true"></span>' : '') +
       (o.exportar ? '<button type="button" class="btn btn-dark pill" id="pf-exportar">' + ic('exportar') + 'Export to PowerPoint</button>' : '') +
       '</div>';
@@ -649,36 +651,43 @@
       }).join('') + '</ul><p class="kpi-foot tnum">' + (r1.tempo == null ? 'Survey answers get no public reply' : 'First reply in ' + nf(r1.tempo) + ' h on average') + '</p></article></div>';
 
     // NPS × Google, and where to act
-    var temasOpt = D.TEMAS.map(function (t) { return '<option value="' + esc(t.nome) + '"' + (st.ov.tema === t.nome ? ' selected' : '') + '>' + esc(t.nome) + '</option>'; }).join('');
     // NPS × Google card, two views: over time and by theme
     if (st.ov.vista !== 'temas') st.ov.vista = 'tempo';
+    st.ov.media3 = true;
     var V = st.ov.vista, CAB = {
-      tempo: ['NPS and Google, on one scale', 'Promoters minus detractors, from −100 to 100. On Google, 5★ count as promoters and 1–3★ as detractors.'],
+      tempo: ['NPS and Google, on one scale', 'Promoters minus detractors, from −100 to 100 (on Google, 5★ count as promoters and 1–3★ as detractors). Last 12 months, each point the average of 3 months. The shaded part is the period chosen at the top.'],
       temas: ['NPS and Google, by theme', 'Where the two sources agree and where they do not, for ' + periodoTxt(j) + '.'],
     }[V];
     var leg = '<span class="legend"><span><i style="background:' + COR.nps + ';height:3px"></i>NPS (VoC)</span><span><i style="background:' + COR.google + ';height:3px"></i>Google net score</span></span>';
-    var graf = '<section class="panel ov-chart" aria-labelledby="t-conv"><div class="ov-head"><div><h2 id="t-conv">' + CAB[0] + '</h2><p>' + CAB[1] + '</p></div>' +
-      '<div class="segmented" role="group" aria-label="View">' + [['tempo', 'Trend'], ['temas', 'Theme']].map(function (o) { return '<button type="button" data-vista="' + o[0] + '" aria-pressed="' + (V === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>' +
-      '<div class="ov-tools">' + (V !== 'temas' ? '<label class="sr" for="ov-tema">Theme</label><select class="select mini" id="ov-tema"><option value="">All themes</option>' + temasOpt + '</select>' : '<span class="ov-note">' + esc(areaTxt()) + '</span>') +
-      (V === 'tempo' ? '<div class="segmented" role="group" aria-label="Smoothing"><button type="button" data-suave="0" aria-pressed="' + !st.ov.media3 + '">Month by month</button><button type="button" data-suave="1" aria-pressed="' + st.ov.media3 + '">3-month average</button></div>' : '') +
+    var graf = '<section class="panel ov-chart" aria-labelledby="t-conv"><div class="ov-head"><div><h2 id="t-conv">' + CAB[0] + '</h2><p>' + CAB[1] + '</p></div></div>' +
+      '<div class="ov-tools">' + ctlSwitch('View', 'data-vista', V, [['tempo', 'Trend'], ['temas', 'Theme']]) + (V !== 'temas' ? ctlTema('ov-tema', st.ov.tema) : '') +
       leg + '</div>' +
       (V === 'tempo' ? '<div id="ch-conv" role="img" aria-label="NPS and Google net score by month, last 12 months"></div><p class="ov-read" id="ov-read"></p>' : dumbbell(rows)) + '</section>';
 
     // Sentiment over time: its own card, every source, not tied to NPS or Google
-    var temasOptS = D.TEMAS.map(function (t) { return '<option value="' + esc(t.nome) + '"' + (st.ov.stema === t.nome ? ' selected' : '') + '>' + esc(t.nome) + '</option>'; }).join('');
     var sent = '<section class="panel ov-sent" aria-labelledby="t-sent"><div class="ov-head"><div><h2 id="t-sent">Sentiment over time</h2><p>Share of feedback from every source that is negative each month. Sentiment is read from the score and the text.</p></div></div>' +
-      '<div class="ov-tools"><label class="sr" for="sent-tema">Theme</label><select class="select mini" id="sent-tema"><option value="">All themes</option>' + temasOptS + '</select>' +
-      '</div>' +
+      '<div class="ov-tools">' + ctlTema('sent-tema', st.ov.stema) + '</div>' +
       '<div id="ch-sent" role="img" aria-label="Share of negative feedback per month, last 12 months"></div><p class="ov-read" id="sent-read"></p></section>';
 
-    var acts = '<section class="panel ov-act" aria-labelledby="t-act"><div class="ov-head"><div><h2 id="t-act">Where to act</h2><p>' + (st.area ? 'Themes at ' + esc(st.area) : st.ov.nivel === 'global' ? 'Themes across Colibri' : 'Theme and store') + ', by priority score</p></div>' +
-      (st.area ? '' : '<div class="segmented" role="group" aria-label="Level"><button type="button" data-nivel="global" aria-pressed="' + (st.ov.nivel === 'global') + '">Colibri</button><button type="button" data-nivel="local" aria-pressed="' + (st.ov.nivel === 'local') + '">Stores</button></div>') + '</div>' +
+    var acts = '<section class="panel ov-act" aria-labelledby="t-act"><div class="ov-head"><div><h2 id="t-act">Where to act</h2><p>' +
+      (st.area ? 'Themes at ' + esc(st.area) + ', by priority score.' : st.ov.nivel === 'global' ? 'Each theme across all 35 stores added together, by priority score.' : 'Each theme at each store, such as Restrooms at one store, by priority score.') + '</p></div></div>' +
+      (st.area ? '' : '<div class="ov-tools">' + ctlSwitch('Ranking', 'data-nivel', st.ov.nivel, [['global', 'Whole network'], ['local', 'Per store']]) + '</div>') +
       listaPrio(st.area ? prioridades('local', j, st.area) : prioridades(st.ov.nivel, j), 5, true) +
       '<a class="link-u ov-all" href="#/priorities">All priorities and how they are scored</a></section>';
     snap = { j: j, semComp: semComp, antTxt: antTxt, n1: n1, n0: n0, g1: g1, g0: g0, r1: r1, r0: r0, total: rows.length, totalP: prev.length, porF: porF };
     return h + k + '<div class="ov-row">' + graf + acts + '</div>' + sent;
   }
 
+  // A labelled control: "View [Trend | Theme]", "Theme [All]". Switches change how the data is shown; fields filter it.
+  function ctlSwitch(rotulo, attr, atual, ops) {
+    return '<div class="ctl"><span class="ctl-k" aria-hidden="true">' + rotulo + '</span><div class="segmented" role="group" aria-label="' + rotulo + '">' + ops.map(function (o) {
+      return '<button type="button" ' + attr + '="' + o[0] + '" aria-pressed="' + (atual === o[0]) + '">' + o[1] + '</button>';
+    }).join('') + '</div></div>';
+  }
+  function ctlTema(id, atual) {
+    return '<div class="ctl"><label class="ctl-k" for="' + id + '">Theme</label><select class="select mini campo" id="' + id + '"><option value="">All</option>' +
+      D.TEMAS.map(function (t) { return '<option value="' + esc(t.nome) + '"' + (atual === t.nome ? ' selected' : '') + '>' + esc(t.nome) + '</option>'; }).join('') + '</select></div>';
+  }
   // Ranked list of priorities, used on the Overview and on a store page
   function listaPrio(lista, max, comLoja) {
     if (!lista.length) return '<p class="empty-line pr-empty">No theme has enough problem comments in this period to rank. Try a longer period.</p>';
@@ -742,6 +751,7 @@
     velho.replaceWith(novo);
     ligarVisao(novo);
     melhorarSelects(novo);
+    charts.forEach(function (c) { c.resize(); });
     crescer(novo);
     if (chaveFoco) { var f = novo.querySelector(chaveFoco); if (f) f.focus({ preventScroll: true }); }
   }
@@ -762,10 +772,10 @@
         if (st.ov.vista === b.dataset.vista) return;
         st.ov.vista = b.dataset.vista;
         $$('[data-vista]', b.parentNode).forEach(function (o) { o.setAttribute('aria-pressed', o === b); });
+        // the theme field belongs to the Trend view only
         trocarCartao('.ov-chart', true);
       };
     });
-    $$('[data-suave]', root).forEach(function (b) { b.onclick = function () { st.ov.media3 = b.dataset.suave === '1'; trocarCartao('.ov-chart'); }; });
     $$('[data-escala]', root).forEach(function (b) { b.onclick = function () { st.ov.escala = b.dataset.escala; trocarCartao('.ov-sent'); }; });
     $$('.ov-act [data-nivel]', root).forEach(function (b) { b.onclick = function () { st.ov.nivel = b.dataset.nivel; trocarCartao('.ov-act'); }; });
     if (aqui('ov-tema')) $('ov-tema').onchange = function (e) { st.ov.tema = e.target.value; trocarCartao('.ov-chart'); };
@@ -887,7 +897,7 @@
         return '<li><button type="button" class="j-step' + (on ? ' on' : '') + '" data-jornada="' + x.j.id + '" aria-pressed="' + on + '"><span class="j-dot lvl-' + x.nivel + '" aria-hidden="true"></span><span class="j-n">' + esc(x.j.nome) + '</span><b class="tnum">' + nf(x.n) + '</b><span class="j-p tnum">' + nf(x.n / tot * 100) + '% of problems</span></button></li>';
       }).join('') + '</ol>' + (p.jornada ? '<button type="button" class="link j-clear" data-jornada="">Show the whole journey</button>' : '') + '</section>' +
       '<div class="toolbar pr-toolbar">' + (st.area ? '<p class="pr-lvl-note">Themes at <b>' + esc(st.area) + '</b>, compared with the same theme across Colibri</p>' :
-        '<div class="segmented" role="group" aria-label="Level"><button type="button" data-pnivel="global" aria-pressed="' + !local + '">Colibri · by theme</button><button type="button" data-pnivel="local" aria-pressed="' + local + '">Stores · theme and store</button></div>') +
+        ctlSwitch('Ranking', 'data-pnivel', local ? 'local' : 'global', [['global', 'Whole network'], ['local', 'Per store']])) +
       '<span class="spacer"></span><span class="pr-key">' + ['act', 'watch', 'ok'].map(function (n) { return nivelTag(n) + '<span>' + (n === 'act' ? '70 or more' : n === 'watch' ? '45 to 69' : 'under 45') + '</span>'; }).join('') + '</span>' +
       '<a class="link" href="#/method">How the score works' + ic('seta') + '</a></div>';
     var cols = (local ? PESOS.local : PESOS.global);
@@ -1804,7 +1814,8 @@
       '<dt>Last month, 3, 6 or 12 months</dt><dd>Whole calendar months up to November 2026, compared with the same number of months just before.</dd>' +
       '<dt>Last 3 years</dt><dd>The whole history, so there is nothing to compare with.</dd>' +
       '<dt>Custom dates</dt><dd>Any range, to the day, compared with the same number of days just before.</dd>' +
-      '<dt>3-month average</dt><dd>On the NPS and Google chart, each point pools three months of answers, so one quiet month does not swing the line.</dd>' +
+      '<dt>Charts over time</dt><dd>They always show the last 12 months, so there is history to compare with. The period chosen at the top is the shaded part. On the NPS and Google chart, each point pools three months of answers, so one quiet month does not swing the line.</dd>' +
+      '<dt>Whole network or per store</dt><dd>Whole network ranks each theme across all 35 stores added together. Per store ranks each theme at each store, such as Restrooms at Aveiras North.</dd>' +
       '<dt>Store</dt><dd>Every page follows the store picked at the top. Priorities at store level compare the store with the same theme across Colibri.</dd>' +
       '</dl></div>');
     return h;
@@ -1986,7 +1997,7 @@
       }
       function pintar() {
         var o = sel.options[sel.selectedIndex];
-        btn.innerHTML = '<span class="dd-val">' + esc(o ? o.textContent : '') + '</span>' + CHEV;
+        btn.innerHTML = (sel.dataset.pref ? '<span class="dd-pref">' + esc(sel.dataset.pref) + '</span>' : '') + '<span class="dd-val">' + esc(o ? o.textContent : '') + '</span>' + CHEV;
         // A filter that is not on its default is marked, so it is clear the data is narrowed
         var padrao = sel.dataset.padrao != null ? sel.dataset.padrao : (sel.options[0] ? sel.options[0].value : '');
         var ligado = !NAO_FILTRO[sel.id] && sel.value !== padrao;

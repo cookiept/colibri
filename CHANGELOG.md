@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.58): controlos com nome. No topo, "Period" e "Store" (um só filtro geral para a página). Nos cartões, "View: Trend | Theme", "Theme: All" e "Ranking: Whole network | Per store" (antes "Colibri | Stores"), também em Priorities. Saiu o "Month by month / 3-month average": o gráfico usa sempre a média de 3 meses e o texto explica que mostra 12 meses com o período escolhido sombreado. Method atualizado.
 - v3 (v4.57): ao trocar entre Trend e Theme, a vista antiga desaparece suavemente e a nova entra. Na vista Theme, os pontos de cada tema partem do zero e deslizam até ao valor, um tema de cada vez. Respeita a opção do sistema de reduzir animações.
 - v3 (v4.56): o cartão Sentiment over time passa a ser uma só linha com a % de feedback negativo por mês (o eixo ajusta-se aos dados, o tooltip mostra negativo, neutro e positivo). Igual no PowerPoint.
 - v3 (v4.55): na Overview, os botões Trend/Theme, Month by month/3-month average, Colibri/Stores, Share/Volume e os filtros de tema só redesenham o próprio cartão. Os números e os outros gráficos ficam quietos.
