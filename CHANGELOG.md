@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.61): os gráficos NPS × Google e Sentiment seguem o filtro de período. O período escolhido aparece a cor cheia e os meses antes ficam mais claros. Com 3 anos, o gráfico mostra os 36 meses. A frase por baixo passa a falar do período escolhido.
 - v3 (v4.60): ao trocar entre Trend e Theme o gráfico aparece logo, sem desvanecer. Só as marcas se mexem: as linhas desenham-se e os pontos dos temas saem do zero.
 - v3 (v4.59): os botões View (Trend | Theme) e Ranking (Whole network | Per store) passam para o canto superior direito de cada cartão.
 - v3 (v4.58): controlos com nome. No topo, "Period" e "Store" (um só filtro geral para a página). Nos cartões, "View: Trend | Theme", "Theme: All" e "Ranking: Whole network | Per store" (antes "Colibri | Stores"), também em Priorities. Saiu o "Month by month / 3-month average": o gráfico usa sempre a média de 3 meses e o texto explica que mostra 12 meses com o período escolhido sombreado. Method atualizado.

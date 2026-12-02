@@ -244,6 +244,20 @@
   // Tooltips as small white cards, like the rest of the interface
   var TOOLTIP = { backgroundColor: '#FFFFFF', borderColor: '#E6E3DE', borderWidth: 1, padding: [8, 12], textStyle: { color: '#1E1E1E', fontSize: 13, fontFamily: 'Noto Sans, system-ui, sans-serif' }, extraCssText: 'border-radius:12px;box-shadow:0 10px 28px -6px rgba(20,18,16,.18)' };
   function meses12() { var a = []; for (var m = 12; m <= 23; m++) a.push(m); return a; }
+  function mesesVista(j) { var a = []; for (var m = Math.max(-12, Math.min(12, j.desde)); m <= 23; m++) a.push(m); return a; }
+  // Month labels: add the year when the chart spans more than 12 months
+  function rotMeses(meses) { var longo = meses.length > 12; return meses.map(function (m) { return mesTxt(m, longo); }); }
+  // A line in two layers: the months before the period are light, the period itself is in full colour
+  function linhaPeriodo(nome, dados, cor, iSel, rotulo) {
+    var base = { type: 'line', connectNulls: true, smooth: 0.25, smoothMonotone: 'x', symbol: 'circle', symbolSize: 8, showSymbol: false };
+    var frente = Object.assign({}, base, { name: nome, data: iSel > 0 ? dados.map(function (v, i) { return i >= iSel ? v : null; }) : dados,
+      lineStyle: { width: 2.5, color: cor }, itemStyle: { color: cor, borderColor: '#FFFFFF', borderWidth: 2 },
+      endLabel: { show: true, formatter: rotulo, color: '#1E1E1E', fontSize: 13, fontWeight: 600, distance: 8 } });
+    if (!(iSel > 0)) return [frente];
+    var fundo = Object.assign({}, base, { name: nome + ' (before)', data: dados.map(function (v, i) { return i <= iSel ? v : null; }), z: 1,
+      lineStyle: { width: 2, color: cor, opacity: .3 }, itemStyle: { color: cor, opacity: .4, borderColor: '#FFFFFF', borderWidth: 2 }, emphasis: { disabled: true } });
+    return [fundo, frente];
+  }
 
   // ---------- rating drop alerts (shown on the store page) ----------
   // Comments with severity 4–5 send their own alert (see Feedback). A rating drop is the average of the last 30 days
@@ -655,7 +669,7 @@
     if (st.ov.vista !== 'temas') st.ov.vista = 'tempo';
     st.ov.media3 = true;
     var V = st.ov.vista, CAB = {
-      tempo: ['NPS and Google, on one scale', 'Promoters minus detractors, from −100 to 100 (on Google, 5★ count as promoters and 1–3★ as detractors). Last 12 months, each point the average of 3 months. The shaded part is the period chosen at the top.'],
+      tempo: ['NPS and Google, on one scale', 'Promoters minus detractors, from −100 to 100 (on Google, 5★ count as promoters and 1–3★ as detractors). Each point is the average of 3 months. The period chosen at the top is in full colour; the months before it are lighter, for comparison.'],
       temas: ['NPS and Google, by theme', 'Where the two sources agree and where they do not, for ' + periodoTxt(j) + '.'],
     }[V];
     var leg = '<span class="legend"><span><i style="background:' + COR.nps + ';height:3px"></i>NPS (VoC)</span><span><i style="background:' + COR.google + ';height:3px"></i>Google net score</span></span>';
@@ -665,7 +679,7 @@
       (V === 'tempo' ? '<div id="ch-conv" role="img" aria-label="NPS and Google net score by month, last 12 months"></div><p class="ov-read" id="ov-read"></p>' : dumbbell(rows)) + '</section>';
 
     // Sentiment over time: its own card, every source, not tied to NPS or Google
-    var sent = '<section class="panel ov-sent" aria-labelledby="t-sent"><div class="ov-head"><div><h2 id="t-sent">Sentiment over time</h2><p>Share of feedback from every source that is negative each month. Sentiment is read from the score and the text.</p></div></div>' +
+    var sent = '<section class="panel ov-sent" aria-labelledby="t-sent"><div class="ov-head"><div><h2 id="t-sent">Sentiment over time</h2><p>Share of feedback from every source that is negative each month, read from the score and the text. The period chosen at the top is in full colour.</p></div></div>' +
       '<div class="ov-tools">' + ctlTema('sent-tema', st.ov.stema) + '</div>' +
       '<div id="ch-sent" role="img" aria-label="Share of negative feedback per month, last 12 months"></div><p class="ov-read" id="sent-read"></p></section>';
 
@@ -776,7 +790,7 @@
     ligarPrioLinks(root);
     if (aqui('ch-sent')) graficoSentimento();
     if (!aqui('ch-conv')) return;
-    var meses = meses12(), s = serieConv(meses);
+    var meses = mesesVista(j), s = serieConv(meses);
     var A = s.map(function (p) { return p.nps; }), B = s.map(function (p) { return p.net; });
     snap.conv = { meses: meses, nps: A, net: B };
     var todos = A.concat(B).filter(function (v) { return v != null; });
@@ -786,13 +800,9 @@
     var iSel = meses.indexOf(j.desde);
     function ultimo(arr) { for (var i = arr.length - 1; i >= 0; i--) if (arr[i] != null) return i; return -1; }
     function primeiro(arr) { for (var i = 0; i < arr.length; i++) if (arr[i] != null) return i; return -1; }
-    function linha(nome, dados, cor) {
-      return { name: nome, type: 'line', data: dados, connectNulls: true, smooth: 0.25, smoothMonotone: 'x', symbol: 'circle', symbolSize: 8, showSymbol: false,
-        lineStyle: { width: 2.5, color: cor }, itemStyle: { color: cor, borderColor: '#FFFFFF', borderWidth: 2 },
-        endLabel: { show: true, formatter: function (p) { return sinal(p.value); }, color: '#1E1E1E', fontSize: 13, fontWeight: 600, distance: 8 } };
-    }
-    var ser = [linha('NPS (VoC)', A, COR.nps), linha('Google net score', B, COR.google)];
-    if (iSel >= 0) ser[0].markArea = { silent: true, itemStyle: { color: 'rgba(0,85,85,.05)' }, label: { show: true, position: 'insideTop', color: '#5E7F7F', fontSize: 11, formatter: 'Selected period' }, data: [[{ xAxis: iSel }, { xAxis: meses.length - 1 }]] };
+    var rotS = function (p) { return sinal(p.value); };
+    var ser = linhaPeriodo('NPS (VoC)', A, COR.nps, iSel, rotS).concat(linhaPeriodo('Google net score', B, COR.google, iSel, rotS));
+    if (iSel > 0) ser[0].markArea = { silent: true, itemStyle: { color: 'rgba(0,85,85,.05)' }, label: { show: true, position: 'insideTop', color: '#5E7F7F', fontSize: 11, formatter: periodoTxt(j) }, data: [[{ xAxis: iSel }, { xAxis: meses.length - 1 }]] };
     ser[0].markLine = lo < 0 && hi > 0 ? { silent: true, symbol: 'none', label: { show: false }, lineStyle: { color: '#C9C6C0', type: 'solid', width: 1 }, data: [{ yAxis: 0 }] } : undefined;
     var cc = chart($('ch-conv'), {
       grid: { left: 40, right: 44, top: 28, bottom: 28 },
@@ -803,22 +813,24 @@
           '<span style="display:inline-block;width:10px;height:3px;background:' + COR.google + ';margin-right:6px;vertical-align:middle"></span>Google <b>' + sinal(p.net) + '</b> <span style="opacity:.6">· ' + p.nb + ' reviews</span>' +
           (gap == null ? '' : '<div style="margin-top:4px;opacity:.85">Gap <b>' + nf(Math.abs(gap)) + '</b> points</div>');
       } }, TOOLTIP),
-      xAxis: Object.assign({ type: 'category', boundaryGap: false, data: meses.map(function (m) { return mesTxt(m); }) }, EIXO),
+      xAxis: Object.assign({ type: 'category', boundaryGap: false, data: rotMeses(meses) }, EIXO),
       yAxis: { type: 'value', min: lo, max: hi, interval: 10, axisLabel: { color: '#8F8D8A', fontSize: 11, formatter: function (v) { return sinal(v); } }, splitLine: { lineStyle: { color: '#F1EFEB' } } },
       series: ser,
     });
     // One sentence on how the two moved and how far apart they are now
-    var ia = primeiro(A), ib = primeiro(B), za = ultimo(A), zb = ultimo(B);
+    var ia = Math.max(primeiro(A), iSel), ib = Math.max(primeiro(B), iSel), za = ultimo(A), zb = ultimo(B);
+    // a one-month period is compared with the month before it
+    if (ia >= za) ia = Math.max(primeiro(A), za - 1); if (ib >= zb) ib = Math.max(primeiro(B), zb - 1);
     function mov(arr, i, z) { var d = arr[z] - arr[i]; return Math.abs(d) < 3 ? 'held steady' : (d > 0 ? 'rose ' : 'fell ') + nf(Math.abs(d)) + ' points'; }
     var gaps = s.map(function (p) { return p.nps != null && p.net != null ? p.nps - p.net : null; }).filter(function (v) { return v != null; });
-    if (za >= 0 && zb >= 0 && $('ov-read')) $('ov-read').innerHTML = 'Since ' + mesTxt(meses[Math.min(ia, ib)]) + ', NPS ' + mov(A, ia, za) + ' and the Google score ' + mov(B, ib, zb) + '. ' +
-      (gaps.length ? 'NPS is <b class="tnum">' + nf(Math.abs(gaps[gaps.length - 1])) + ' points ' + (gaps[gaps.length - 1] >= 0 ? 'above' : 'below') + '</b> Google now; the gap went from ' + nf(Math.min.apply(null, gaps.map(Math.abs))) + ' to ' + nf(Math.max.apply(null, gaps.map(Math.abs))) + ' points in the year.' : '');
+    if (za >= 0 && zb >= 0 && $('ov-read')) $('ov-read').innerHTML = 'Since ' + mesTxt(meses[Math.min(ia, ib)], meses.length > 12) + ', ' + (mov(A, ia, za) === 'held steady' && mov(B, ib, zb) === 'held steady' ? 'NPS and the Google score both held steady' : 'NPS ' + mov(A, ia, za) + ' and the Google score ' + mov(B, ib, zb)) + '. ' +
+      (gaps.length ? 'NPS is <b class="tnum">' + nf(Math.abs(gaps[gaps.length - 1])) + ' points ' + (gaps[gaps.length - 1] >= 0 ? 'above' : 'below') + '</b> Google now; the gap went from ' + nf(Math.min.apply(null, gaps.map(Math.abs))) + ' to ' + nf(Math.max.apply(null, gaps.map(Math.abs))) + ' points over the chart.' : '');
     // the sentence can take height from the chart, so fit the chart again
     if (cc) cc.resize();
   }
   // Sentiment per month: one line, the share of feedback from every source that is negative
   function graficoSentimento() {
-    var j = janela(), meses = meses12(), MIN = 10;
+    var j = janela(), meses = mesesVista(j), MIN = 10;
     var S = meses.map(function (m) {
       var r = (POR_MES[m] || []).filter(function (x) { return (!st.area || x.area === st.area) && (!st.ov.stema || (x.tema === st.ov.stema && (x.fonte !== 'voc' || x.texto))); });
       var c = { negative: 0, neutral: 0, positive: 0 }; r.forEach(function (x) { c[x.sentimento]++; });
@@ -830,16 +842,15 @@
     // The axis hugs the data so a few points of change are visible, rounded to tens
     var lo = Math.max(0, Math.floor((Math.min.apply(null, ok) - 5) / 10) * 10), hi = Math.min(100, Math.ceil((Math.max.apply(null, ok) + 5) / 10) * 10);
     var iSel = meses.indexOf(j.desde);
-    var ser = { name: 'Negative', type: 'line', data: v, connectNulls: true, smooth: 0.25, smoothMonotone: 'x', symbol: 'circle', symbolSize: 8, showSymbol: false,
-      lineStyle: { width: 2.5, color: COR.neg }, itemStyle: { color: COR.neg, borderColor: '#FFFFFF', borderWidth: 2 },
-      endLabel: { show: true, formatter: function (p) { return nf(p.value) + '%'; }, color: '#1E1E1E', fontSize: 13, fontWeight: 600, distance: 8 } };
-    if (iSel >= 0) ser.markArea = { silent: true, itemStyle: { color: 'rgba(0,85,85,.05)' }, label: { show: true, position: 'top', distance: 6, color: '#5E7F7F', fontSize: 11, formatter: 'Selected period' }, data: [[{ xAxis: iSel }, { xAxis: meses.length - 1 }]] };
+    var ser = linhaPeriodo('Negative', v, COR.neg, iSel, function (p) { return nf(p.value) + '%'; });
+    if (iSel > 0) ser[0].markArea = { silent: true, itemStyle: { color: 'rgba(0,85,85,.05)' }, label: { show: true, position: 'top', distance: 6, color: '#5E7F7F', fontSize: 11, formatter: periodoTxt(j) }, data: [[{ xAxis: iSel }, { xAxis: meses.length - 1 }]] };
     // One sentence first, so the chart is sized to the space that is left
-    var iA = v.findIndex(function (x) { return x != null; }), iZ = v.length - 1 - v.slice().reverse().findIndex(function (x) { return x != null; });
+    var iA = Math.max(iSel, v.findIndex(function (x) { return x != null; })), iZ = v.length - 1 - v.slice().reverse().findIndex(function (x) { return x != null; });
+    if (iA >= iZ && v[iZ - 1] != null) iA = iZ - 1;
     if ($('sent-read')) {
       var d = v[iZ] - v[iA];
-      $('sent-read').innerHTML = iA === iZ ? '' : 'Negative feedback was <b class="tnum">' + nf(v[iZ]) + '%</b> of the total in ' + mesTxt(meses[iZ]) + ', ' +
-        (Math.abs(d) < 2 ? 'about the same as' : d > 0 ? nf(d) + ' points more than' : nf(-d) + ' points less than') + ' in ' + mesTxt(meses[iA]) + '.';
+      $('sent-read').innerHTML = iA === iZ ? '' : 'Negative feedback was <b class="tnum">' + nf(v[iZ]) + '%</b> of the total in ' + mesTxt(meses[iZ], meses.length > 12) + ', ' +
+        (Math.abs(d) < 2 ? 'about the same as' : d > 0 ? nf(d) + ' points more than' : nf(-d) + ' points less than') + ' in ' + mesTxt(meses[iA], meses.length > 12) + '.';
     }
     var c = chart($('ch-sent'), {
       grid: { left: 44, right: 52, top: 30, bottom: 28 },
@@ -851,9 +862,9 @@
             return '<span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:' + k[2] + ';margin-right:6px"></span>' + k[1] + ' <b style="margin-left:6px">' + nf(p.c[k[0]] / p.n * 100) + '%</b> <span style="opacity:.6">· ' + nf(p.c[k[0]]) + '</span>';
           }).join('<br>');
       } }, TOOLTIP),
-      xAxis: Object.assign({ type: 'category', boundaryGap: false, data: meses.map(function (m) { return mesTxt(m); }) }, EIXO),
+      xAxis: Object.assign({ type: 'category', boundaryGap: false, data: rotMeses(meses) }, EIXO),
       yAxis: { type: 'value', min: lo, max: hi, splitNumber: 4, axisLabel: { color: '#8F8D8A', fontSize: 11, formatter: function (x) { return x + '%'; } }, splitLine: { lineStyle: { color: '#F1EFEB' } } },
-      series: [ser],
+      series: ser,
     });
     if (c) c.resize();
   }
