@@ -157,7 +157,7 @@
     periodo: 3, area: '', datas: { de: '2026-11-23', ate: '2026-11-29' },
     fb: { q: '', fonte: '', grav: '', tema: '', resp: '', agrupar: 'grav' },
     prio: { nivel: 'global', jornada: '', aberto: null, mais: 0, motivo: '' },
-    ov: { vista: 'tempo', tema: '', media3: true, nivel: 'global', escala: 'pct' },
+    ov: { vista: 'tempo', tema: '', media3: true, nivel: 'global', escala: 'pct', stema: '' },
     abertos: {}, mostrar: {}, drawer: null, original: false,
     areasF: { q: '', via: '', servico: '', abertos: '', ordem: 'rating' },
   };
@@ -650,29 +650,34 @@
 
     // NPS × Google, and where to act
     var temasOpt = D.TEMAS.map(function (t) { return '<option value="' + esc(t.nome) + '"' + (st.ov.tema === t.nome ? ' selected' : '') + '>' + esc(t.nome) + '</option>'; }).join('');
-    // One card, three views: NPS × Google over time, sentiment over time, NPS × Google by theme
+    // NPS × Google card, two views: over time and by theme
+    if (st.ov.vista !== 'temas') st.ov.vista = 'tempo';
     var V = st.ov.vista, CAB = {
       tempo: ['NPS and Google, on one scale', 'Promoters minus detractors, from −100 to 100. On Google, 5★ count as promoters and 1–3★ as detractors.'],
-      sent: ['Sentiment over time', 'Comments and scores from every source each month, by sentiment read from the score and the text.'],
       temas: ['NPS and Google, by theme', 'Where the two sources agree and where they do not, for ' + periodoTxt(j) + '.'],
     }[V];
-    var leg = V === 'sent' ? '<span class="legend"><span><i style="background:' + COR.neg + '"></i>Negative</span><span><i style="background:' + COR.neu + '"></i>Neutral</span><span><i style="background:' + COR.pos + '"></i>Positive</span></span>' :
-      '<span class="legend"><span><i style="background:' + COR.nps + ';height:3px"></i>NPS (VoC)</span><span><i style="background:' + COR.google + ';height:3px"></i>Google net score</span></span>';
+    var leg = '<span class="legend"><span><i style="background:' + COR.nps + ';height:3px"></i>NPS (VoC)</span><span><i style="background:' + COR.google + ';height:3px"></i>Google net score</span></span>';
     var graf = '<section class="panel ov-chart" aria-labelledby="t-conv"><div class="ov-head"><div><h2 id="t-conv">' + CAB[0] + '</h2><p>' + CAB[1] + '</p></div>' +
-      '<div class="segmented" role="group" aria-label="View">' + [['tempo', 'NPS × Google'], ['sent', 'Sentiment'], ['temas', 'By theme']].map(function (o) { return '<button type="button" data-vista="' + o[0] + '" aria-pressed="' + (V === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>' +
+      '<div class="segmented" role="group" aria-label="View">' + [['tempo', 'Trend'], ['temas', 'Theme']].map(function (o) { return '<button type="button" data-vista="' + o[0] + '" aria-pressed="' + (V === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>' +
       '<div class="ov-tools">' + (V !== 'temas' ? '<label class="sr" for="ov-tema">Theme</label><select class="select mini" id="ov-tema"><option value="">All themes</option>' + temasOpt + '</select>' : '<span class="ov-note">' + esc(areaTxt()) + '</span>') +
       (V === 'tempo' ? '<div class="segmented" role="group" aria-label="Smoothing"><button type="button" data-suave="0" aria-pressed="' + !st.ov.media3 + '">Month by month</button><button type="button" data-suave="1" aria-pressed="' + st.ov.media3 + '">3-month average</button></div>' : '') +
-      (V === 'sent' ? '<div class="segmented" role="group" aria-label="Show"><button type="button" data-escala="pct" aria-pressed="' + (st.ov.escala === 'pct') + '">Share</button><button type="button" data-escala="n" aria-pressed="' + (st.ov.escala === 'n') + '">Volume</button></div>' : '') +
       leg + '</div>' +
-      (V === 'tempo' ? '<div id="ch-conv" role="img" aria-label="NPS and Google net score by month, last 12 months"></div><p class="ov-read" id="ov-read"></p>' :
-        V === 'sent' ? '<div id="ch-conv" class="ch-sent" role="img" aria-label="Feedback by sentiment per month, last 12 months"></div><p class="ov-read" id="ov-read"></p>' : dumbbell(rows)) + '</section>';
+      (V === 'tempo' ? '<div id="ch-conv" role="img" aria-label="NPS and Google net score by month, last 12 months"></div><p class="ov-read" id="ov-read"></p>' : dumbbell(rows)) + '</section>';
+
+    // Sentiment over time: its own card, every source, not tied to NPS or Google
+    var temasOptS = D.TEMAS.map(function (t) { return '<option value="' + esc(t.nome) + '"' + (st.ov.stema === t.nome ? ' selected' : '') + '>' + esc(t.nome) + '</option>'; }).join('');
+    var sent = '<section class="panel ov-sent" aria-labelledby="t-sent"><div class="ov-head"><div><h2 id="t-sent">Sentiment over time</h2><p>Comments and scores from every source each month, by sentiment read from the score and the text.</p></div>' +
+      '<div class="segmented" role="group" aria-label="Show"><button type="button" data-escala="pct" aria-pressed="' + (st.ov.escala === 'pct') + '">Share</button><button type="button" data-escala="n" aria-pressed="' + (st.ov.escala === 'n') + '">Volume</button></div></div>' +
+      '<div class="ov-tools"><label class="sr" for="sent-tema">Theme</label><select class="select mini" id="sent-tema"><option value="">All themes</option>' + temasOptS + '</select>' +
+      '<span class="legend"><span><i style="background:' + COR.neg + '"></i>Negative</span><span><i style="background:' + COR.neu + '"></i>Neutral</span><span><i style="background:' + COR.pos + '"></i>Positive</span></span></div>' +
+      '<div id="ch-sent" role="img" aria-label="Feedback by sentiment per month, last 12 months"></div><p class="ov-read" id="sent-read"></p></section>';
 
     var acts = '<section class="panel ov-act" aria-labelledby="t-act"><div class="ov-head"><div><h2 id="t-act">Where to act</h2><p>' + (st.area ? 'Themes at ' + esc(st.area) : st.ov.nivel === 'global' ? 'Themes across Colibri' : 'Theme and store') + ', by priority score</p></div>' +
       (st.area ? '' : '<div class="segmented" role="group" aria-label="Level"><button type="button" data-nivel="global" aria-pressed="' + (st.ov.nivel === 'global') + '">Colibri</button><button type="button" data-nivel="local" aria-pressed="' + (st.ov.nivel === 'local') + '">Stores</button></div>') + '</div>' +
       listaPrio(st.area ? prioridades('local', j, st.area) : prioridades(st.ov.nivel, j), 5, true) +
       '<a class="link-u ov-all" href="#/priorities">All priorities and how they are scored</a></section>';
     snap = { j: j, semComp: semComp, antTxt: antTxt, n1: n1, n0: n0, g1: g1, g0: g0, r1: r1, r0: r0, total: rows.length, totalP: prev.length, porF: porF };
-    return h + k + '<div class="ov-row">' + graf + acts + '</div>';
+    return h + k + '<div class="ov-row">' + graf + acts + '</div>' + sent;
   }
 
   // Ranked list of priorities, used on the Overview and on a store page
@@ -723,9 +728,10 @@
     $$('[data-escala]').forEach(function (b) { b.onclick = function () { st.ov.escala = b.dataset.escala; render(); }; });
     $$('.ov-act [data-nivel]').forEach(function (b) { b.onclick = function () { st.ov.nivel = b.dataset.nivel; render(); }; });
     if ($('ov-tema')) $('ov-tema').onchange = function (e) { st.ov.tema = e.target.value; render(); };
+    if ($('sent-tema')) $('sent-tema').onchange = function (e) { st.ov.stema = e.target.value; render(); };
     ligarPrioLinks(document);
+    if ($('ch-sent')) graficoSentimento();
     if (!$('ch-conv')) return;
-    if (st.ov.vista === 'sent') { graficoSentimento(); return; }
     var meses = meses12(), s = serieConv(meses);
     var A = s.map(function (p) { return p.nps; }), B = s.map(function (p) { return p.net; });
     snap.conv = { meses: meses, nps: A, net: B };
@@ -744,7 +750,7 @@
     var ser = [linha('NPS (VoC)', A, COR.nps), linha('Google net score', B, COR.google)];
     if (iSel >= 0) ser[0].markArea = { silent: true, itemStyle: { color: 'rgba(0,85,85,.05)' }, label: { show: true, position: 'insideTop', color: '#5E7F7F', fontSize: 11, formatter: 'Selected period' }, data: [[{ xAxis: iSel }, { xAxis: meses.length - 1 }]] };
     ser[0].markLine = lo < 0 && hi > 0 ? { silent: true, symbol: 'none', label: { show: false }, lineStyle: { color: '#C9C6C0', type: 'solid', width: 1 }, data: [{ yAxis: 0 }] } : undefined;
-    chart($('ch-conv'), {
+    var cc = chart($('ch-conv'), {
       grid: { left: 40, right: 44, top: 28, bottom: 28 },
       tooltip: Object.assign({ trigger: 'axis', axisPointer: { type: 'line', lineStyle: { color: '#C9C6C0' } }, formatter: function (ps) {
         var i = ps[0].dataIndex, p = s[i], gap = p.nps != null && p.net != null ? p.nps - p.net : null;
@@ -763,12 +769,14 @@
     var gaps = s.map(function (p) { return p.nps != null && p.net != null ? p.nps - p.net : null; }).filter(function (v) { return v != null; });
     if (za >= 0 && zb >= 0 && $('ov-read')) $('ov-read').innerHTML = 'Since ' + mesTxt(meses[Math.min(ia, ib)]) + ', NPS ' + mov(A, ia, za) + ' and the Google score ' + mov(B, ib, zb) + '. ' +
       (gaps.length ? 'NPS is <b class="tnum">' + nf(Math.abs(gaps[gaps.length - 1])) + ' points ' + (gaps[gaps.length - 1] >= 0 ? 'above' : 'below') + '</b> Google now; the gap went from ' + nf(Math.min.apply(null, gaps.map(Math.abs))) + ' to ' + nf(Math.max.apply(null, gaps.map(Math.abs))) + ' points in the year.' : '');
+    // the sentence can take height from the chart, so fit the chart again
+    if (cc) cc.resize();
   }
   // Sentiment per month: every source, stacked negative → neutral → positive (share or volume)
   function graficoSentimento() {
     var j = janela(), meses = meses12(), pct = st.ov.escala === 'pct';
     var S = meses.map(function (m) {
-      var r = (POR_MES[m] || []).filter(function (x) { return (!st.area || x.area === st.area) && (!st.ov.tema || (x.tema === st.ov.tema && (x.fonte !== 'voc' || x.texto))); });
+      var r = (POR_MES[m] || []).filter(function (x) { return (!st.area || x.area === st.area) && (!st.ov.stema || (x.tema === st.ov.stema && (x.fonte !== 'voc' || x.texto))); });
       var c = { negative: 0, neutral: 0, positive: 0 }; r.forEach(function (x) { c[x.sentimento]++; });
       return { n: r.length, c: c };
     });
@@ -782,11 +790,11 @@
     if (iSel >= 0) ser[0].markArea = { silent: true, itemStyle: { color: 'rgba(0,85,85,.05)' }, label: { show: true, position: 'top', distance: 6, color: '#5E7F7F', fontSize: 11, formatter: 'Selected period' }, data: [[{ xAxis: iSel }, { xAxis: meses.length - 1 }]] };
     // One sentence: how the share of negative feedback moved over the year
     var ok = S.filter(function (p) { return p.n; });
-    if (ok.length > 1 && $('ov-read')) {
+    if (ok.length > 1 && $('sent-read')) {
       var a = ok[0], z = ok[ok.length - 1], na = a.c.negative / a.n * 100, nz = z.c.negative / z.n * 100, d = nz - na;
-      $('ov-read').innerHTML = 'Negative feedback was <b class="tnum">' + nf(nz) + '%</b> of the total in ' + mesTxt(meses[S.indexOf(z)]) + ', ' +
+      $('sent-read').innerHTML = 'Negative feedback was <b class="tnum">' + nf(nz) + '%</b> of the total in ' + mesTxt(meses[S.indexOf(z)]) + ', ' +
         (Math.abs(d) < 2 ? 'about the same as' : d > 0 ? nf(d) + ' points more than' : nf(-d) + ' points less than') + ' in ' + mesTxt(meses[S.indexOf(a)]) + '. Volume went from ' + nf(a.n) + ' to ' + nf(z.n) + ' a month.';
-      chart($('ch-conv'), {
+      chart($('ch-sent'), {
       grid: { left: 44, right: 16, top: 30, bottom: 28 },
       tooltip: Object.assign({ trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(30,30,30,.04)' } }, formatter: function (ps) {
         var p = S[ps[0].dataIndex];
