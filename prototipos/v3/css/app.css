@@ -2158,3 +2158,6 @@ span.sf svg { width: 12px; height: 12px; fill: none; stroke: currentColor; strok
   .db-head .db-axis { margin: 0; }
   .db-v, .db-v.longe { font-size: 12px; }
 }
+
+/* v4.69: an open dropdown inside a card is no longer cut by the card's rounded edge */
+:is(.panel, .pcard, .store-card):has(.dd.open) { overflow: visible; position: relative; z-index: 6; }

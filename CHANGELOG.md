@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.69): menus abertos dentro de um cartão (ex.: Topic) já não ficam cortados pela borda do cartão.
 - v3 (v4.68): vista Topic explica-se sozinha: "Worse/Better" no eixo, coluna "Gap" e valores em "N pts" (negrito a partir de 25) em vez de "Disagree".
 - v3 (v4.67): NPS × Google e Sentiment over time mostram sempre a escala toda (−100 a 100), no site e no PowerPoint.
 - v3 (v4.66): NPS e net scores sem "+"; Sentiment over time passa a sentimento líquido (positivo menos negativo), em que mais alto é melhor, como o NPS. Igual no PowerPoint.
