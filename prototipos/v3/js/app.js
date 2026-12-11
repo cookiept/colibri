@@ -154,7 +154,7 @@
 
   // ---------- estado ----------
   var st = {
-    periodo: 3, area: '', datas: { de: '2026-11-23', ate: '2026-11-29' },
+    periodo: 36, area: '', datas: { de: '2026-11-23', ate: '2026-11-29' },
     fb: { q: '', fonte: '', grav: '', tema: '', resp: '', agrupar: 'grav' },
     prio: { nivel: 'global', jornada: '', aberto: null, mais: 0, motivo: '' },
     ov: { vista: 'tempo', tema: '', media3: true, nivel: 'global', escala: 'pct', stema: '' },
@@ -200,7 +200,7 @@
     return D.MENCOES.filter(function (x) { var d = diaDe(x); return d >= d0 && d <= d1 && (!area || x.area === area); });
   }
   function areaTxt() { return st.area ? st.area : 'All 35 stores'; }
-  var SEM_COMP = 36; // 'Last 3 years' is the whole history, so there is nothing to compare with
+  var SEM_COMP = 36; // 'All time' is the whole history, so there is nothing to compare with
 
   function indicadores(rows) {
     var g = rows.filter(function (x) { return x.fonte === 'google'; });
@@ -582,9 +582,10 @@
   // Filtros no cabeçalho de cada página (pílulas)
   function filtros(o) {
     o = o || {};
-    var per = [[1, 'Last month'], [3, 'Last 3 months'], [6, 'Last 6 months'], [12, 'Last 12 months'], [SEM_COMP, 'Last 3 years'], [DATAS, 'Custom dates']];
+    // No period filter by default: the whole history. Choosing a period or dates narrows the data, and the pill shows it is set
+    var per = [[SEM_COMP, 'All time'], [1, 'Last month'], [3, 'Last 3 months'], [6, 'Last 6 months'], [12, 'Last 12 months'], [DATAS, 'Custom dates']];
     return '<div class="head-actions">' +
-      '<label class="sr" for="pf-periodo">Period</label><select class="select pill" id="pf-periodo" data-padrao="3" data-pref="Period">' + per.map(function (p) { return '<option value="' + p[0] + '"' + (p[0] === st.periodo ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select>' +
+      '<label class="sr" for="pf-periodo">Period</label><select class="select pill" id="pf-periodo" data-padrao="' + SEM_COMP + '" data-pref="Period">' + per.map(function (p) { return '<option value="' + p[0] + '"' + (p[0] === st.periodo ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select>' +
       (st.periodo === DATAS ? '<span class="datas' + (datasEntrar ? ' entrar' : '') + '" role="group" aria-label="Custom dates"><label class="sr" for="pf-de">From</label><input type="date" class="input pill" id="pf-de" min="' + DATA_MIN + '" max="' + DATA_MAX + '" value="' + st.datas.de + '"><span class="datas-sep" aria-hidden="true">–</span><label class="sr" for="pf-ate">To</label><input type="date" class="input pill" id="pf-ate" min="' + DATA_MIN + '" max="' + DATA_MAX + '" value="' + st.datas.ate + '"></span>' : '') +
       (o.area ? '<label class="sr" for="pf-area">Store</label><select class="select pill" id="pf-area" data-busca="Search store" data-pref="Store"><option value="">All</option>' + D.AREAS.map(function (a) { return '<option' + (a === st.area ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select>' : '') +
       (o.exportar ? '<span class="head-sep" aria-hidden="true"></span>' : '') +
@@ -1827,7 +1828,7 @@
     h += sec('periodos', 'Periods', '',
       '<div class="panel-body"><dl class="rules mt-dl">' +
       '<dt>Last month, 3, 6 or 12 months</dt><dd>Whole calendar months up to November 2026, compared with the same number of months just before.</dd>' +
-      '<dt>Last 3 years</dt><dd>The whole history, so there is nothing to compare with.</dd>' +
+      '<dt>All time</dt><dd>The default: no period filter, the whole history (Dec 2023 to Nov 2026), so there is nothing to compare with. Choose a period at the top to narrow it.</dd>' +
       '<dt>Custom dates</dt><dd>Any range, to the day, compared with the same number of days just before.</dd>' +
       '<dt>Charts over time</dt><dd>They always show the last 12 months, so there is history to compare with. The period chosen at the top is the shaded part. On the NPS and Google chart, each point pools three months of answers, so one quiet month does not swing the line.</dd>' +
       '<dt>Whole network or per store</dt><dd>Whole network ranks each topic across all 35 stores added together. Per store ranks each topic at each store, such as Restrooms at Aveiras North.</dd>' +
