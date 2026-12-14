@@ -557,6 +557,7 @@
     var trocaLoja = r.p === 'stores' && !!r.arg && !!ultimaRota && /^stores\/./.test(ultimaRota) && chave !== ultimaRota;
     // Feedback opened from a store page keeps that store in the breadcrumb
     if (r.p === 'feedback') { if (ultimaRota && /^stores\/./.test(ultimaRota)) deLoja = ultimaRota.slice(7); } else deLoja = null;
+    fecharCal();
     charts.forEach(function (c) { c.dispose(); }); charts = [];
     fecharMenu();
 
@@ -607,8 +608,7 @@
   // Filtros no cabeçalho de cada página (pílulas)
   function campoData(id, rot, v) {
     // The date reads in Portuguese ("23 nov 2026") whatever the browser's language; the native calendar sits on top, invisible
-    return '<label class="data-campo"><span class="sr">' + rot + '</span><span class="data-txt tnum" aria-hidden="true">' + diaTxt(lerData(v), true) + '</span>' +
-      '<input type="date" class="data-in" id="' + id + '" min="' + DATA_MIN + '" max="' + DATA_MAX + '" value="' + v + '"></label>';
+    return '<button type="button" class="data-campo tnum" id="' + id + '" data-campo="' + (id === 'pf-ate' ? 'ate' : 'de') + '" aria-haspopup="dialog" aria-expanded="false" aria-label="' + rot + ': ' + dataLongaIso(v) + '">' + diaTxt(lerData(v), true) + '</button>';
   }
   // Global filters (period, store): the same pills in every page's filter bar
   function filtrosBase(o) {
@@ -636,6 +636,107 @@
   }
   function globaisLimpos() { return !st.periodoEscolhido && !st.area; }
   function limparGlobais() { st.periodo = periodoPadrao(); st.periodoEscolhido = false; st.area = ''; }
+  function dataLongaIso(v) { var d = lerData(v); return d.getDate() + ' de ' + MES_LONGO[d.getMonth()] + ' de ' + d.getFullYear(); }
+
+  // Date range calendar (replaces the browser's own): Monday first, Portuguese, in the site's colours.
+  // From "De" a first click picks the start and a second the end; from "Até" a click moves the end. Nothing changes until "Aplicar".
+  var calAberto = null;
+  function fecharCal(foco) {
+    if (!calAberto) return;
+    var c = calAberto; calAberto = null;
+    document.removeEventListener('mousedown', c.fora, true);
+    c.btn.setAttribute('aria-expanded', 'false');
+    c.pop.remove();
+    $$('.datas .data-campo').forEach(function (x) { x.classList.remove('a-editar'); });
+    if (foco) c.btn.focus();
+  }
+  function abrirCal(btn) {
+    fecharCal();
+    var grupo = btn.closest('.datas');
+    var sel = { de: st.datas.de, ate: st.datas.ate }, fase = btn.dataset.campo === 'ate' ? 'ate' : 'de', passa = null;
+    var foco = fase === 'ate' ? sel.ate : sel.de, d0 = lerData(foco), ver = new Date(d0.getFullYear(), d0.getMonth(), 1);
+    var pop = document.createElement('div');
+    pop.className = 'cal'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Escolher datas');
+    grupo.appendChild(pop);
+    btn.setAttribute('aria-expanded', 'true');
+    function iso(y, m, d) { return isoData(new Date(y, m, d)); }
+    function marcarCampos() {
+      $$('.data-campo', grupo).forEach(function (x) { x.classList.toggle('a-editar', x.dataset.campo === fase); });
+    }
+    function desenhar(focar) {
+      var y = ver.getFullYear(), m = ver.getMonth(), off = (new Date(y, m, 1).getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate();
+      var antes = iso(y, m, 0) >= DATA_MIN, depois = iso(y, m + 1, 1) <= DATA_MAX;
+      var fim = sel.ate || (fase === 'ate' && passa && passa >= sel.de ? passa : null);
+      var h = '<div class="cal-head"><button type="button" class="cal-nav" data-nav="-1" aria-label="Mês anterior"' + (antes ? '' : ' disabled') + '>' + ic('seta').replace('<svg', '<svg style="transform:rotate(180deg)"') + '</button>' +
+        '<p class="cal-mes" aria-live="polite">' + MES_LONGO[m] + ' de ' + y + '</p>' +
+        '<button type="button" class="cal-nav" data-nav="1" aria-label="Mês seguinte"' + (depois ? '' : ' disabled') + '>' + ic('seta') + '</button></div>' +
+        '<div class="cal-grid" role="group" aria-label="' + MES_LONGO[m] + ' de ' + y + '">' +
+        ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map(function (w, i) { return '<span class="cal-w" aria-hidden="true" title="' + ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'][i] + '">' + w + '</span>'; }).join('');
+      for (var i = 0; i < off; i++) h += '<span></span>';
+      for (var d = 1; d <= n; d++) {
+        var v = iso(y, m, d), fora = v < DATA_MIN || v > DATA_MAX, col = (off + d - 1) % 7;
+        var cls = ['cal-d'];
+        if (v === sel.de) cls.push('ini');
+        if (fim && v === fim) cls.push('fim');
+        if (fim && v > sel.de && v < fim) cls.push('meio');
+        if (fim && v === sel.de && fim !== sel.de) cls.push('com-fim');
+        if (fim && v === fim && fim !== sel.de) cls.push('com-ini');
+        if (col === 0 || d === 1) cls.push('c-ini');
+        if (col === 6 || d === n) cls.push('c-fim');
+        h += '<button type="button" class="' + cls.join(' ') + '" data-d="' + v + '" tabindex="' + (v === foco ? 0 : -1) + '"' + (fora ? ' disabled' : '') +
+          ' aria-label="' + dataLongaIso(v) + (v === sel.de ? ', início' : '') + (fim && v === fim ? ', fim' : '') + '"' + (v === sel.de || v === fim ? ' aria-pressed="true"' : '') + '><span>' + d + '</span></button>';
+      }
+      var a1 = lerData(sel.de), a2 = lerData(sel.ate || sel.de);
+      h += '</div><div class="cal-foot"><p class="cal-res tnum">' + (fase === 'ate' && !sel.ate ? 'Escolha o fim' : diaTxt(a1, a1.getFullYear() !== a2.getFullYear()) + ' – ' + diaTxt(a2, true)) + '</p>' +
+        '<button type="button" class="btn btn-ghost" data-cal="cancelar">Cancelar</button><button type="button" class="btn btn-dark" data-cal="aplicar"' + (sel.ate ? '' : ' disabled') + '>Aplicar</button></div>';
+      pop.innerHTML = h;
+      marcarCampos();
+      if (focar) { var f = pop.querySelector('[data-d="' + foco + '"]'); if (f) f.focus(); }
+    }
+    function escolher(v) {
+      if (fase === 'ate' && sel.ate === null) {
+        if (v < sel.de) sel.de = v; else { sel.ate = v; fase = 'feito'; }
+      } else if (fase === 'ate') {
+        if (v < sel.de) { sel.de = v; sel.ate = null; } else { sel.ate = v; fase = 'feito'; }
+      } else { sel.de = v; sel.ate = null; fase = 'ate'; }
+      foco = v; passa = null; desenhar(true);
+    }
+    function mover(v) {
+      if (v < DATA_MIN) v = DATA_MIN;
+      if (v > DATA_MAX) v = DATA_MAX;
+      foco = v; var d = lerData(v);
+      if (d.getMonth() !== ver.getMonth() || d.getFullYear() !== ver.getFullYear()) ver = new Date(d.getFullYear(), d.getMonth(), 1);
+      desenhar(true);
+    }
+    pop.addEventListener('click', function (e) {
+      var t = e.target.closest('button'); if (!t || t.disabled) return;
+      if (t.dataset.nav) {
+        ver = new Date(ver.getFullYear(), ver.getMonth() + +t.dataset.nav, 1); desenhar();
+        var nb = pop.querySelector('[data-nav="' + t.dataset.nav + '"]'); if (nb && !nb.disabled) nb.focus();
+      } else if (t.dataset.d) escolher(t.dataset.d);
+      else if (t.dataset.cal === 'cancelar') fecharCal(true);
+      else if (t.dataset.cal === 'aplicar') { st.datas = { de: sel.de, ate: sel.ate }; fecharCal(); render(); if ($('pf-de')) $('pf-de').focus(); }
+    });
+    // While choosing the end, the range follows the pointer
+    pop.addEventListener('mouseover', function (e) {
+      var t = e.target.closest('[data-d]'), v = t && !t.disabled ? t.dataset.d : null;
+      if (fase === 'ate' && !sel.ate && v !== passa) { passa = v; desenhar(); }
+    });
+    pop.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fecharCal(true); return; }
+      var t = e.target.closest('[data-d]'); if (!t) return;
+      var d = lerData(t.dataset.d), passo = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key], wd = (d.getDay() + 6) % 7;
+      if (passo) { e.preventDefault(); d.setDate(d.getDate() + passo); mover(isoData(d)); }
+      else if (e.key === 'PageUp' || e.key === 'PageDown') { e.preventDefault(); d.setMonth(d.getMonth() + (e.key === 'PageUp' ? -1 : 1)); mover(isoData(d)); }
+      else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); d.setDate(d.getDate() + (e.key === 'Home' ? -wd : 6 - wd)); mover(isoData(d)); }
+    });
+    calAberto = { btn: btn, pop: pop, fora: function (e) { if (!pop.contains(e.target) && !e.target.closest('.data-campo')) fecharCal(); } };
+    document.addEventListener('mousedown', calAberto.fora, true);
+    desenhar(true);
+    // Keep the calendar inside the window
+    var r = pop.getBoundingClientRect();
+    if (r.right > window.innerWidth - 8) pop.style.left = (window.innerWidth - 8 - r.right) + 'px';
+  }
   var datasEntrar = false; // the date fields slide in only right after "Custom dates" is picked
   function ligarFiltros() {
     datasEntrar = false;
@@ -648,23 +749,7 @@
       if (aberto && v !== DATAS && !REDUZ) { aberto.classList.remove('entrar'); aberto.classList.add('sair'); setTimeout(ir, 200); }
       else ir();
     };
-    function data(id, campo) {
-      if (!$(id)) return;
-      $(id).onchange = function (e) {
-        var v = e.target.value;
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { e.target.value = st.datas[campo]; return; }
-        if (v < DATA_MIN) v = DATA_MIN; if (v > DATA_MAX) v = DATA_MAX;
-        st.datas[campo] = v;
-        // A single day is From = To; if the range is turned around, move the other end with it
-        if (st.datas.de > st.datas.ate) { if (campo === 'de') st.datas.ate = v; else st.datas.de = v; }
-        render();
-      };
-    }
-    data('pf-de', 'de'); data('pf-ate', 'ate');
-    // Clicking anywhere on a date field opens the calendar, not only the icon
-    $$('.datas input[type="date"]').forEach(function (i) {
-      i.addEventListener('click', function () { try { if (i.showPicker) i.showPicker(); } catch (e) { /* not allowed here; typing still works */ } });
-    });
+    $$('.datas [data-campo]').forEach(function (b) { b.onclick = function () { if (calAberto && calAberto.btn === b) fecharCal(); else abrirCal(b); }; });
     if ($('pf-area')) $('pf-area').onchange = function (e) { st.area = e.target.value; render(); };
     if ($('pf-exportar')) $('pf-exportar').onclick = exportarPptx;
   }
