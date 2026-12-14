@@ -19,9 +19,9 @@
 
   // Google is the source of the MVP. Jira and social media come in a later phase.
   var FONTES = [
-    { id: 'google', nome: 'Google reviews', curto: 'Google', logo: 'assets/logos/google.svg', canais: ['Google'], fase: 'mvp' },
-    { id: 'jira', nome: 'Jira complaints', curto: 'Jira', logo: 'assets/logos/jira.svg', canais: ['Jira'], fase: 'later' },
-    { id: 'redes', nome: 'Facebook and Instagram', curto: 'Social media', logo: 'assets/logos/instagram.svg', canais: ['Facebook', 'Instagram'], fase: 'later' },
+    { id: 'google', nome: 'Avaliações Google', curto: 'Google', logo: 'assets/logos/google.svg', canais: ['Google'], fase: 'mvp' },
+    { id: 'jira', nome: 'Reclamações Jira', curto: 'Jira', logo: 'assets/logos/jira.svg', canais: ['Jira'], fase: 'later' },
+    { id: 'redes', nome: 'Facebook e Instagram', curto: 'Redes sociais', logo: 'assets/logos/instagram.svg', canais: ['Facebook', 'Instagram'], fase: 'later' },
   ];
 
   // Service areas and their stores: one store on each side of the motorway (Oeiras has one)
@@ -32,10 +32,10 @@
     ['Almodôvar', 'A2', 186, 'NS', 6], ['Barcelos', 'A3', 38, 'NS', 6], ['Penafiel', 'A4', 41, 'EW', 6], ['Oeiras', 'A5', 8, 'W', 9],
     ['Montemor', 'A6', 37, 'EW', 6], ['Estremoz', 'A6', 106, 'EW', 5],
   ];
-  var LADO = { N: ['North', 'Northbound'], S: ['South', 'Southbound'], E: ['East', 'Eastbound'], W: ['West', 'Westbound'] };
+  var LADO = { N: ['Norte', 'Sentido norte'], S: ['Sul', 'Sentido sul'], E: ['Este', 'Sentido este'], W: ['Oeste', 'Sentido oeste'] };
   var NOMES = ['Marta', 'Rui', 'Inês', 'Tiago', 'Sara', 'Nuno', 'Joana', 'Pedro', 'Ana', 'Miguel', 'Carla', 'Hugo', 'Rita', 'Bruno', 'Sofia', 'Luís', 'Catarina', 'Paulo'];
   var APELIDOS = ['Sousa', 'Carvalho', 'Pinto', 'Lopes', 'Matos', 'Faria', 'Reis', 'Neves', 'Costa', 'Ramos', 'Teixeira', 'Moreira', 'Gomes', 'Fonseca', 'Barros', 'Cunha', 'Vieira', 'Pires', 'Antunes'];
-  var SERVICOS = [['Restaurant', 'Colibri Express', 'Shop', 'EV charging'], ['Restaurant', 'Colibri Express', 'Shop'], ['Restaurant', 'Shop', 'Kids area'], ['Restaurant', 'Colibri Express', 'EV charging'], ['Restaurant', 'Shop']];
+  var SERVICOS = [['Restaurante', 'Colibri Express', 'Minimercado', 'Carregamento elétrico'], ['Restaurante', 'Colibri Express', 'Minimercado'], ['Restaurante', 'Minimercado', 'Zona infantil'], ['Restaurante', 'Colibri Express', 'Carregamento elétrico'], ['Restaurante', 'Minimercado']];
 
   var AREAS = [], AREA_PESOS = [], AREA_INFO = {};
   AREAS_SERVICO.forEach(function (a, i) {
@@ -53,80 +53,80 @@
 
   // name, weight, VoC driver NPS (sample), short name, icon
   var TEMAS = [
-    { nome: 'Restrooms', peso: 17, nps: 14, curto: 'Restrooms', icone: 'sanita' },
-    { nome: 'Customer service', peso: 15, nps: 33, curto: 'Service', icone: 'pessoa' },
-    { nome: 'Food and drinks', peso: 13, nps: 27, curto: 'Food', icone: 'chavena' },
-    { nome: 'Price', peso: 12, nps: null, curto: 'Price', icone: 'euro' },
-    { nome: 'Checkout and payment', peso: 9, nps: 38, curto: 'Checkout', icone: 'cartao' },
-    { nome: 'Arrival and parking', peso: 7, nps: 41, curto: 'Parking', icone: 'parque' },
-    { nome: 'Dining area', peso: 6, nps: 30, curto: 'Dining', icone: 'mesa' },
-    { nome: 'Vending machines', peso: 5, nps: 19, curto: 'Vending', icone: 'caixa' },
-    { nome: 'Refunds and invoicing', peso: 5, nps: null, curto: 'Refunds', icone: 'recibo' },
-    { nome: 'Colibri Express service', peso: 3, nps: 45, curto: 'Express', icone: 'raio' },
-    { nome: 'Kids areas', peso: 3, nps: 36, curto: 'Kids', icone: 'estrela' },
-    { nome: 'Products', peso: 3, nps: 40, curto: 'Products', icone: 'saco' },
+    { nome: 'Casas de banho', peso: 17, nps: 14, curto: 'Casas de banho', icone: 'sanita' },
+    { nome: 'Atendimento', peso: 15, nps: 33, curto: 'Atendimento', icone: 'pessoa' },
+    { nome: 'Comida e bebida', peso: 13, nps: 27, curto: 'Comida', icone: 'chavena' },
+    { nome: 'Preço', peso: 12, nps: null, curto: 'Preço', icone: 'euro' },
+    { nome: 'Caixa e pagamento', peso: 9, nps: 38, curto: 'Caixa', icone: 'cartao' },
+    { nome: 'Chegada e estacionamento', peso: 7, nps: 41, curto: 'Estacionamento', icone: 'parque' },
+    { nome: 'Zona de refeições', peso: 6, nps: 30, curto: 'Refeições', icone: 'mesa' },
+    { nome: 'Máquinas de venda', peso: 5, nps: 19, curto: 'Máquinas', icone: 'caixa' },
+    { nome: 'Reembolsos e faturas', peso: 5, nps: null, curto: 'Reembolsos', icone: 'recibo' },
+    { nome: 'Serviço Colibri Express', peso: 3, nps: 45, curto: 'Express', icone: 'raio' },
+    { nome: 'Zonas infantis', peso: 3, nps: 36, curto: 'Crianças', icone: 'estrela' },
+    { nome: 'Produtos', peso: 3, nps: 40, curto: 'Produtos', icone: 'saco' },
   ];
 
   // English text shown in the app (the AI translation) and the original the customer wrote.
   // [english, portuguese, spanish, french]; a missing original falls back to Portuguese.
   var TEXTOS = {
-    'Restrooms': [
+    'Casas de banho': [
       ['No toilet paper and a bad smell at 8 in the morning.', 'Sem papel higiénico e com mau cheiro às 8 da manhã.', 'Sin papel higiénico y con mal olor a las 8 de la mañana.', 'Pas de papier toilette et une mauvaise odeur à 8 heures du matin.'],
       ['Only one restroom open, the others closed for cleaning.', 'Só uma casa de banho aberta, as outras fechadas para limpeza.'],
       ['Hand dryers have been broken for weeks.', 'Os secadores de mãos estão avariados há semanas.'],
       ['Wet floor with no warning sign, I almost slipped.', 'Chão molhado sem aviso, quase escorreguei.', 'Suelo mojado sin ninguna señal, casi me resbalo.'],
     ],
-    'Customer service': [
+    'Atendimento': [
       ['A queue of 15 people and only one person at the coffee counter.', 'Fila de 15 pessoas e só uma pessoa ao balcão do café.', 'Una cola de 15 personas y solo una persona en la barra del café.'],
       ['I asked where the EV charger was and nobody knew.', 'Perguntei onde era o carregador elétrico e ninguém sabia.', null, 'J\'ai demandé où était la borne de recharge et personne ne savait.'],
       ['Unfriendly service, not even a good morning.', 'Atendimento antipático, nem um bom dia.'],
     ],
-    'Food and drinks': [
+    'Comida e bebida': [
       ['Dry sandwich and cold coffee.', 'Sandes seca e café frio.', 'Bocadillo seco y café frío.', 'Sandwich sec et café froid.'],
       ['The soup was lukewarm and tasteless.', 'A sopa estava morna e sem sabor.'],
       ['Hardly any vegetarian options at lunch.', 'Quase não há opções vegetarianas ao almoço.', null, 'Presque aucune option végétarienne au déjeuner.'],
     ],
-    'Price': [
+    'Preço': [
       ['€4.20 for a 1.5 L bottle of water.', '4,20 € por uma garrafa de água de 1,5 L.', '4,20 € por una botella de agua de 1,5 L.'],
       ['€14 for a simple meal deal is too much.', '14 € por um menu simples é demasiado.'],
       ['Prices are far above any café in town.', 'Os preços estão muito acima de qualquer café na cidade.'],
     ],
-    'Checkout and payment': [
+    'Caixa e pagamento': [
       ['I was charged twice on my card and still have not been refunded.', 'Cobraram-me duas vezes no cartão e ainda não fui reembolsado.'],
       ['Only one till open on a Sunday in August.', 'Só uma caixa aberta num domingo de agosto.'],
       ['The card machine was down and they did not take MB Way.', 'O multibanco estava em baixo e não aceitavam MB Way.'],
     ],
-    'Arrival and parking': [
+    'Chegada e estacionamento': [
       ['Car spaces taken by lorries.', 'Lugares de carros ocupados por camiões.', 'Plazas de coche ocupadas por camiones.'],
       ['No spaces for motorhomes.', 'Não há lugares para autocaravanas.', 'No hay plazas para autocaravanas.', 'Pas de places pour les camping-cars.'],
       ['The signs at the entrance are confusing.', 'A sinalização à entrada é confusa.'],
     ],
-    'Dining area': [
+    'Zona de refeições': [
       ['Every table left dirty at lunchtime.', 'Todas as mesas por limpar à hora de almoço.'],
       ['Air conditioning off with 38 degrees outside.', 'Ar condicionado desligado com 38 graus lá fora.', 'Aire acondicionado apagado con 38 grados fuera.'],
       ['Noisy and not a single free seat.', 'Barulhento e sem um lugar livre.'],
     ],
-    'Vending machines': [
+    'Máquinas de venda': [
       ['The machine took my coins and gave me nothing.', 'A máquina ficou com as moedas e não deu nada.'],
       ['Vending machines empty overnight.', 'Máquinas de venda vazias durante a noite.'],
       ['The coffee machine does not take cards.', 'A máquina do café não aceita cartão.'],
     ],
-    'Refunds and invoicing': [
+    'Reembolsos e faturas': [
       ['I asked for an invoice with my tax number and never got it.', 'Pedi fatura com NIF e nunca a recebi.'],
       ['I have been waiting three weeks for a refund.', 'Estou há três semanas à espera de um reembolso.'],
       ['The receipt showed a different amount from what I paid.', 'O talão tinha um valor diferente do que paguei.'],
     ],
-    'Colibri Express service': [
+    'Serviço Colibri Express': [
       ['Express was closed during its advertised hours.', 'O Express estava fechado no horário anunciado.'],
       ['It took longer than the regular counter.', 'Demorou mais do que o balcão normal.'],
       ['My Express order was wrong.', 'O meu pedido no Express veio errado.'],
     ],
-    'Kids areas': [
+    'Zonas infantis': [
       ['Playground with a broken swing.', 'Parque infantil com um baloiço partido.'],
       ['Kids area dirty and unsupervised.', 'Zona infantil suja e sem vigilância.', 'Zona infantil sucia y sin vigilancia.'],
       ['The baby changing table is only in the women\'s restroom.', 'O fraldário só existe na casa de banho das senhoras.'],
     ],
-    'Products': [
+    'Produtos': [
       ['The promoted product was not in the shop.', 'O produto em promoção não estava na loja.'],
       ['Empty shelves at night.', 'Prateleiras vazias à noite.'],
       ['Little choice of regional products.', 'Pouca escolha de produtos regionais.', null, 'Peu de choix de produits régionaux.'],
@@ -139,7 +139,7 @@
     ['Still the best pastéis de nata on the A1.', 'Continuam a ser os melhores pastéis de nata da A1.', null, 'Toujours les meilleurs pastéis de nata de l\'A1.'],
   ];
   // A praise review's topic follows what the text says
-  var TEMA_ELOGIO = { 0: 'Customer service', 1: 'Food and drinks', 2: 'Dining area', 3: 'Food and drinks' };
+  var TEMA_ELOGIO = { 0: 'Atendimento', 1: 'Comida e bebida', 2: 'Zona de refeições', 3: 'Comida e bebida' };
   var LINGUAS = ['pt', 'en', 'es', 'fr', 'de'];
   var LINGUA_PESOS = [72, 10, 10, 6, 2];
   var COL = { pt: 1, es: 2, fr: 3 };
@@ -160,7 +160,7 @@
       var area = pick(AREAS, AREA_PESOS);
       var estrelas = pick([1, 2, 3, 4, 5], [16 - melhoria * 14, 9, 10, 22, 43 + melhoria * 14]);
       // Aveiras North: restroom problems in the last three months, so ratings there fall
-      var surto = m >= 21 && area === 'Aveiras North' && rnd() < 0.5;
+      var surto = m >= 21 && area === 'Aveiras Norte' && rnd() < 0.5;
       if (surto) estrelas = pick([1, 2, 3], [5, 3, 1]);
       var sentimento = estrelas <= 2 ? 'negative' : estrelas === 3 ? 'neutral' : 'positive';
       var tema, par;
@@ -168,13 +168,13 @@
         var e = Math.floor(rnd() * ELOGIOS.length);
         par = ELOGIOS[e]; tema = TEMA_ELOGIO[e];
       } else {
-        tema = surto ? 'Restrooms' : pick(TEMAS.map(function (t) { return t.nome; }), TEMAS.map(function (t) { return t.peso; }));
+        tema = surto ? 'Casas de banho' : pick(TEMAS.map(function (t) { return t.nome; }), TEMAS.map(function (t) { return t.peso; }));
         par = TEXTOS[tema][Math.floor(rnd() * TEXTOS[tema].length)];
       }
       var lingua = pick(LINGUAS, LINGUA_PESOS);
-      var original = lingua === 'en' ? null : (par[COL[lingua]] || null);
-      if (lingua !== 'en' && !original) { lingua = 'pt'; original = par[1]; }
-      var gravidade = sentimento !== 'negative' ? 'Low' : (estrelas === 1 || rnd() < 0.13) ? 'High' : pick(['Medium', 'Low'], [70, 30]);
+      var original = lingua === 'pt' ? null : lingua === 'en' ? par[0] : (par[COL[lingua]] || null);
+      if (!original) { lingua = 'pt'; original = null; }
+      var gravidade = sentimento !== 'negative' ? 'Baixa' : (estrelas === 1 || rnd() < 0.13) ? 'Alta' : pick(['Média', 'Baixa'], [70, 30]);
       var respondido = rnd() < (sentimento === 'positive' ? 0.35 + melhoria * 0.6 : 0.42 + melhoria * 1.1);
       var horas = 10 + rnd() * (90 - melhoria * 120);
       MENCOES.push({
@@ -183,7 +183,7 @@
         fonte: 'google', canal: 'Google', tema: tema, area: area,
         sentimento: sentimento, estrelas: estrelas, gravidade: gravidade,
         respondido: respondido, horas: horas,
-        texto: par[0], lingua: lingua, original: original,
+        texto: par[1], lingua: lingua, original: original,
         autor: letra() + '. ' + letra() + '.',
       });
     }
@@ -196,12 +196,12 @@
     var d = new Date(2024, 11 + x.m, x.dia);
     var dias = Math.round((HOJE - d) / 864e5);
     if (x.respondido && x.horas > (HOJE - d) / 36e5 - 12) x.respondido = false; // a reply cannot come after today
-    if (x.respondido) x.estado = dias <= 12 && rnd2() < 0.8 ? 'Replied' : 'Closed';
-    else if (x.sentimento === 'positive') x.estado = dias <= 7 ? 'New' : 'Closed';
-    else if (dias <= 5) x.estado = rnd2() < 0.7 ? 'New' : 'In review';
-    else if (dias <= 30) x.estado = rnd2() < 0.75 ? 'In review' : 'New';
-    else if (dias <= 75) x.estado = 'In review';
-    else x.estado = 'Closed';
+    if (x.respondido) x.estado = dias <= 12 && rnd2() < 0.8 ? 'Respondido' : 'Fechado';
+    else if (x.sentimento === 'positive') x.estado = dias <= 7 ? 'Novo' : 'Fechado';
+    else if (dias <= 5) x.estado = rnd2() < 0.7 ? 'Novo' : 'Em análise';
+    else if (dias <= 30) x.estado = rnd2() < 0.75 ? 'Em análise' : 'Novo';
+    else if (dias <= 75) x.estado = 'Em análise';
+    else x.estado = 'Fechado';
     x.responsavel = AREA_INFO[x.area].gestor;
   });
 
@@ -218,55 +218,55 @@
 
   // Journey moment > topic (the VoC driver) > reason (root cause). One reason per sample comment, in the same order.
   var JORNADA = [
-    { id: 'arrive', nome: 'Arriving', temas: ['Arrival and parking'] },
-    { id: 'during', nome: 'During the stop', temas: ['Restrooms', 'Dining area', 'Kids areas'] },
-    { id: 'counter', nome: 'At the counter', temas: ['Food and drinks', 'Colibri Express service', 'Customer service'] },
-    { id: 'shop', nome: 'Shopping', temas: ['Products', 'Vending machines'] },
-    { id: 'pay', nome: 'Paying', temas: ['Checkout and payment', 'Price'] },
-    { id: 'after', nome: 'After the stop', temas: ['Refunds and invoicing'] },
+    { id: 'arrive', nome: 'Chegada', temas: ['Chegada e estacionamento'] },
+    { id: 'during', nome: 'Durante a paragem', temas: ['Casas de banho', 'Zona de refeições', 'Zonas infantis'] },
+    { id: 'counter', nome: 'Ao balcão', temas: ['Comida e bebida', 'Serviço Colibri Express', 'Atendimento'] },
+    { id: 'shop', nome: 'Compras', temas: ['Produtos', 'Máquinas de venda'] },
+    { id: 'pay', nome: 'Pagamento', temas: ['Caixa e pagamento', 'Preço'] },
+    { id: 'after', nome: 'Depois da paragem', temas: ['Reembolsos e faturas'] },
   ];
   var JORNADA_DE = {}; JORNADA.forEach(function (j) { j.temas.forEach(function (t) { JORNADA_DE[t] = j.id; }); });
   var MOTIVOS = {
-    'Restrooms': ['Supplies and smell', 'Restrooms closed', 'Broken equipment', 'Wet floor'],
-    'Customer service': ['Queues and staffing', 'Staff knowledge', 'Friendliness'],
-    'Food and drinks': ['Food quality', 'Food temperature', 'Choice of dishes'],
-    'Price': ['Price of drinks', 'Price of meals', 'Prices against town'],
-    'Checkout and payment': ['Charged twice', 'Tills open', 'Card machine down'],
-    'Arrival and parking': ['Lorries in car spaces', 'Motorhome spaces', 'Signs'],
-    'Dining area': ['Table cleaning', 'Air conditioning', 'No free seats'],
-    'Vending machines': ['Money kept', 'Machines empty', 'No card payment'],
-    'Refunds and invoicing': ['Invoice not sent', 'Refund delay', 'Wrong receipt'],
-    'Colibri Express service': ['Closed in opening hours', 'Slow service', 'Wrong order'],
-    'Kids areas': ['Broken equipment', 'Cleaning and supervision', 'Baby changing'],
-    'Products': ['Promotion out of stock', 'Empty shelves', 'Regional products'],
+    'Casas de banho': ['Consumíveis e cheiro', 'Casas de banho fechadas', 'Equipamento avariado', 'Chão molhado'],
+    'Atendimento': ['Filas e falta de pessoal', 'Conhecimento da equipa', 'Simpatia'],
+    'Comida e bebida': ['Qualidade da comida', 'Temperatura da comida', 'Variedade de pratos'],
+    'Preço': ['Preço das bebidas', 'Preço das refeições', 'Preços face à cidade'],
+    'Caixa e pagamento': ['Cobrança em duplicado', 'Caixas abertas', 'Multibanco avariado'],
+    'Chegada e estacionamento': ['Camiões em lugares de carro', 'Lugares para autocaravanas', 'Sinalização'],
+    'Zona de refeições': ['Limpeza das mesas', 'Ar condicionado', 'Sem lugares livres'],
+    'Máquinas de venda': ['Máquina ficou com o dinheiro', 'Máquinas vazias', 'Sem pagamento com cartão'],
+    'Reembolsos e faturas': ['Fatura não enviada', 'Atraso no reembolso', 'Talão errado'],
+    'Serviço Colibri Express': ['Fechado no horário', 'Serviço lento', 'Pedido errado'],
+    'Zonas infantis': ['Equipamento avariado', 'Limpeza e vigilância', 'Fraldário'],
+    'Produtos': ['Promoção esgotada', 'Prateleiras vazias', 'Produtos regionais'],
   };
-  var MOTIVO_ELOGIO = ['Clean and friendly', 'Quick stop', 'Renovation', 'Pastéis de nata'];
+  var MOTIVO_ELOGIO = ['Limpeza e simpatia', 'Paragem rápida', 'Obras', 'Pastéis de nata'];
   // What each sample comment says that the severity rules look for
   var SINAIS = {
-    'Restrooms': [[], ['closed'], ['broken'], ['safety']],
-    'Customer service': [['wait'], [], ['rude']],
-    'Food and drinks': [[], [], []],
-    'Price': [[], [], []],
-    'Checkout and payment': [['money'], ['wait'], ['broken']],
-    'Arrival and parking': [[], [], []],
-    'Dining area': [[], ['broken'], []],
-    'Vending machines': [['money'], ['closed'], []],
-    'Refunds and invoicing': [['money'], ['money'], ['money']],
-    'Colibri Express service': [['closed'], ['wait'], []],
-    'Kids areas': [['safety'], ['safety'], []],
-    'Products': [[], [], []],
+    'Casas de banho': [[], ['closed'], ['broken'], ['safety']],
+    'Atendimento': [['wait'], [], ['rude']],
+    'Comida e bebida': [[], [], []],
+    'Preço': [[], [], []],
+    'Caixa e pagamento': [['money'], ['wait'], ['broken']],
+    'Chegada e estacionamento': [[], [], []],
+    'Zona de refeições': [[], ['broken'], []],
+    'Máquinas de venda': [['money'], ['closed'], []],
+    'Reembolsos e faturas': [['money'], ['money'], ['money']],
+    'Serviço Colibri Express': [['closed'], ['wait'], []],
+    'Zonas infantis': [['safety'], ['safety'], []],
+    'Produtos': [[], [], []],
   };
 
   // Severity 1 to 5, set by rules like a Text iQ topic model: the first rule that matches gives the level.
   // The rules are shown, word for word, on the Method page and next to every comment.
   var REGRAS = [
-    { id: 'R1', nivel: 5, nome: 'Safety or health risk', quando: 'The comment describes a risk to a person: a wet floor, broken play equipment, children left unsupervised.', teste: function (x) { return x.sinais.indexOf('safety') >= 0 && x.sentimento === 'negative'; } },
-    { id: 'R2', nivel: 4, nome: 'Formal complaint', quando: 'The comment is an entry in the official complaints book (Livro de Reclamações).', teste: function (x) { return x.canal === 'Complaints book'; } },
-    { id: 'R3', nivel: 4, nome: 'Money lost', quando: 'The customer was charged wrongly, lost money or is waiting for a refund or invoice.', teste: function (x) { return x.sinais.indexOf('money') >= 0 && x.sentimento === 'negative'; } },
-    { id: 'R4', nivel: 4, nome: 'Service not available', quando: 'Something the customer needed was closed or broken, with the lowest score (1 star or NPS 0–3).', teste: function (x) { return (x.sinais.indexOf('closed') >= 0 || x.sinais.indexOf('broken') >= 0) && x.muitoMau; } },
-    { id: 'R5', nivel: 3, nome: 'Clear problem, low score', quando: 'A concrete problem with a low score: 1–2 stars, NPS 0–6, or any complaint.', teste: function (x) { return x.sentimento === 'negative'; } },
-    { id: 'R6', nivel: 2, nome: 'Mixed experience', quando: 'A problem mentioned next to a middle score: 3 stars or NPS 7–8.', teste: function (x) { return x.sentimento === 'neutral'; } },
-    { id: 'R7', nivel: 1, nome: 'No problem', quando: 'Praise or a comment without a problem.', teste: function () { return true; } },
+    { id: 'R1', nivel: 5, nome: 'Risco para a segurança ou a saúde', quando: 'O comentário descreve um risco para uma pessoa: chão molhado, equipamento infantil partido, crianças sem vigilância.', teste: function (x) { return x.sinais.indexOf('safety') >= 0 && x.sentimento === 'negative'; } },
+    { id: 'R2', nivel: 4, nome: 'Reclamação formal', quando: 'O comentário é uma entrada no Livro de Reclamações oficial.', teste: function (x) { return x.canal === 'Livro de Reclamações'; } },
+    { id: 'R3', nivel: 4, nome: 'Perda de dinheiro', quando: 'O cliente foi mal cobrado, perdeu dinheiro ou está à espera de um reembolso ou de uma fatura.', teste: function (x) { return x.sinais.indexOf('money') >= 0 && x.sentimento === 'negative'; } },
+    { id: 'R4', nivel: 4, nome: 'Serviço indisponível', quando: 'Algo de que o cliente precisava estava fechado ou avariado, com a nota mais baixa (1 estrela ou NPS 0–3).', teste: function (x) { return (x.sinais.indexOf('closed') >= 0 || x.sinais.indexOf('broken') >= 0) && x.muitoMau; } },
+    { id: 'R5', nivel: 3, nome: 'Problema claro, nota baixa', quando: 'Um problema concreto com nota baixa: 1–2 estrelas, NPS 0–6 ou qualquer reclamação.', teste: function (x) { return x.sentimento === 'negative'; } },
+    { id: 'R6', nivel: 2, nome: 'Experiência mista', quando: 'Um problema referido com uma nota intermédia: 3 estrelas ou NPS 7–8.', teste: function (x) { return x.sentimento === 'neutral'; } },
+    { id: 'R7', nivel: 1, nome: 'Sem problema', quando: 'Elogio ou comentário sem problema.', teste: function () { return true; } },
   ];
   function classificar(x) {
     for (var i = 0; i < REGRAS.length; i++) if (REGRAS[i].teste(x)) { x.grav = REGRAS[i].nivel; x.regra = REGRAS[i].id; return; }
@@ -274,7 +274,7 @@
   function enriquecer(x, idx) {
     var elogio = x.sentimento === 'positive';
     x.jornada = JORNADA_DE[x.tema];
-    x.motivo = elogio ? MOTIVO_ELOGIO[idx] || 'Praise' : (MOTIVOS[x.tema] || [])[idx] || x.tema;
+    x.motivo = elogio ? MOTIVO_ELOGIO[idx] || 'Elogio' : (MOTIVOS[x.tema] || [])[idx] || x.tema;
     x.sinais = elogio ? [] : ((SINAIS[x.tema] || [])[idx] || []);
     x.muitoMau = x.estrelas === 1 || (x.nps != null && x.nps <= 3) || x.fonte === 'crm';
     classificar(x);
@@ -283,7 +283,7 @@
   // Google: add journey, reason and severity to the reviews already generated
   MENCOES.forEach(function (x) {
     var lista = x.sentimento === 'positive' ? ELOGIOS : TEXTOS[x.tema];
-    var idx = 0; for (var i = 0; i < lista.length; i++) if (lista[i][0] === x.texto) { idx = i; break; }
+    var idx = 0; for (var i = 0; i < lista.length; i++) if (lista[i][1] === x.texto) { idx = i; break; }
     enriquecer(x, idx);
   });
 
@@ -299,18 +299,18 @@
 
   // The other sources, in the same shape as the Google reviews
   var FONTES_360 = [
-    { id: 'google', nome: 'Google reviews', curto: 'Google', canais: ['Google'], metrica: 'Stars 1–5', publico: true, perfil: 'Public name only', fase: 'Pilot' },
-    { id: 'voc', nome: 'VoC survey (Qualtrics)', curto: 'VoC', canais: ['VoC survey'], metrica: 'NPS 0–10', publico: false, perfil: 'Age band, trip reason, how often they stop', fase: 'Pilot' },
-    { id: 'crm', nome: 'Complaints (CRM)', curto: 'CRM', canais: ['Complaints book', 'Email and phone'], metrica: '–', publico: false, perfil: 'Name and contact (personal data, not shown)', fase: 'Next' },
-    { id: 'meta', nome: 'Facebook and Instagram', curto: 'Social', canais: ['Facebook', 'Instagram'], metrica: 'Facebook: recommends yes or no. Instagram: comment only', publico: true, perfil: 'Public profile name only', fase: 'Next' },
+    { id: 'google', nome: 'Avaliações Google', curto: 'Google', canais: ['Google'], metrica: 'Estrelas 1–5', publico: true, perfil: 'Só o nome público', fase: 'Piloto' },
+    { id: 'voc', nome: 'Inquérito VoC (Qualtrics)', curto: 'VoC', canais: ['Inquérito VoC'], metrica: 'NPS 0–10', publico: false, perfil: 'Faixa etária, motivo da viagem e frequência', fase: 'Piloto' },
+    { id: 'crm', nome: 'Reclamações (CRM)', curto: 'CRM', canais: ['Livro de Reclamações', 'Email e telefone'], metrica: '–', publico: false, perfil: 'Nome e contacto (dados pessoais, não mostrados)', fase: 'A seguir' },
+    { id: 'meta', nome: 'Facebook e Instagram', curto: 'Redes sociais', canais: ['Facebook', 'Instagram'], metrica: 'Facebook: recomenda sim ou não. Instagram: só comentário', publico: true, perfil: 'Só o nome do perfil público', fase: 'A seguir' },
   ];
   // Topic weights differ by source, so the sources agree on some topics and not on others
   var PESO_FONTE = {
-    voc: { 'Restrooms': 10, 'Customer service': 18, 'Food and drinks': 16, 'Price': 22, 'Checkout and payment': 6, 'Arrival and parking': 6, 'Dining area': 7, 'Vending machines': 2, 'Refunds and invoicing': 2, 'Colibri Express service': 4, 'Kids areas': 3, 'Products': 4 },
-    crm: { 'Restrooms': 8, 'Customer service': 16, 'Food and drinks': 6, 'Price': 6, 'Checkout and payment': 20, 'Arrival and parking': 3, 'Dining area': 3, 'Vending machines': 6, 'Refunds and invoicing': 26, 'Colibri Express service': 3, 'Kids areas': 2, 'Products': 1 },
-    meta: { 'Restrooms': 18, 'Customer service': 16, 'Food and drinks': 14, 'Price': 18, 'Checkout and payment': 5, 'Arrival and parking': 8, 'Dining area': 6, 'Vending machines': 3, 'Refunds and invoicing': 2, 'Colibri Express service': 3, 'Kids areas': 4, 'Products': 3 },
+    voc: { 'Casas de banho': 10, 'Atendimento': 18, 'Comida e bebida': 16, 'Preço': 22, 'Caixa e pagamento': 6, 'Chegada e estacionamento': 6, 'Zona de refeições': 7, 'Máquinas de venda': 2, 'Reembolsos e faturas': 2, 'Serviço Colibri Express': 4, 'Zonas infantis': 3, 'Produtos': 4 },
+    crm: { 'Casas de banho': 8, 'Atendimento': 16, 'Comida e bebida': 6, 'Preço': 6, 'Caixa e pagamento': 20, 'Chegada e estacionamento': 3, 'Zona de refeições': 3, 'Máquinas de venda': 6, 'Reembolsos e faturas': 26, 'Serviço Colibri Express': 3, 'Zonas infantis': 2, 'Produtos': 1 },
+    meta: { 'Casas de banho': 18, 'Atendimento': 16, 'Comida e bebida': 14, 'Preço': 18, 'Caixa e pagamento': 5, 'Chegada e estacionamento': 8, 'Zona de refeições': 6, 'Máquinas de venda': 3, 'Reembolsos e faturas': 2, 'Serviço Colibri Express': 3, 'Zonas infantis': 4, 'Produtos': 3 },
   };
-  var IDADES = ['18–29', '30–44', '45–64', '65+'], VIAGENS = ['Work', 'Holiday', 'Family visit', 'Other'], FREQ = ['First time', 'A few times a year', 'Monthly', 'Weekly'];
+  var IDADES = ['18–29', '30–44', '45–64', '65+'], VIAGENS = ['Trabalho', 'Férias', 'Visita à família', 'Outro'], FREQ = ['Primeira vez', 'Algumas vezes por ano', 'Todos os meses', 'Todas as semanas'];
   var OUTRAS = [], nn = 0;
   function temaDe(fonte) { var nomes = Object.keys(PESO_FONTE[fonte]); return pick3(nomes, nomes.map(function (t) { return PESO_FONTE[fonte][t]; })); }
   for (var m3 = -12; m3 < 24; m3++) {
@@ -319,17 +319,17 @@
     Object.keys(porFonte).forEach(function (f) {
       for (var k = 0; k < porFonte[f]; k++) {
         var area = pick3(AREAS, AREA_PESOS), x = { fonte: f, m: m3, dia: 1 + Math.floor(r3() * (m3 === 23 ? 29 : 28)), area: area, nps: null, estrelas: null };
-        var surto = m3 >= 21 && area === 'Aveiras North' && r3() < 0.45;
+        var surto = m3 >= 21 && area === 'Aveiras Norte' && r3() < 0.45;
         if (f === 'voc') {
           // NPS slowly improves; Aveiras North restrooms show up here too, so the sources agree
           var s = pick3([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [3, 1, 2, 3, 3, 5, 7 - prog * 2, 11, 14, 22 + prog * 4, 29 + prog * 6]);
           if (surto) s = pick3([0, 2, 4, 6], [3, 3, 2, 2]);
-          x.nps = s; x.canal = 'VoC survey';
+          x.nps = s; x.canal = 'Inquérito VoC';
           x.sentimento = s <= 6 ? 'negative' : s <= 8 ? 'neutral' : 'positive';
           x.perfil = { idade: pick3(IDADES, [18, 34, 36, 12]), viagem: pick3(VIAGENS, [38, 30, 22, 10]), freq: pick3(FREQ, [14, 46, 26, 14]) };
           x.comComentario = r3() < 0.62;
         } else if (f === 'crm') {
-          x.canal = r3() < 0.55 ? 'Complaints book' : 'Email and phone'; x.sentimento = 'negative'; x.comComentario = true;
+          x.canal = r3() < 0.55 ? 'Livro de Reclamações' : 'Email e telefone'; x.sentimento = 'negative'; x.comComentario = true;
         } else {
           x.canal = r3() < 0.6 ? 'Facebook' : 'Instagram';
           x.sentimento = pick3(['negative', 'neutral', 'positive'], x.canal === 'Instagram' ? [28, 14, 58] : [44, 16, 40]);
@@ -339,18 +339,18 @@
           x.recomenda = x.canal === 'Facebook' && x.sentimento !== 'neutral' ? x.sentimento === 'positive' : null;
         }
         var idx3;
-        if (x.sentimento === 'positive') { idx3 = Math.floor(r3() * ELOGIOS.length); x.tema = TEMA_ELOGIO[idx3]; x.texto = ELOGIOS[idx3][0]; x.original = ELOGIOS[idx3][1]; }
-        else { x.tema = surto ? 'Restrooms' : temaDe(f); idx3 = Math.floor(r3() * TEXTOS[x.tema].length); x.texto = TEXTOS[x.tema][idx3][0]; x.original = TEXTOS[x.tema][idx3][1]; }
+        if (x.sentimento === 'positive') { idx3 = Math.floor(r3() * ELOGIOS.length); x.tema = TEMA_ELOGIO[idx3]; x.texto = ELOGIOS[idx3][1]; x.original = null; }
+        else { x.tema = surto ? 'Casas de banho' : temaDe(f); idx3 = Math.floor(r3() * TEXTOS[x.tema].length); x.texto = TEXTOS[x.tema][idx3][1]; x.original = null; }
         if (!x.comComentario) { x.texto = ''; x.original = null; }
         x.lingua = 'pt';
         x.id = { voc: 'VC-', crm: 'CR-', meta: 'SM-' }[f] + String(20000 + (nn++));
-        x.autor = f === 'crm' ? 'Customer ' + letra3() + '.' : f === 'voc' ? 'Respondent' : letra3() + '. ' + letra3() + '.';
+        x.autor = f === 'crm' ? 'Cliente ' + letra3() + '.' : f === 'voc' ? 'Inquirido' : letra3() + '. ' + letra3() + '.';
         // Replies: CRM always gets a written answer (legal deadline); Meta often; the VoC survey has no public reply
         var dias3 = Math.round((HOJE - new Date(2024, 11 + m3, x.dia)) / 864e5);
         if (f === 'voc') { x.respondido = false; x.semResposta = true; }
         else if (f === 'crm') { x.respondido = dias3 > 4 || r3() < 0.4; x.horas = 20 + r3() * 160; }
         else { x.respondido = r3() < 0.3 + prog * 0.35; x.horas = 2 + r3() * 40; }
-        x.estado = x.respondido ? (dias3 <= 12 ? 'Replied' : 'Closed') : (f === 'voc' ? 'Closed' : dias3 <= 30 ? 'In review' : 'Closed');
+        x.estado = x.respondido ? (dias3 <= 12 ? 'Respondido' : 'Fechado') : (f === 'voc' ? 'Fechado' : dias3 <= 30 ? 'Em análise' : 'Fechado');
         x.responsavel = AREA_INFO[area].gestor;
         enriquecer(x, idx3);
         if (!x.comComentario && x.sentimento !== 'positive') { x.sinais = []; classificar(x); }

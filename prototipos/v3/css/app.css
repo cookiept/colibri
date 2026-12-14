@@ -1785,7 +1785,7 @@ span.sf svg { width: 12px; height: 12px; fill: none; stroke: currentColor; strok
 .sf-par { display: inline-flex; }
 .sf-par .sf + .sf { margin-left: -6px; border-radius: 999px; background: #FFFFFF; box-shadow: 0 0 0 1.5px #FFFFFF; }
 .segmented button { white-space: nowrap; }
-.src-rows li { grid-template-columns: 30px 72px minmax(0, 1fr) auto !important; }
+.src-rows li { grid-template-columns: 30px 94px minmax(0, 1fr) auto !important; }
 .src-rows-lg li { grid-template-columns: 30px minmax(0, 1fr) 44px 104px !important; }
 .src-rows-lg .track { display: none; }
 .src-cell { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
@@ -1960,8 +1960,8 @@ span.sf svg { width: 12px; height: 12px; fill: none; stroke: currentColor; strok
 .sev-alert .k { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
 .sev-alert .k svg { width: 15px; height: 15px; fill: none; stroke: #9C2119; stroke-width: 2; stroke-linejoin: round; }
 .fb { min-width: 1080px; }
-.fb col.f-id { width: 98px; } .fb col.f-txt { width: auto; } .fb col.f-src { width: 126px; } .fb col.f-nota { width: 84px; }
-.fb col.f-area { width: 134px; } .fb col.f-tema { width: 92px; } .fb col.f-grav { width: 104px; } .fb col.f-est { width: 104px; } .fb col.f-when { width: 88px; }
+.fb col.f-id { width: 92px; } .fb col.f-txt { width: auto; } .fb col.f-src { width: 118px; } .fb col.f-nota { width: 108px; }
+.fb col.f-area { width: 134px; } .fb col.f-tema { width: 124px; } .fb col.f-grav { width: 104px; } .fb col.f-est { width: 104px; } .fb col.f-when { width: 98px; }
 .fb .src-cell span { overflow: hidden; text-overflow: ellipsis; }
 
 /* Drawer */
@@ -2161,3 +2161,4 @@ span.sf svg { width: 12px; height: 12px; fill: none; stroke: currentColor; strok
 
 /* v4.69: an open dropdown inside a card is no longer cut by the card's rounded edge */
 :is(.panel, .pcard, .store-card):has(.dd.open) { overflow: visible; position: relative; z-index: 6; }
+.select.pill.dd-btn { max-width: 270px; }

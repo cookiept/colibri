@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.72): site todo em português de Portugal (páginas, gráficos, dados de exemplo, modelos de resposta e PowerPoint), números e datas no formato português; links antigos das lojas em inglês continuam a abrir; corrigido o painel lateral dos comentários, que deixara de abrir desde a v4.57.
 - v3 (v4.71): Priorities abre nos últimos 3 meses (precisa de tendência); Overview e restantes páginas abrem em All time. Um período escolhido passa para as outras páginas; o × volta ao default de cada página.
 - v3 (v4.70): Period sem filtro por defeito ("All time", todo o histórico). Escolher um período ou datas passa a ser filtro aplicado (verde com ×). Texto da página Method atualizado.
 - v3 (v4.69): menus abertos dentro de um cartão (ex.: Topic) já não ficam cortados pela borda do cartão.
