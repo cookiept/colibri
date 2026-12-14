@@ -523,8 +523,12 @@
     $$('.scd-dist .bar i').forEach(function (i, n) { if (a.bars[n] != null && i.animate) i.animate([{ width: a.bars[n] }, { width: i.style.width }], { duration: DUR, easing: 'cubic-bezier(.65, 0, .35, 1)' }); });
     $$('.scd-title, .scd-comp, .profile').forEach(function (e) { if (e.animate) e.animate([{ opacity: 0, transform: 'translateY(3px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' }); });
   }
+  // Default period per page: no filter (All time) everywhere, except Priorities, which ranks what to act on now
+  // and needs a period to compare with. Once a period is chosen, it carries across pages.
+  function periodoPadrao(p) { return p === 'priorities' ? 3 : SEM_COMP; }
   function render() {
     var r = rota();
+    if (!st.periodoEscolhido) st.periodo = periodoPadrao(r.p);
     // Old links: Alerts are now the severity 4–5 filter on Feedback
     if (r.velha) { if (r.velha === 'alerts') st.fb = Object.assign({}, st.fb, { grav: '45' }); history.replaceState(null, '', '#/' + r.p + (r.arg ? '/' + slug(r.arg) : '')); }
     var chave = r.p + '/' + (r.arg || '');
@@ -585,7 +589,7 @@
     // No period filter by default: the whole history. Choosing a period or dates narrows the data, and the pill shows it is set
     var per = [[SEM_COMP, 'All time'], [1, 'Last month'], [3, 'Last 3 months'], [6, 'Last 6 months'], [12, 'Last 12 months'], [DATAS, 'Custom dates']];
     return '<div class="head-actions">' +
-      '<label class="sr" for="pf-periodo">Period</label><select class="select pill" id="pf-periodo" data-padrao="' + SEM_COMP + '" data-pref="Period">' + per.map(function (p) { return '<option value="' + p[0] + '"' + (p[0] === st.periodo ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select>' +
+      '<label class="sr" for="pf-periodo">Period</label><select class="select pill" id="pf-periodo" data-padrao="' + periodoPadrao(rota().p) + '" data-pref="Period">' + per.map(function (p) { return '<option value="' + p[0] + '"' + (p[0] === st.periodo ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select>' +
       (st.periodo === DATAS ? '<span class="datas' + (datasEntrar ? ' entrar' : '') + '" role="group" aria-label="Custom dates"><label class="sr" for="pf-de">From</label><input type="date" class="input pill" id="pf-de" min="' + DATA_MIN + '" max="' + DATA_MAX + '" value="' + st.datas.de + '"><span class="datas-sep" aria-hidden="true">–</span><label class="sr" for="pf-ate">To</label><input type="date" class="input pill" id="pf-ate" min="' + DATA_MIN + '" max="' + DATA_MAX + '" value="' + st.datas.ate + '"></span>' : '') +
       (o.area ? '<label class="sr" for="pf-area">Store</label><select class="select pill" id="pf-area" data-busca="Search store" data-pref="Store"><option value="">All</option>' + D.AREAS.map(function (a) { return '<option' + (a === st.area ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select>' : '') +
       (o.exportar ? '<span class="head-sep" aria-hidden="true"></span>' : '') +
@@ -599,7 +603,7 @@
     if (ds) ds.addEventListener('animationend', function () { ds.classList.remove('entrar'); }, { once: true });
     if ($('pf-periodo')) $('pf-periodo').onchange = function (e) {
       var v = +e.target.value, aberto = document.querySelector('.datas');
-      function ir() { st.periodo = v; datasEntrar = v === DATAS; render(); }
+      function ir() { st.periodo = v; st.periodoEscolhido = v !== periodoPadrao(rota().p); datasEntrar = v === DATAS; render(); }
       // Leaving "Custom dates": the fields slide out first, then the page updates
       if (aberto && v !== DATAS && !REDUZ) { aberto.classList.remove('entrar'); aberto.classList.add('sair'); setTimeout(ir, 200); }
       else ir();

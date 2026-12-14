@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.71): Priorities abre nos últimos 3 meses (precisa de tendência); Overview e restantes páginas abrem em All time. Um período escolhido passa para as outras páginas; o × volta ao default de cada página.
 - v3 (v4.70): Period sem filtro por defeito ("All time", todo o histórico). Escolher um período ou datas passa a ser filtro aplicado (verde com ×). Texto da página Method atualizado.
 - v3 (v4.69): menus abertos dentro de um cartão (ex.: Topic) já não ficam cortados pela borda do cartão.
 - v3 (v4.68): vista Topic explica-se sozinha: "Worse/Better" no eixo, coluna "Gap" e valores em "N pts" (negrito a partir de 25) em vez de "Disagree".
