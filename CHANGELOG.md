@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.78): colibri volta à asa em oito, com as costas preenchidas; corpo a pairar mais depressa; texto do carregamento só para leitores de ecrã.
 - v3 (v4.77): colibri do carregamento com as asas em borrão (como o olho vê um colibri real) e costas preenchidas, sem vazio no corpo quando as asas batem.
 - v3 (v4.76): colibri do carregamento mais realista (batimento rápido em oito com rasto desfocado, corpo a pairar com a cabeça estável, cauda a mexer e um recuo rápido de vez em quando); no mapa, a loja selecionada mostra também a classificação.
 - v3 (v4.75): no mapa das lojas o nome das vizinhas aparece sempre e a classificação só ao passar o rato.
