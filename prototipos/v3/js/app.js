@@ -1605,7 +1605,7 @@
     pos.forEach(function (o) {
       if (o.p.atual) return;
       var q = px_(o.ll), lado = Math.abs(q.x - ca.x) < 30 ? (ca.x > W * 0.6 ? 'esq' : 'dir') : (q.x > ca.x ? 'dir' : 'esq');
-      var html = '<span class="lf-pin" data-vg="' + esc(o.p.area) + '" data-ir="#/stores/' + slug(o.p.loja) + '" title="Abrir ' + esc(o.p.loja) + '"></span><a class="vg-lbl mini ' + lado + '" href="#/stores/' + slug(o.p.loja) + '" data-vg="' + esc(o.p.area) + '" title="' + esc(o.p.loja) + '" aria-label="Abrir ' + esc(o.p.loja) + ', ' + (o.p.r == null ? 'sem classificação' : nf(o.p.r, 1) + ' estrelas') + '"><span class="rt tnum">' + rtVia(o.p) + '</span><span class="nm">' + esc(o.p.area) + '</span></a>';
+      var html = '<span class="lf-pin" data-vg="' + esc(o.p.area) + '" data-ir="#/stores/' + slug(o.p.loja) + '" title="Abrir ' + esc(o.p.loja) + '"></span><a class="vg-lbl mini ' + lado + '" href="#/stores/' + slug(o.p.loja) + '" data-vg="' + esc(o.p.area) + '" title="' + esc(o.p.loja) + '" aria-label="Abrir ' + esc(o.p.loja) + ', ' + (o.p.r == null ? 'sem classificação' : nf(o.p.r, 1) + ' estrelas') + '"><span class="nm">' + esc(o.p.area) + '</span><span class="rt tnum">' + rtVia(o.p) + '</span></a>';
       L.marker(o.ll, { icon: L.divIcon({ className: 'lf-loja', html: html, iconSize: [0, 0], iconAnchor: [0, 0] }), keyboard: false }).addTo(LF.grupo);
     });
     var ladoA = ca.x > W * 0.62 ? 'esq' : 'dir';
