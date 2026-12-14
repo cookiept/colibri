@@ -1610,7 +1610,7 @@
     });
     var ladoA = ca.x > W * 0.62 ? 'esq' : 'dir';
     var mk_ = L.marker(de || atual.ll, { zIndexOffset: 1000, keyboard: false, interactive: false, icon: L.divIcon({ className: 'lf-loja lf-atual', iconSize: [0, 0], iconAnchor: [0, 0],
-      html: '<span class="lf-halo"></span><span class="lf-pin atual"></span><span class="vg-lbl atual mini ' + ladoA + '"><span class="nm">' + esc(nome) + '</span></span>' }) }).addTo(LF.grupo);
+      html: '<span class="lf-halo"></span><span class="lf-pin atual"></span><span class="vg-lbl atual mini ' + ladoA + '"><span class="nm">' + esc(nome) + '</span><span class="rt tnum">' + rtVia(atual.p) + '</span></span>' }) }).addTo(LF.grupo);
     LF.atual = mk_;
     if (mexer) {
       // Slide the highlight along the motorway from the old store to the new one, while the map glides

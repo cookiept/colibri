@@ -576,13 +576,42 @@ svg { flex: none; }
 .loader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #FFFFFF; opacity: 0; animation: loader-show .25s ease .3s forwards; }
 .loader.saindo { animation: none; opacity: 0 !important; transition: opacity .3s ease; pointer-events: none; }
 .loader-in { display: flex; flex-direction: column; align-items: center; gap: 18px; }
-.bird { width: 132px; height: auto; fill: var(--colibri); overflow: visible; animation: bird-hover 1.3s ease-in-out infinite alternate; }
-.bird .wing { stroke: var(--colibri); stroke-width: 4; stroke-linejoin: round; transform-box: view-box; transform-origin: 470px 235px; animation: bird-flap .15s ease-in-out infinite alternate; }
+.bird { width: 132px; height: auto; fill: var(--colibri); overflow: visible; }
+/* Hummingbird hover (v4.76): the wings beat in a fast figure-of-eight (forward stroke flat, back stroke flipped),
+   two blurred copies trail behind as motion blur, the body pitches around the head (which stays steady),
+   bobs on two out-of-step rhythms, the tail flicks, and every few seconds it darts back and returns. */
+.bird .b-voo, .bird .b-paira, .bird .b-inclina, .bird .b-cauda, .bird .wing { transform-box: view-box; }
+.bird .b-voo { animation: bird-dart 5.6s cubic-bezier(.3, 0, .2, 1) infinite; }
+.bird .b-paira { animation: bird-bob 1.1s ease-in-out infinite alternate, bird-sway 1.7s ease-in-out infinite alternate; }
+.bird .b-inclina { transform-origin: 480px 192px; animation: bird-pitch 2.3s ease-in-out infinite alternate; }
+.bird .b-cauda { transform-origin: 372px 430px; animation: bird-tail 0.9s ease-in-out infinite alternate; }
+.bird .wing { transform-origin: 468px 236px; animation: bird-wing .1s linear infinite; }
+.bird .w-main { opacity: .92; }
+.bird .w-rasto { opacity: .32; }
+.bird .w-r1 { animation-delay: -.02s; }
+.bird .w-r2 { animation-delay: -.04s; opacity: .18; }
 .loader p { font-size: 14px; color: var(--muted); }
 @keyframes loader-show { to { opacity: 1; } }
-@keyframes bird-flap { from { transform: rotate(6deg); } to { transform: rotate(-40deg) scaleY(.45); } }
-@keyframes bird-hover { from { transform: translateY(-5px); } to { transform: translateY(5px); } }
-@media (prefers-reduced-motion: reduce) { .loader:not(.saindo) { opacity: 1 !important; } }
+@keyframes bird-wing {
+  0% { transform: rotate(14deg) scale(1, 1); }
+  22% { transform: rotate(-8deg) scale(.96, .55); }
+  45% { transform: rotate(-34deg) scale(.9, .08); }
+  55% { transform: rotate(-40deg) scale(.9, -.22); }
+  78% { transform: rotate(-12deg) scale(.95, .35); }
+  100% { transform: rotate(14deg) scale(1, 1); }
+}
+@keyframes bird-bob { from { transform: translateY(-26px); } to { transform: translateY(22px); } }
+@keyframes bird-sway { from { translate: -10px 0; } to { translate: 12px 0; } }
+@keyframes bird-pitch { from { transform: rotate(-4deg); } to { transform: rotate(3deg); } }
+@keyframes bird-tail { from { transform: rotate(-4deg); } to { transform: rotate(3deg); } }
+@keyframes bird-dart {
+  0%, 52% { transform: translate(0, 0) rotate(0deg); }
+  58% { transform: translate(-70px, 14px) rotate(-6deg); }
+  70% { transform: translate(-70px, 14px) rotate(-3deg); }
+  77% { transform: translate(18px, -10px) rotate(3deg); }
+  84%, 100% { transform: translate(0, 0) rotate(0deg); }
+}
+@media (prefers-reduced-motion: reduce) { .loader:not(.saindo) { opacity: 1 !important; } .bird .b-voo, .bird .b-paira, .bird .b-inclina, .bird .b-cauda, .bird .wing { animation: none; } .bird .w-rasto { display: none; } }
 @media print { .loader { display: none !important; } }
 
 /* ===================== Movimento ===================== */
@@ -2253,3 +2282,6 @@ span.sf svg { width: 12px; height: 12px; fill: none; stroke: currentColor; strok
 .cal-foot .btn:disabled { opacity: .4; cursor: default; }
 @media (max-width: 560px) { .cal { position: fixed; left: 12px !important; right: 12px; top: auto; bottom: 12px; width: auto; } }
 .page-head.cover:has(.cal), .page-head:has(.cal), .fbar:has(.cal) { position: relative; z-index: 30; }
+.lf-loja .vg-lbl.atual.mini { gap: 6px; }
+.lf-loja .vg-lbl.atual.mini .rt { color: rgba(255, 255, 255, .9); }
+.lf-loja .vg-lbl.atual.mini .rt i { color: #F5B83D; }

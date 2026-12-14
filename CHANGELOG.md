@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.76): colibri do carregamento mais realista (batimento rápido em oito com rasto desfocado, corpo a pairar com a cabeça estável, cauda a mexer e um recuo rápido de vez em quando); no mapa, a loja selecionada mostra também a classificação.
 - v3 (v4.75): no mapa das lojas o nome das vizinhas aparece sempre e a classificação só ao passar o rato.
 - v3 (v4.74): calendário das Datas à escolha próprio (português, semana a começar à segunda, intervalo marcado a verde, Aplicar e Cancelar), em vez do calendário do browser.
 - v3 (v4.73): Prioridades abre em Todo o histórico (a tendência compara os últimos 3 meses com os 3 anteriores); prioridade Alta/Média/Baixa com barras em vez de Atuar já/Vigiar/Acompanhar; barra de filtros igual em Prioridades, Comentários e Lojas (Momento e Gravidade passam a filtros); Datas à escolha dentro do filtro de período; comentários abertos fora da página Comentários abrem lá; Comentários abre só com Crítica aberta; mapa das lojas com etiquetas pequenas; linha da jornada corrigida.
