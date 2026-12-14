@@ -379,13 +379,20 @@
     local: [['sev', 'Gravidade', 30], ['inc', 'Incidência', 30], ['ten', 'Tendência', 25], ['con', 'Consistência', 15]],
   };
   var SUAVE = 2; // small numbers are pulled towards the reference: 2 comments added on both sides
-  var NIVEIS = { act: 'Atuar já', watch: 'Vigiar', ok: 'Acompanhar' };
+  var NIVEIS = { act: 'Alta', watch: 'Média', ok: 'Baixa' }; // priority, as in Jira or ServiceNow: 70 or more, 45 to 69, under 45
   var cachePrio = {};
   function prioridades(nivel, j, soLoja) {
     var chave = nivel + '|' + j.d0 + '|' + j.d1 + '|' + (soLoja || '');
     if (cachePrio[chave]) return cachePrio[chave];
     var cur = filtrarF(j.d0, j.d1, '', problema), prev = filtrarF(j.p0, j.p1, '', problema);
     var semAntes = semComparacao(j) || !prev.length;
+    // With no period chosen there is nothing before to compare with, so the trend always reads the last 3 months against the 3 before
+    var tj = null;
+    if (semAntes) {
+      var z0 = diaN(mesDe(21)), z1 = diaN(mesDe(24)) - 1, y0 = diaN(mesDe(18));
+      tj = { d0: Math.max(z0, j.d0), d1: Math.min(z1, j.d1), p0: y0, p1: z0 - 1 };
+      if (tj.d0 > tj.d1 || j.d0 > y0) tj = null;
+    }
     var txAll = txPeriodo(D.AREAS, j.d0, j.d1), txAllP = txPeriodo(D.AREAS, j.p0, j.p1);
     var temas = Object.keys(D.MOTIVOS), incTema = {};
     temas.forEach(function (t) { incTema[t] = cur.filter(function (x) { return x.tema === t; }).length / txAll * 1e5; });
@@ -396,6 +403,12 @@
       var sev = soma(c, function (x) { return x.grav; }) / n;
       var inc = n / tx * 1e5, esperado = ref * tx / 1e5, ratio = (n + SUAVE) / (esperado + SUAVE);
       var ten = semAntes ? null : (n + SUAVE) / ((txp ? p.length * tx / txp : 0) + SUAVE) - 1;
+      if (tj) {
+        var dentro = function (x, a, b) { var d = diaDe(x); return d >= a && d <= b; };
+        var as = area ? [area] : D.AREAS, n3 = c.filter(function (x) { return dentro(x, tj.d0, tj.d1); }).length;
+        var p3 = c.filter(function (x) { return dentro(x, tj.p0, tj.p1); }).length, t3 = txPeriodo(as, tj.d0, tj.d1), tp3 = txPeriodo(as, tj.p0, tj.p1);
+        ten = (n3 + SUAVE) / ((tp3 ? p3 * t3 / tp3 : 0) + SUAVE) - 1;
+      }
       var porF = {}; c.forEach(function (x) { porF[x.fonte] = (porF[x.fonte] || 0) + 1; });
       // A source agrees when the topic takes at least its fair share (1 in 12) of that source's problems; at a store, when it appears at all
       var fontes = ORDEM_FONTE.filter(function (f) {
@@ -443,7 +456,10 @@
       .filter(function (r) { return r.v > 0 && txt[r.k]; }).sort(function (p, q) { return q.v - p.v; }).slice(0, max || 3)
       .map(function (r) { return txt[r.k]; });
   }
-  function nivelTag(n) { return '<span class="lvl lvl-' + n + '">' + NIVEIS[n] + '</span>'; }
+  // Priority as signal bars and a word (Linear-style): no coloured pill, only "Alta" is red
+  function nivelTag(n) {
+    return '<span class="plv plv-' + n + '" title="Prioridade ' + NIVEIS[n].toLowerCase() + '"><svg class="prio-ic" viewBox="0 0 14 14" aria-hidden="true"><rect x="1" y="8.5" width="3" height="4.5" rx="1"/><rect x="5.5" y="5" width="3" height="8" rx="1"/><rect x="10" y="1.5" width="3" height="11.5" rx="1"/></svg>' + NIVEIS[n] + '</span>';
+  }
   function iconeTema(nome) { var t = tema(nome); return '<span class="ic-circle t-' + (t ? t.icone : 'estrela') + '" aria-hidden="true">' + ic(t ? t.icone : 'estrela') + '</span>'; }
   function curtoTema(nome) { var t = tema(nome); return t ? t.curto : nome; }
 
@@ -530,7 +546,7 @@
   }
   // Default period per page: no filter (All time) everywhere, except Priorities, which ranks what to act on now
   // and needs a period to compare with. Once a period is chosen, it carries across pages.
-  function periodoPadrao(p) { return p === 'priorities' ? 3 : SEM_COMP; }
+  function periodoPadrao() { return SEM_COMP; }
   function render() {
     var r = rota();
     if (!st.periodoEscolhido) st.periodo = periodoPadrao(r.p);
@@ -589,18 +605,37 @@
   // ======================================================================
 
   // Filtros no cabeçalho de cada página (pílulas)
-  function filtros(o) {
+  function campoData(id, rot, v) {
+    // The date reads in Portuguese ("23 nov 2026") whatever the browser's language; the native calendar sits on top, invisible
+    return '<label class="data-campo"><span class="sr">' + rot + '</span><span class="data-txt tnum" aria-hidden="true">' + diaTxt(lerData(v), true) + '</span>' +
+      '<input type="date" class="data-in" id="' + id + '" min="' + DATA_MIN + '" max="' + DATA_MAX + '" value="' + v + '"></label>';
+  }
+  // Global filters (period, store): the same pills in every page's filter bar
+  function filtrosBase(o) {
     o = o || {};
     // No period filter by default: the whole history. Choosing a period or dates narrows the data, and the pill shows it is set
     var per = [[SEM_COMP, 'Todo o histórico'], [1, 'Último mês'], [3, 'Últimos 3 meses'], [6, 'Últimos 6 meses'], [12, 'Últimos 12 meses'], [DATAS, 'Datas à escolha']];
-    return '<div class="head-actions">' +
+    var comDatas = st.periodo === DATAS;
+    // With "Datas à escolha" the dates sit inside the same applied chip as the period, as in Stripe or Google Analytics
+    return '<span class="per-grupo' + (comDatas ? ' com-datas' : '') + '">' +
       '<label class="sr" for="pf-periodo">Período</label><select class="select pill" id="pf-periodo" data-padrao="' + periodoPadrao(rota().p) + '" data-pref="Período">' + per.map(function (p) { return '<option value="' + p[0] + '"' + (p[0] === st.periodo ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select>' +
-      (st.periodo === DATAS ? '<span class="datas' + (datasEntrar ? ' entrar' : '') + '" role="group" aria-label="Datas à escolha"><label class="sr" for="pf-de">De</label><input type="date" class="input pill" id="pf-de" min="' + DATA_MIN + '" max="' + DATA_MAX + '" value="' + st.datas.de + '"><span class="datas-sep" aria-hidden="true">–</span><label class="sr" for="pf-ate">Até</label><input type="date" class="input pill" id="pf-ate" min="' + DATA_MIN + '" max="' + DATA_MAX + '" value="' + st.datas.ate + '"></span>' : '') +
-      (o.area ? '<label class="sr" for="pf-area">Loja</label><select class="select pill" id="pf-area" data-busca="Procurar loja" data-pref="Loja"><option value="">Todas</option>' + D.AREAS.map(function (a) { return '<option' + (a === st.area ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select>' : '') +
-      (o.exportar ? '<span class="head-sep" aria-hidden="true"></span>' : '') +
-      (o.exportar ? '<button type="button" class="btn btn-dark pill" id="pf-exportar">' + ic('exportar') + 'Exportar para PowerPoint</button>' : '') +
+      (comDatas ? '<span class="datas' + (datasEntrar ? ' entrar' : '') + '" role="group" aria-label="Datas à escolha">' + campoData('pf-de', 'De', st.datas.de) + '<span class="datas-sep" aria-hidden="true">–</span>' + campoData('pf-ate', 'Até', st.datas.ate) + '</span>' : '') +
+      '</span>' +
+      (o.area ? '<label class="sr" for="pf-area">Loja</label><select class="select pill" id="pf-area" data-busca="Procurar loja" data-pref="Loja"><option value="">Todas</option>' + D.AREAS.map(function (a) { return '<option' + (a === st.area ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select>' : '');
+  }
+  function filtros(o) {
+    o = o || {};
+    return '<div class="head-actions">' + filtrosBase(o) +
+      (o.exportar ? '<span class="head-sep" aria-hidden="true"></span><button type="button" class="btn btn-dark pill" id="pf-exportar">' + ic('exportar') + 'Exportar para PowerPoint</button>' : '') +
       '</div>';
   }
+  // Filter bar of a list page: global filters first, then the page's own, then "Limpar filtros" once anything is applied
+  function barraFiltros(antes, proprios, limpo) {
+    return '<div class="fbar" role="group" aria-label="Filtros">' + (antes || '') + filtrosBase({ area: true }) + (proprios || '') +
+      '<button type="button" class="link fbar-limpar" id="fbar-limpar"' + (limpo ? ' hidden' : '') + '>Limpar filtros</button></div>';
+  }
+  function globaisLimpos() { return !st.periodoEscolhido && !st.area; }
+  function limparGlobais() { st.periodo = periodoPadrao(); st.periodoEscolhido = false; st.area = ''; }
   var datasEntrar = false; // the date fields slide in only right after "Custom dates" is picked
   function ligarFiltros() {
     datasEntrar = false;
@@ -908,28 +943,23 @@
     var local = !!st.area || p.nivel === 'local';
     var todos = local ? prioridades('local', j, st.area || null) : prioridades('global', j);
     var lista = todos.filter(function (it) { return !p.jornada || D.MOTIVOS[it.tema] && JORNADA_DE(it.tema) === p.jornada; });
-    // Journey strip: problem comments at each moment of the trip, coloured by the most urgent topic there
     var probs = filtrarF(j.d0, j.d1, undefined, problema);
-    var jorn = D.JORNADA.map(function (jn) {
+    // The moment of the stop is a filter like the others; each option says how many problem comments it holds
+    var momento = '<label class="sr" for="pf-momento">Momento da paragem</label><select class="select pill" id="pf-momento" data-pref="Momento"><option value="">Todos</option>' + D.JORNADA.map(function (jn) {
       var n = probs.filter(function (x) { return x.jornada === jn.id; }).length;
-      var pior = todos.filter(function (it) { return JORNADA_DE(it.tema) === jn.id; })[0];
-      return { j: jn, n: n, nivel: pior ? pior.nivel : 'ok' };
-    });
-    var tot = Math.max(1, soma(jorn, function (x) { return x.n; }));
-    var h = '<div class="page-head"><div><h1>Prioridades</h1><p class="meta">' + esc(areaTxt()) + ' · ' + periodoTxt(j) + ' · <b class="tnum">' + nf(probs.length) + '</b> comentários com problema (gravidade 3 a 5) de todas as fontes</p></div>' + filtros({ area: true }) + '</div>' +
-      '<section class="jornada" aria-label="Jornada do cliente"><p class="j-title">Em que momento da paragem</p><ol>' + jorn.map(function (x) {
-        var on = p.jornada === x.j.id;
-        return '<li><button type="button" class="j-step' + (on ? ' on' : '') + '" data-jornada="' + x.j.id + '" aria-pressed="' + on + '"><span class="j-dot lvl-' + x.nivel + '" aria-hidden="true"></span><span class="j-n">' + esc(x.j.nome) + '</span><b class="tnum">' + nf(x.n) + '</b><span class="j-p tnum">' + nf(x.n / tot * 100) + '% dos problemas</span></button></li>';
-      }).join('') + '</ol>' + (p.jornada ? '<button type="button" class="link j-clear" data-jornada="">Ver a jornada toda</button>' : '') + '</section>' +
-      '<div class="toolbar pr-toolbar">' + (st.area ? '<p class="pr-lvl-note">Temas em <b>' + esc(st.area) + '</b>, comparados com o mesmo tema em toda a Colibri</p>' :
+      return '<option value="' + jn.id + '"' + (p.jornada === jn.id ? ' selected' : '') + '>' + esc(jn.nome) + ' (' + nf(n) + ')</option>';
+    }).join('') + '</select>';
+    var h = '<div class="page-head"><div><h1>Prioridades</h1><p class="meta">' + esc(areaTxt()) + ' · ' + periodoTxt(j) + ' · <b class="tnum">' + nf(probs.length) + '</b> comentários com problema (gravidade 3 a 5) de todas as fontes</p></div></div>' +
+      barraFiltros('', momento, globaisLimpos() && !p.jornada) +
+      '<div class="toolbar pr-toolbar"><p class="tb-count"><b class="tnum">' + nf(lista.length) + '</b> ' + (lista.length === 1 ? 'tema' : 'temas') + (p.jornada ? ' em ' + esc(JORN[p.jornada].nome.toLowerCase()) : '') + '</p>' +
+      (st.area ? '<p class="pr-lvl-note">Temas em <b>' + esc(st.area) + '</b>, comparados com o mesmo tema em toda a Colibri</p>' :
         ctlSwitch('Âmbito', 'data-pnivel', local ? 'local' : 'global', [['global', 'Toda a rede'], ['local', 'Por loja']])) +
-      '<span class="spacer"></span><span class="pr-key">' + ['act', 'watch', 'ok'].map(function (n) { return nivelTag(n) + '<span>' + (n === 'act' ? '70 ou mais' : n === 'watch' ? '45 a 69' : 'menos de 45') + '</span>'; }).join('') + '</span>' +
-      '<a class="link" href="#/method">Como é calculada a pontuação' + ic('seta') + '</a></div>';
+      '<span class="spacer"></span><a class="link" href="#/method">Como é calculada a prioridade' + ic('seta') + '</a></div>';
     var cols = (local ? PESOS.local : PESOS.global);
     var vis = Math.max(15, p.mais || 0);
     var iAberto = -1; lista.forEach(function (it, i) { if (it.id === p.aberto) iAberto = i; });
     if (iAberto >= vis) vis = iAberto + 1;
-    h += '<section class="panel"><div class="tbl-wrap"><table class="tbl prio"><thead><tr><th class="num">#</th><th>Tema</th>' + (local && !st.area ? '<th>Loja</th>' : '') + '<th>Nível</th><th class="num">Pontuação</th>' +
+    h += '<section class="panel"><div class="tbl-wrap"><table class="tbl prio"><thead><tr><th class="num">#</th><th>Tema</th>' + (local && !st.area ? '<th>Loja</th>' : '') + '<th title="Alta: 70 ou mais · Média: 45 a 69 · Baixa: menos de 45">Prioridade</th><th class="num">Pontuação</th>' +
       cols.map(function (c) { return '<th class="cr-h" title="' + c[2] + ' pontos">' + c[1] + '<small>' + c[2] + ' pts</small></th>'; }).join('') + '<th aria-label="Abrir"></th></tr></thead><tbody>';
     var nc = 5 + cols.length + (local && !st.area ? 1 : 0);
     if (!lista.length) h += '<tr><td colspan="' + nc + '">' + vazio('Nada para ordenar', 'Nenhum tema tem três ou mais comentários com problema ' + (st.area ? 'em ' + esc(st.area) + ' ' : '') + 'em ' + periodoTxt(j) + '. Escolha um período mais longo.', '') + '</td></tr>';
@@ -994,14 +1024,17 @@
 
   function ligarPrio() {
     var p = st.prio;
-    $$('[data-jornada]').forEach(function (b) { b.onclick = function () { p.jornada = p.jornada === b.dataset.jornada ? '' : b.dataset.jornada; p.aberto = null; render(); }; });
+    if ($('pf-momento')) $('pf-momento').onchange = function (e) { p.jornada = e.target.value; p.aberto = null; p.mais = 0; render(); };
+    if ($('fbar-limpar')) $('fbar-limpar').onclick = function () { limparGlobais(); p.jornada = ''; p.aberto = null; render(); };
     $$('[data-pnivel]').forEach(function (b) { b.onclick = function () { p.nivel = b.dataset.pnivel; p.aberto = null; p.mais = 0; render(); }; });
     if ($('pr-mais')) $('pr-mais').onclick = function () { p.mais = Math.max(15, p.mais || 0) + 15; render(); };
     $$('tr[data-pid]').forEach(function (tr) {
       var go = function () { p.aberto = p.aberto === tr.dataset.pid ? null : tr.dataset.pid; p.motivo = ''; var y = window.scrollY; render(); window.scrollTo(0, y); var n = document.querySelector('tr[data-pid="' + CSS.escape(tr.dataset.pid) + '"]'); if (n) n.focus({ preventScroll: true }); };
       tr.onclick = go; tr.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
     });
-    $$('.pr-com [data-abrir]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); abrirGaveta(b.dataset.abrir); }; });
+    $$('.pr-com [data-abrir]').forEach(function (b) {
+      b.onclick = function (e) { e.stopPropagation(); var a = (p.aberto || '').split('|'); if (a[0]) st.area = a[0]; irComentario(b.dataset.abrir, { tema: a[1], grav: '3+' }); };
+    });
     $$('.pr-detail [data-motivo]').forEach(function (b) {
       b.onclick = function (e) { e.stopPropagation(); p.motivo = p.motivo === b.dataset.motivo ? '' : b.dataset.motivo; var y = window.scrollY; render(); window.scrollTo(0, y); };
     });
@@ -1013,8 +1046,18 @@
   // ======================================================================
   // FEEDBACK: every comment from every source, with severity 1–5 set by rules (alerts are severity 4–5)
   // ======================================================================
-  var GRAVS = [['', 'Qualquer gravidade'], ['45', 'Alertas · gravidade 4–5'], ['3+', 'Gravidade 3 a 5'], ['5', '5 · Crítica'], ['4', '4 · Alta'], ['3', '3 · Média'], ['2', '2 · Baixa'], ['1', '1 · Nenhuma']];
+  var GRAVS = [['', 'Todas'], ['45', 'Alertas (4 e 5)'], ['3+', '3 a 5'], ['5', '5 · Crítica'], ['4', '4 · Alta'], ['3', '3 · Média'], ['2', '2 · Baixa'], ['1', '1 · Nenhuma']];
   function passaGrav(g, v) { return !v || (v === '45' ? g >= 4 : v === '3+' ? g >= 3 : g === +v); }
+  // A comment clicked anywhere outside Comentários opens there, in its list, with its panel open
+  function irComentario(id, f) {
+    var x = POR_ID[id]; if (!x) return;
+    st.fb = Object.assign({ q: '', fonte: '', grav: '', tema: '', resp: '', agrupar: st.fb.agrupar }, f || {});
+    focoAntes = null; st.drawer = id; fbFoco = id;
+    var g = gruposFb([x]).filter(function (y) { return y.itens.length; })[0];
+    if (g) st.abertos['fb:' + st.fb.agrupar + ':' + g.id] = true;
+    if (location.hash === '#/feedback') render(); else location.hash = '#/feedback';
+  }
+  var fbFoco = null;
   function irFeedback(f) {
     st.fb = Object.assign({ q: '', fonte: '', grav: '', tema: '', resp: '', agrupar: st.fb.agrupar }, f || {});
     if (location.hash === '#/feedback') render(); else location.hash = '#/feedback';
@@ -1025,19 +1068,19 @@
     var semTexto = filtrarF(j.d0, j.d1, undefined, function (x) { return !x.texto; }).length;
     function opt(v, l, sel) { return '<option value="' + esc(v) + '"' + (v === sel ? ' selected' : '') + '>' + esc(l) + '</option>'; }
     return '<div class="page-head"><div><h1>Comentários</h1><p class="meta">' + esc(areaTxt()) + ' · ' + periodoTxt(j) + ' · <b class="tnum">' + nf(base.length) + '</b> comentários de 4 fontes' +
-      (semTexto ? '<span class="meta-sub"> · mais ' + nf(semTexto) + ' notas do inquérito sem comentário, contadas no NPS</span>' : '') + '</p></div>' + filtros({ area: true }) + '</div>' +
-      '<div class="sev-strip" id="sev-strip" role="group" aria-label="Gravidade"></div>' +
-      '<div class="toolbar">' +
-      '<div class="input-wrap">' + ic('lupa') + '<label class="sr" for="f-q">Procurar</label><input class="input" id="f-q" type="search" placeholder="Procurar texto, ID ou loja" value="' + esc(c.q) + '" autocomplete="off"></div>' +
-      '<label class="sr" for="f-fonte">Fonte</label><select class="select" id="f-fonte">' + opt('', 'Todas as fontes', c.fonte) + ORDEM_FONTE.map(function (f) { return opt(f, FONTE[f].nome, c.fonte); }).join('') + '</select>' +
-      '<label class="sr" for="f-grav">Gravidade</label><select class="select" id="f-grav">' + GRAVS.map(function (g) { return opt(g[0], g[1], c.grav); }).join('') + '</select>' +
-      '<label class="sr" for="f-tema">Tema</label><select class="select" id="f-tema">' + opt('', 'Todos os temas', c.tema) + D.TEMAS.map(function (t) { return opt(t.nome, t.nome, c.tema); }).join('') + '</select>' +
-      '<label class="sr" for="f-resp">Resposta</label><select class="select" id="f-resp">' + opt('', 'Com ou sem resposta', c.resp) + opt('nao', 'À espera de resposta', c.resp) + opt('sim', 'Respondidos', c.resp) + '</select>' +
+      (semTexto ? '<span class="meta-sub"> · mais ' + nf(semTexto) + ' notas do inquérito sem comentário, contadas no NPS</span>' : '') + '</p></div></div>' +
+      barraFiltros('<div class="input-wrap pill">' + ic('lupa') + '<label class="sr" for="f-q">Procurar</label><input class="input" id="f-q" type="search" placeholder="Procurar texto, ID ou loja" value="' + esc(c.q) + '" autocomplete="off"></div>',
+        '<label class="sr" for="f-fonte">Fonte</label><select class="select pill" id="f-fonte" data-pref="Fonte">' + opt('', 'Todas', c.fonte) + ORDEM_FONTE.map(function (f) { return opt(f, FONTE[f].nome, c.fonte); }).join('') + '</select>' +
+        '<label class="sr" for="f-grav">Gravidade</label><select class="select pill" id="f-grav" data-pref="Gravidade">' + GRAVS.map(function (g) { return opt(g[0], g[1], c.grav); }).join('') + '</select>' +
+        '<label class="sr" for="f-tema">Tema</label><select class="select pill" id="f-tema" data-pref="Tema">' + opt('', 'Todos', c.tema) + D.TEMAS.map(function (t) { return opt(t.nome, t.nome, c.tema); }).join('') + '</select>' +
+        '<label class="sr" for="f-resp">Resposta</label><select class="select pill" id="f-resp" data-pref="Resposta">' + opt('', 'Todas', c.resp) + opt('nao', 'À espera', c.resp) + opt('sim', 'Respondidos', c.resp) + '</select>',
+        globaisLimpos() && fbLimpo()) +
+      '<div class="toolbar"><p class="tb-count" id="fb-conta"></p>' +
       '<span class="spacer"></span>' +
       '<span class="inline">Agrupar por <select class="select" id="f-agrupar" data-label="Agrupar por">' + [['grav', 'Gravidade'], ['estado', 'Estado'], ['fonte', 'Fonte'], ['area', 'Loja'], ['tema', 'Tema']].map(function (o) { return opt(o[0], o[1], c.agrupar); }).join('') + '</select></span>' +
       '</div><section class="panel"><div class="tbl-wrap" id="fb-tabela"></div></section>';
   }
-  // Everything except the severity filter, so the strip can count each level
+  // Everything except the severity filter
   function fbBase() {
     var j = janela(), c = st.fb, q = norm(c.q.trim());
     return filtrarF(j.d0, j.d1, undefined, temTexto).filter(function (x) {
@@ -1046,17 +1089,7 @@
         (!q || norm(x.texto + ' ' + (x.original || '') + ' ' + x.id + ' ' + x.area + ' ' + x.tema + ' ' + (x.motivo || '') + ' ' + x.canal).indexOf(q) >= 0);
     });
   }
-  function desenharFaixaGrav() {
-    var el = $('sev-strip'); if (!el) return;
-    var base = fbBase(), tot = Math.max(1, base.length);
-    el.innerHTML = '<p class="todo-title">Gravidade<a class="link" href="#/method">Regras</a></p>' + [5, 4, 3, 2, 1].map(function (g) {
-      var n = base.filter(function (x) { return x.grav === g; }).length, on = passaGrav(g, st.fb.grav) && !!st.fb.grav;
-      return '<button type="button" class="sev-stat' + (on ? ' on' : '') + '" data-g="' + g + '" aria-pressed="' + on + '">' + selo(g) + '<b class="tnum">' + nf(n) + '</b><span class="s tnum">' + nf(n / tot * 100) + '%</span></button>';
-    }).join('') + '<button type="button" class="sev-stat sev-alert' + (st.fb.grav === '45' ? ' on' : '') + '" data-g="45" aria-pressed="' + (st.fb.grav === '45') + '"><span class="k">' + ic('raio') + 'Alertas</span><b class="tnum">' + nf(base.filter(function (x) { return x.grav >= 4; }).length) + '</b><span class="s">gravidade 4–5, enviados por email e Teams</span></button>';
-    $$('[data-g]', el).forEach(function (b) {
-      b.onclick = function () { var v = b.dataset.g; st.fb.grav = st.fb.grav === v ? '' : v; $('f-grav').value = st.fb.grav; $('f-grav').dispatchEvent(new Event('sync')); desenharFaixaGrav(); desenharFeedback(); };
-    });
-  }
+  function fbLimpo() { var c = st.fb; return !c.q && !c.fonte && !c.grav && !c.tema && !c.resp; }
   function fbFiltrados() { return fbBase().filter(function (x) { return passaGrav(x.grav, st.fb.grav); }); }
   function gruposFb(lista) {
     var a = st.fb.agrupar;
@@ -1069,6 +1102,8 @@
   function desenharFeedback() {
     var el = $('fb-tabela'); if (!el) return;
     var lista = fbFiltrados();
+    if ($('fb-conta')) $('fb-conta').innerHTML = '<b class="tnum">' + nf(lista.length) + '</b> ' + (lista.length === 1 ? 'comentário' : 'comentários') + (fbLimpo() ? '' : ' com estes filtros');
+    if ($('fbar-limpar')) $('fbar-limpar').hidden = globaisLimpos() && fbLimpo();
     if (!lista.length) {
       el.innerHTML = vazio('Nenhum comentário corresponde a estes filtros', 'Não há nada ' + (st.area ? 'em ' + esc(st.area) : 'nas 35 lojas') + ' em ' + periodoTxt(janela()) + ' com esta pesquisa e estes filtros.', 'Limpar filtros');
       el.querySelector('[data-limpar]').onclick = function () { irFeedback({}); };
@@ -1080,7 +1115,7 @@
       '<thead><tr><th>ID</th><th>Comentário</th><th>Fonte</th><th>Nota</th><th>Loja</th><th>Tema</th><th>Gravidade</th><th style="text-align:center">Estado</th><th>Recebido</th></tr></thead><tbody>';
     gs.forEach(function (g) {
       var chave = 'fb:' + st.fb.agrupar + ':' + g.id;
-      var aberto = st.abertos[chave] != null ? st.abertos[chave] : !(st.fb.agrupar === 'grav' && +g.id <= 2 && !st.fb.grav) && !(st.fb.agrupar === 'estado' && g.id === 'Fechado');
+      var aberto = st.abertos[chave] != null ? st.abertos[chave] : (st.fb.agrupar === 'grav' ? (+g.id === 5 || !!st.fb.grav) : true) && !(st.fb.agrupar === 'estado' && g.id === 'Fechado');
       var n = st.mostrar[chave] || 12;
       g.itens.sort(function (p, q) { return q.grav - p.grav || (porTratar(q) - porTratar(p)) || dataDe(q) - dataDe(p); });
       html += '<tr class="group-row"><td colspan="9" style="--g:' + g.cor + '"><button type="button" class="group-toggle" data-grupo="' + esc(chave) + '" aria-expanded="' + aberto + '">' + ic('baixo') + esc(g.nome) + '<span class="n tnum">' + nf(g.itens.length) + '</span></button></td></tr>';
@@ -1122,10 +1157,19 @@
   }
   function ligarFeedback() {
     var t;
-    $('f-q').oninput = function (e) { clearTimeout(t); t = setTimeout(function () { st.fb.q = e.target.value; desenharFaixaGrav(); desenharFeedback(); }, 120); };
-    ['fonte', 'grav', 'tema', 'resp', 'agrupar'].forEach(function (k) { $('f-' + k).onchange = function (e) { st.fb[k] = e.target.value; desenharFaixaGrav(); desenharFeedback(); }; });
-    desenharFaixaGrav();
+    $('f-q').oninput = function (e) { clearTimeout(t); t = setTimeout(function () { st.fb.q = e.target.value; desenharFeedback(); }, 120); };
+    ['fonte', 'grav', 'tema', 'resp', 'agrupar'].forEach(function (k) { $('f-' + k).onchange = function (e) { st.fb[k] = e.target.value; desenharFeedback(); }; });
+    $('fbar-limpar').onclick = function () { limparGlobais(); irFeedback({}); };
     desenharFeedback();
+    // Arrived from a comment elsewhere: show its row in the list (loading more if needed) and keep its panel open
+    if (fbFoco) {
+      var id = fbFoco, tr = null; fbFoco = null;
+      for (var k = 0; k < 40 && !(tr = document.querySelector('#fb-tabela tr[data-id="' + id + '"]')); k++) {
+        var x = POR_ID[id], g = gruposFb([x]).filter(function (y) { return y.itens.length; })[0];
+        if (!g) break; var ch = 'fb:' + st.fb.agrupar + ':' + g.id; st.mostrar[ch] = (st.mostrar[ch] || 12) + 12; desenharFeedback();
+      }
+      if (tr) setTimeout(function () { tr.scrollIntoView({ block: 'center', behavior: REDUZ ? 'auto' : 'smooth' }); }, 80);
+    }
   }
 
   function expandirLinhas(trs, abrir, fim) {
@@ -1250,7 +1294,7 @@
   }
   function atualizarDepoisDeMudar() {
     var r = rota();
-    if (r.p === 'feedback') { desenharFaixaGrav(); desenharFeedback(); contarNav(); desenharGaveta(); }
+    if (r.p === 'feedback') { desenharFeedback(); contarNav(); desenharGaveta(); }
     else render();
   }
   $('drawer-scrim').onclick = fecharGaveta;
@@ -1293,13 +1337,14 @@
     function opt(v, l, sel) { return '<option value="' + esc(v) + '"' + (v === sel ? ' selected' : '') + '>' + esc(l) + '</option>'; }
     var vias = D.AREAS.map(function (a) { return D.AREA_INFO[a].via; }).filter(function (v, i, arr) { return arr.indexOf(v) === i; }).sort();
     var servs = [].concat.apply([], D.AREAS.map(function (a) { return D.AREA_INFO[a].servicos; })).filter(function (v, i, arr) { return arr.indexOf(v) === i; });
-    return '<div class="page-head"><div><h1>Lojas</h1><p class="meta" id="areas-meta">' + D.AREAS.length + ' lojas · ' + periodoTxt(j) + '</p></div>' + filtros() + '</div>' +
-      '<div class="toolbar areas-toolbar">' +
-      '<div class="input-wrap">' + ic('lupa') + '<label class="sr" for="a-q">Procurar lojas</label><input class="input" id="a-q" type="search" placeholder="Procurar loja ou gestor" value="' + esc(f.q) + '" autocomplete="off"></div>' +
-      '<label class="sr" for="a-via">Autoestrada</label><select class="select" id="a-via">' + opt('', 'Todas as autoestradas', f.via) + vias.map(function (v) { return opt(v, v, f.via); }).join('') + '</select>' +
-      '<label class="sr" for="a-servico">Serviço</label><select class="select" id="a-servico">' + opt('', 'Qualquer serviço', f.servico) + servs.map(function (v) { return opt(v, v, f.servico); }).join('') + '</select>' +
-      '<label class="sr" for="a-abertos">Avaliações por tratar</label><select class="select" id="a-abertos">' + opt('', 'Com ou sem avaliações por tratar', f.abertos) + opt('1', 'Só com avaliações por tratar', f.abertos) + '</select>' +
-      '<span class="spacer"></span>' +
+    var bar = '<div class="fbar" role="group" aria-label="Filtros"><div class="input-wrap pill">' + ic('lupa') + '<label class="sr" for="a-q">Procurar lojas</label><input class="input" id="a-q" type="search" placeholder="Procurar loja ou gestor" value="' + esc(f.q) + '" autocomplete="off"></div>' +
+      filtrosBase() +
+      '<label class="sr" for="a-via">Autoestrada</label><select class="select pill" id="a-via" data-pref="Autoestrada">' + opt('', 'Todas', f.via) + vias.map(function (v) { return opt(v, v, f.via); }).join('') + '</select>' +
+      '<label class="sr" for="a-servico">Serviço</label><select class="select pill" id="a-servico" data-pref="Serviço">' + opt('', 'Todos', f.servico) + servs.map(function (v) { return opt(v, v, f.servico); }).join('') + '</select>' +
+      '<label class="sr" for="a-abertos">Avaliações por tratar</label><select class="select pill" id="a-abertos" data-pref="Por tratar">' + opt('', 'Todas as lojas', f.abertos) + opt('1', 'Só com avaliações abertas', f.abertos) + '</select>' +
+      '<button type="button" class="link fbar-limpar" id="fbar-limpar"' + (!st.periodoEscolhido && !f.q && !f.via && !f.servico && !f.abertos ? ' hidden' : '') + '>Limpar filtros</button></div>';
+    return '<div class="page-head"><div><h1>Lojas</h1><p class="meta" id="areas-meta">' + D.AREAS.length + ' lojas · ' + periodoTxt(j) + '</p></div></div>' + bar +
+      '<div class="toolbar areas-toolbar"><span class="spacer"></span>' +
       '<span class="inline">Ordenar por <select class="select" id="a-ordem" data-label="Ordenar por">' + [['rating-desc', 'Melhor classificação'], ['rating', 'Pior classificação'], ['nps', 'NPS mais baixo'], ['partilha', 'Menos avaliações por venda'], ['total', 'Mais avaliações'], ['abertos', 'Mais por tratar'], ['nome', 'Nome A–Z'], ['nome-desc', 'Nome Z–A']].map(function (o) { return opt(o[0], o[1], f.ordem); }).join('') + '</select></span>' +
       '</div><div id="areas-corpo"></div>';
   }
@@ -1313,6 +1358,7 @@
   function desenharAreas() {
     var el = $('areas-corpo'); if (!el) return;
     var j = janela(), linhas = linhasAreas();
+    var fa = st.areasF; if ($('fbar-limpar')) $('fbar-limpar').hidden = !st.periodoEscolhido && !fa.q && !fa.via && !fa.servico && !fa.abertos;
     $('areas-meta').textContent = (linhas.length === D.AREAS.length ? D.AREAS.length + ' lojas' : linhas.length + ' de ' + D.AREAS.length + ' lojas') + ' · ' + periodoTxt(j);
     if (!linhas.length) {
       el.innerHTML = '<section class="panel">' + vazio('Nenhuma loja corresponde', 'Nenhuma das 35 lojas corresponde a esta pesquisa e a estes filtros.', 'Limpar filtros') + '</section>';
@@ -1369,6 +1415,7 @@
     $('a-servico').onchange = function (e) { st.areasF.servico = e.target.value; desenharAreas(); };
     $('a-abertos').onchange = function (e) { st.areasF.abertos = e.target.value; desenharAreas(); };
     $('a-ordem').onchange = function (e) { st.areasF.ordem = e.target.value; desenharAreas(); };
+    $('fbar-limpar').onclick = function () { st.periodo = periodoPadrao(); st.periodoEscolhido = false; st.areasF = { q: '', via: '', servico: '', abertos: '', ordem: st.areasF.ordem }; render(); };
     desenharAreas();
   }
 
@@ -1473,12 +1520,12 @@
     pos.forEach(function (o) {
       if (o.p.atual) return;
       var q = px_(o.ll), lado = Math.abs(q.x - ca.x) < 30 ? (ca.x > W * 0.6 ? 'esq' : 'dir') : (q.x > ca.x ? 'dir' : 'esq');
-      var html = '<span class="lf-pin" data-vg="' + esc(o.p.area) + '" data-ir="#/stores/' + slug(o.p.loja) + '" title="Abrir ' + esc(o.p.loja) + '"></span><a class="vg-lbl ' + lado + '" href="#/stores/' + slug(o.p.loja) + '" data-vg="' + esc(o.p.area) + '" aria-label="Abrir ' + esc(o.p.loja) + '"><span class="nm">' + esc(o.p.area) + '</span><span class="rt tnum">' + rtVia(o.p) + '</span></a>';
+      var html = '<span class="lf-pin" data-vg="' + esc(o.p.area) + '" data-ir="#/stores/' + slug(o.p.loja) + '" title="Abrir ' + esc(o.p.loja) + '"></span><a class="vg-lbl mini ' + lado + '" href="#/stores/' + slug(o.p.loja) + '" data-vg="' + esc(o.p.area) + '" title="' + esc(o.p.loja) + '" aria-label="Abrir ' + esc(o.p.loja) + ', ' + (o.p.r == null ? 'sem classificação' : nf(o.p.r, 1) + ' estrelas') + '"><span class="rt tnum">' + rtVia(o.p) + '</span><span class="nm">' + esc(o.p.area) + '</span></a>';
       L.marker(o.ll, { icon: L.divIcon({ className: 'lf-loja', html: html, iconSize: [0, 0], iconAnchor: [0, 0] }), keyboard: false }).addTo(LF.grupo);
     });
     var ladoA = ca.x > W * 0.62 ? 'esq' : 'dir';
     var mk_ = L.marker(de || atual.ll, { zIndexOffset: 1000, keyboard: false, interactive: false, icon: L.divIcon({ className: 'lf-loja lf-atual', iconSize: [0, 0], iconAnchor: [0, 0],
-      html: '<span class="lf-halo"></span><span class="lf-pin atual"></span><span class="vg-lbl atual ' + ladoA + '"><span class="nm">' + esc(nome) + '</span><span class="rt tnum">' + rtVia(atual.p) + '</span></span>' }) }).addTo(LF.grupo);
+      html: '<span class="lf-halo"></span><span class="lf-pin atual"></span><span class="vg-lbl atual mini ' + ladoA + '"><span class="nm">' + esc(nome) + '</span></span>' }) }).addTo(LF.grupo);
     LF.atual = mk_;
     if (mexer) {
       // Slide the highlight along the motorway from the old store to the new one, while the map glides
@@ -1748,7 +1795,7 @@
     $$('[data-contacto]').forEach(function (b) { b.onclick = function () { toast((b.dataset.contacto === 'Email' ? 'Aqui abriria um email para ' : 'Aqui abriria uma conversa no Teams com ') + D.AREA_INFO[nome].gestor + '.'); }; });
     if ($('a-tratar')) $('a-tratar').onclick = function () { st.area = nome; irFeedback({ fonte: 'google', agrupar: 'estado' }); };
     if ($('a-pend')) $('a-pend').onclick = function () { st.area = nome; irFeedback({ resp: 'nao' }); };
-    $$('[data-abrir]').forEach(function (b) { b.onclick = function () { abrirGaveta(b.dataset.abrir); }; });
+    $$('[data-abrir]').forEach(function (b) { b.onclick = function () { st.area = nome; irComentario(b.dataset.abrir, {}); }; });
     $$('.bar-row').forEach(function (b) { b.onclick = function () { st.area = nome; irFeedback({ fonte: 'google', tema: b.dataset.tema }); }; });
     var meses = meses12();
     var sA = meses.map(function (m) { return D.MENCOES.filter(function (x) { return x.m === m && isNeg(x) && x.area === nome; }).length; });
@@ -1830,14 +1877,14 @@
       ['sev', 'inc', 'amp', 'ten', 'con'].map(function (k) {
         return '<tr><td><b>' + nomes[k] + '</b></td><td class="mt-quando">' + expl[k][0] + '</td><td>' + expl[k][1] + '</td><td class="num tnum">' + pesoDe('global', k) + '</td><td class="num tnum">' + pesoDe('local', k) + '</td></tr>';
       }).join('') + '<tr class="mt-total"><td><b>Total</b></td><td></td><td></td><td class="num tnum">100</td><td class="num tnum">100</td></tr></tbody></table></div>' +
-      '<div class="panel-body mt-niveis"><p>' + nivelTag('act') + '<span>70 ou mais. Alguém fica responsável esta semana.</span></p><p>' + nivelTag('watch') + '<span>45 a 69. Voltar a ver na próxima semana.</span></p><p>' + nivelTag('ok') + '<span>Menos de 45. Manter debaixo de olho.</span></p></div>' +
+      '<div class="panel-body mt-niveis"><p>' + nivelTag('act') + '<span>Pontuação de 70 ou mais. Tem um responsável e um plano esta semana.</span></p><p>' + nivelTag('watch') + '<span>45 a 69. Revisto na reunião semanal; passa a alta se subir.</span></p><p>' + nivelTag('ok') + '<span>Menos de 45. Sem ação; continua a ser medido.</span></p></div>' +
       '<p class="mt-note">Os números pequenos são puxados para a referência: juntam-se dois comentários de cada lado antes de comparar, para três comentários num mês calmo não parecerem uma crise. Um tema só entra no ranking de uma loja com três ou mais comentários com problema no período.</p>');
 
     // 5. Periods
     h += sec('periodos', 'Períodos', '',
       '<div class="panel-body"><dl class="rules mt-dl">' +
       '<dt>Último mês, 3, 6 ou 12 meses</dt><dd>Meses de calendário completos até novembro de 2026, comparados com o mesmo número de meses imediatamente antes.</dd>' +
-      '<dt>Todo o histórico</dt><dd>O valor por defeito, exceto em Prioridades: sem filtro de período, todo o histórico (dez 2023 a nov 2026), por isso não há com que comparar. Escolha um período no topo para o restringir. Prioridades abre nos últimos 3 meses, porque precisa de tendência.</dd>' +
+      '<dt>Todo o histórico</dt><dd>O valor por defeito em todas as páginas: sem filtro de período, todo o histórico (dez 2023 a nov 2026), por isso os números não têm com que comparar. Escolha um período no topo para o restringir. Em Prioridades, a tendência compara então os últimos 3 meses com os 3 anteriores, para não perder esse critério.</dd>' +
       '<dt>Datas à escolha</dt><dd>Qualquer intervalo, ao dia, comparado com o mesmo número de dias imediatamente antes.</dd>' +
       '<dt>Gráficos ao longo do tempo</dt><dd>Mostram sempre pelo menos os últimos 12 meses, para haver histórico com que comparar. O período escolhido no topo é a parte a cor cheia. Cada ponto junta três meses de respostas, para um mês calmo não fazer oscilar a linha.</dd>' +
       '<dt>Toda a rede ou por loja</dt><dd>Toda a rede ordena cada tema somando as 35 lojas. Por loja ordena cada tema em cada loja, como as casas de banho em Aveiras Norte.</dd>' +
@@ -1943,7 +1990,7 @@
       var cab = [hd('#', 'right'), hd('Tema')].concat(comLoja ? [hd('Loja')] : []).concat([hd('Nível'), hd('Pontuação', 'right'), hd('Porquê')]);
       var corpo = lista.slice(0, 10).map(function (it, i) {
         return [{ text: String(i + 1), options: { align: 'right', color: C.muted } }, it.tema].concat(comLoja ? [it.area] : []).concat([
-          { text: NIVEIS[it.nivel], options: { bold: true, color: it.nivel === 'act' ? C.bad : it.nivel === 'watch' ? 'A15C00' : C.muted } },
+          { text: NIVEIS[it.nivel], options: { bold: it.nivel === 'act', color: it.nivel === 'act' ? C.bad : it.nivel === 'watch' ? C.ink : C.muted } },
           { text: String(it.score), options: { align: 'right', bold: true } }, razoes(it, 3).join(' · ')]);
       });
       if (!corpo.length) corpo = [[{ text: 'Nada para ordenar neste período.', options: { colspan: cab.length, color: C.muted } }]];

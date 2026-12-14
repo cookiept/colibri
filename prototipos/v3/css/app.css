@@ -2052,9 +2052,9 @@ span.sf svg { width: 12px; height: 12px; fill: none; stroke: currentColor; strok
 .pr-jrn-k, .pr-path dt { font-size: 11.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
 .pr-rail { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .pr-rail li { position: relative; display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--faint); line-height: 1.25; padding-right: 6px; }
-.pr-rail li::before { content: ''; position: absolute; left: 0; right: 0; top: 4px; height: 2px; background: var(--line); }
-.pr-rail li.antes::before, .pr-rail li.on::before { background: var(--teal-200, #9CC9C6); }
-.pr-rail li.on::before { right: 50%; }
+.pr-rail li::before { content: ''; position: absolute; left: 5px; right: -5px; top: 4px; height: 2px; background: var(--line); }
+.pr-rail li:last-child::before { display: none; }
+.pr-rail li.antes::before { background: var(--teal-200, #9CC9C6); }
 .pr-rail i { position: relative; width: 10px; height: 10px; border-radius: 50%; background: #FFFFFF; border: 2px solid var(--line-2); }
 .pr-rail li.antes i { border-color: var(--teal-200, #9CC9C6); }
 .pr-rail li.on i { width: 14px; height: 14px; margin-top: -2px; background: var(--teal); border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-50); }
@@ -2162,3 +2162,58 @@ span.sf svg { width: 12px; height: 12px; fill: none; stroke: currentColor; strok
 /* v4.69: an open dropdown inside a card is no longer cut by the card's rounded edge */
 :is(.panel, .pcard, .store-card):has(.dd.open) { overflow: visible; position: relative; z-index: 6; }
 .select.pill.dd-btn { max-width: 270px; }
+
+/* v4.73 · priority as signal bars + word (no pill) */
+.plv { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 500; color: var(--ink-2); white-space: nowrap; line-height: 1; }
+.prio-ic { width: 14px; height: 14px; flex: none; }
+.prio-ic rect { fill: #DAD7D1; }
+.plv-ok .prio-ic rect:nth-child(1) { fill: #8F8D8A; }
+.plv-watch { color: var(--ink); }
+.plv-watch .prio-ic rect:nth-child(-n+2) { fill: var(--ink-2); }
+.plv-act { color: #A1261D; font-weight: 600; }
+.plv-act .prio-ic rect { fill: #C2362E; }
+.mt-niveis .plv { min-width: 72px; }
+
+/* v4.73 · filter bar: global filters, then the page's own, then "Limpar filtros" (Linear, Polaris, GitHub) */
+.fbar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 4px 0 14px; }
+.fbar .input-wrap.pill .input { height: 44px; border-radius: 999px; padding-left: 38px; width: 260px; font-size: 15px; border-color: var(--line-2); background-color: #FFFFFF; }
+.fbar .input-wrap.pill .input:not(:placeholder-shown) { background: var(--teal-50); border-color: var(--teal); box-shadow: 0 0 0 1px var(--teal); }
+.fbar .input-wrap.pill svg { left: 15px; width: 16px; height: 16px; }
+.fbar-limpar { font-size: 14px; margin-left: 4px; white-space: nowrap; }
+.fbar-limpar[hidden] { display: none; }
+.tb-count { margin: 0; font-size: 14px; color: var(--muted); }
+.tb-count b { color: var(--ink); font-weight: 600; }
+.toolbar .tb-count + .ctl, .toolbar .tb-count + .pr-lvl-note { margin-left: 12px; }
+@media (max-width: 680px) {
+  .fbar .input-wrap.pill { flex: 1 1 100%; }
+  .fbar .input-wrap.pill .input { width: 100%; }
+  .fbar .dd.dd-pill, .fbar .per-grupo { flex: 1 1 160px; }
+  .fbar .dd .dd-btn { width: 100%; max-width: none; }
+}
+
+/* v4.73 · "Datas à escolha": the dates live inside the same applied chip as the period */
+.per-grupo { display: inline-flex; align-items: center; min-width: 0; }
+.per-grupo.com-datas { height: 44px; border-radius: 999px; background: var(--teal-50); border: 1px solid var(--teal); box-shadow: 0 0 0 1px var(--teal); }
+.per-grupo.com-datas .dd-pill .dd-btn.pill, .per-grupo.com-datas .dd-pill .dd-btn.pill.is-set, .per-grupo.com-datas .dd-pill .dd-btn.pill.is-set:hover { height: 42px; border-color: transparent; box-shadow: none; background: transparent; }
+.per-grupo.com-datas .datas { position: relative; height: 42px; gap: 2px; padding: 0 12px 0 10px; color: var(--teal-ink); }
+.per-grupo.com-datas .datas::before { content: ""; position: absolute; left: 0; top: 11px; bottom: 11px; width: 1px; background: var(--teal-300); }
+.per-grupo.com-datas .datas-sep, .page-head.cover .per-grupo.com-datas .datas-sep { color: var(--teal); }
+.data-campo { position: relative; display: inline-flex; align-items: center; height: 30px; padding: 0 8px; border-radius: 8px; font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.data-campo:hover { background: rgba(0, 85, 85, .09); }
+.data-campo:focus-within { outline: 2px solid var(--teal); outline-offset: 1px; }
+.data-campo .data-in { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+@media (max-width: 560px) {
+  .per-grupo.com-datas { flex: 1 1 100%; flex-wrap: wrap; height: auto; border-radius: 22px; }
+  .per-grupo.com-datas .dd { flex: 1 1 100%; }
+  .per-grupo.com-datas .datas { flex: 1 1 100%; height: 42px; padding: 0 8px; }
+  .per-grupo.com-datas .datas::before { left: 16px; right: 16px; top: 0; bottom: auto; width: auto; height: 1px; }
+}
+
+/* v4.73 · map: neighbours are a small rating chip (name on hover), this store is a quiet name tag */
+.lf-loja .vg-lbl.mini { gap: 0; padding: 2px 6px; border-radius: 6px; font-size: 12.5px; font-weight: 600; line-height: 1.35; color: var(--ink); background: #FFFFFF; box-shadow: 0 0 0 1px rgba(20, 18, 16, .12), 0 1px 2px rgba(20, 18, 16, .08); }
+.lf-loja .vg-lbl.mini .rt { color: var(--ink); }
+.lf-loja .vg-lbl.mini .rt i { font-size: 10px; margin-left: 1px; vertical-align: 1px; }
+.lf-loja .vg-lbl.mini:not(.atual) .nm { display: inline-block; max-width: 0; overflow: hidden; opacity: 0; vertical-align: bottom; font-weight: 500; transition: max-width .2s ease, opacity .15s ease, margin .2s ease; }
+.lf-loja a.vg-lbl.mini:hover .nm, .lf-loja a.vg-lbl.mini.hl .nm, .lf-loja a.vg-lbl.mini:focus-visible .nm { max-width: 180px; opacity: 1; margin-left: 6px; }
+.lf-loja a.vg-lbl.mini:hover, .lf-loja a.vg-lbl.mini.hl { box-shadow: 0 0 0 1.5px var(--teal), 0 2px 6px rgba(20, 18, 16, .14); z-index: 3; }
+.lf-loja .vg-lbl.atual.mini { padding: 3px 8px; font-size: 13px; font-weight: 600; background: var(--teal); color: #FFFFFF; box-shadow: 0 1px 4px rgba(0, 85, 85, .3); }
