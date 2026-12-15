@@ -1809,7 +1809,7 @@
     if (queda) h += '<div class="drop-alert" role="note"><span class="al-ic queda" aria-hidden="true">↓</span><div><b>Alerta de descida da classificação, ' + quandoData(queda.data) + '</b><span>Os últimos 30 dias têm média ' + nf(queda.para, 1) + ', contra ' + nf(queda.de, 1) + ' nos 90 dias anteriores. Enviado às Operações e à Direção no Teams.</span></div></div>';
     h += '<section class="pending" aria-labelledby="t-pend"><div class="pending-head"><h2 id="t-pend">Por tratar</h2><span class="tnum">' + (pend.length ? pend.length + (pend.length === 1 ? ' comentário por tratar' : ' comentários por tratar') + ', todas as fontes' : 'Nada pendente') + '</span></div>' +
       (pend.length ? pend.slice(0, 3).map(function (x) {
-        return '<div class="pending-item"><div class="t"><b>' + esc(x.texto) + '</b><span class="m">' + marcaFonte(x.fonte, x.canal) + nota(x) + esc(x.tema) + '<span aria-hidden="true">·</span>' + quando(x) + '<span aria-hidden="true">·</span>' + selo(x.grav) + '</span></div><button type="button" class="btn btn-outline" data-abrir="' + x.id + '">Abrir</button></div>';
+        return '<button type="button" class="pending-item ci" data-abrir="' + x.id + '"><span class="ci-src">' + marcaFonte(x.fonte, x.canal) + '</span><span class="ci-main"><b>' + esc(x.texto) + '</b><span class="ci-meta">' + nota(x) + '<span>' + esc(x.tema) + '</span></span></span><span class="ci-lado">' + selo(x.grav) + '<span class="ci-data">' + quando(x) + '</span></span>' + ic('chevron') + '</button>';
       }).join('') + (pend.length > 3 ? '<div style="padding:10px 12px 4px"><button type="button" class="link" id="a-pend">Ver os ' + pend.length + ' comentários por tratar' + ic('seta') + '</button></div>' : '')
         : '<div class="pending-item"><div class="t"><b style="font-weight:500">Todos os comentários desta loja estão respondidos ou fechados.</b></div></div>') + '</section>';
 
@@ -1856,7 +1856,7 @@
     // Recentes
     var rec = rows.slice().sort(function (a, b) { return dataDe(b) - dataDe(a); }).slice(0, 5);
     h += '<section class="panel"><div class="panel-head"><h2>Avaliações recentes</h2><p>Em português, traduzidas quando necessário</p></div>' + (rec.length ? '<ul class="feed-list">' + rec.map(function (x) {
-      return '<li><button type="button" data-abrir="' + x.id + '"><img src="' + LOGO.Google + '" alt="Google"><span class="t"><p>' + esc(x.texto) + '</p><span>' + estrelas(x.estrelas) + ' · ' + esc(x.autor) + ' · ' + esc(x.tema) + ' · ' + quando(x) + (x.original ? ' · traduzida do ' + LINGUA[x.lingua] : '') + '</span></span></button></li>';
+      return '<li><button type="button" class="ci" data-abrir="' + x.id + '"><span class="ci-src"><img class="sf" src="' + LOGO.Google + '" alt="Google"></span><span class="ci-main"><b>' + esc(x.texto) + '</b><span class="ci-meta">' + estrelas(x.estrelas) + '<span>' + esc(x.autor) + '</span><span>' + esc(x.tema) + '</span>' + (x.original ? '<span>Traduzida do ' + LINGUA[x.lingua] + '</span>' : '') + '</span></span><span class="ci-lado"><span class="ci-data">' + quando(x) + '</span></span>' + ic('chevron') + '</button></li>';
     }).join('') + '</ul>' : '<p class="panel-body empty-line">Sem avaliações neste período.</p>') + '</section>';
 
     return h + '</div></div>';

@@ -368,7 +368,9 @@ svg { flex: none; }
 .pending-item .t { flex: 1; min-width: 0; }
 .pending-item b { display: block; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pending-item .m { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin-top: 2px; flex-wrap: wrap; }
-.stat-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.stat-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.stat-row .stat:nth-child(4) { border-left: 0; }
+.stat-row .stat:nth-child(n+4) { border-top: 1px solid var(--line); }
 .stat { padding: 16px 18px; min-width: 0; }
 .stat + .stat { border-left: 1px solid var(--line); }
 .stat .k { font-size: 13px; color: var(--muted); }
@@ -2309,3 +2311,23 @@ span.sf svg { width: 12px; height: 12px; fill: none; stroke: currentColor; strok
 .lf-loja .vg-lbl.atual.mini { gap: 6px; }
 .lf-loja .vg-lbl.atual.mini .rt { color: rgba(255, 255, 255, .9); }
 .lf-loja .vg-lbl.atual.mini .rt i { color: #F5B83D; }
+
+/* v4.81: comment rows on the store page (Por tratar, Avaliações recentes). Whole row is the link to Comentários,
+   like an inbox (Gmail, Linear, Google Business Profile): source on the left, text then rating and topic,
+   severity and date aligned on the right. No dot separators: spacing does the separating. */
+.ci { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto 16px; align-items: start; gap: 0 12px; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.ci-src { display: flex; padding-top: 2px; }
+.ci-src .sf { width: 18px; height: 18px; }
+.ci-src .sf-par .sf { width: 15px; height: 15px; }
+.ci-main { min-width: 0; }
+.ci-main b { white-space: normal; font-size: 14px; font-weight: 500; color: var(--ink); line-height: 1.4; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ci-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; margin-top: 5px; font-size: 13px; color: var(--muted); }
+.ci-lado { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; padding-top: 1px; }
+.ci-data { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.ci > svg { width: 16px; height: 16px; margin-top: 2px; fill: none; stroke: var(--faint); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s, stroke .15s; }
+.ci:hover > svg { stroke: var(--teal); transform: translateX(2px); }
+button.pending-item { padding: 13px 14px; transition: border-color .15s, box-shadow .15s; }
+button.pending-item:hover { border-color: var(--teal-300); box-shadow: 0 1px 3px rgba(20, 18, 16, .06); }
+.feed-list button.ci { padding: 14px 18px; }
+@media (max-width: 680px) { .ci { grid-template-columns: 20px minmax(0, 1fr) 16px; } .ci-lado { grid-column: 2; grid-row: 2; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; margin-top: 8px; } .ci > svg { grid-column: 3; grid-row: 1; } }
+.feed-list button.ci { display: grid; }
