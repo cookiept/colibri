@@ -1,4 +1,4 @@
-# NNNN · Título da decisão
+# NNNN, Título da decisão
 
 - **Estado:** Proposta | Aceite | Substituída por NNNN
 - **Data:** AAAA-MM-DD

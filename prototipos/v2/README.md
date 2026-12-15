@@ -1,4 +1,4 @@
-# Protótipo v2 · Resultados
+# Protótipo v2, Resultados
 
 Proposta da interface de resultados com o Design System Grupo Brisa e as cores Colibri. Componentes e ambiente inspirados na Officevibe (Workleap): cartões brancos suaves sobre fundo quente, anel de pontuação, sinais com ação, chips de métrica e feed de comentários.
 

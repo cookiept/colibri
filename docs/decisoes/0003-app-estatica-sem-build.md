@@ -1,4 +1,4 @@
-# 0003 · App estática em HTML, CSS e JavaScript, sem passo de build
+# 0003, App estática em HTML, CSS e JavaScript, sem passo de build
 
 - **Estado:** Proposta
 - **Data:** 2026-11-23

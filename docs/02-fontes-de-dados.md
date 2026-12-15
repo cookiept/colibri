@@ -1,4 +1,4 @@
-# 02 · Fontes de dados
+# 02, Fontes de dados
 
 Cada fonte entra como ficheiro (Excel ou CSV) carregado no browser. O importador de cada fonte (`app/js/importadores/`) reconhece as colunas e converte cada linha para o [modelo comum](03-modelo-de-dados.md).
 

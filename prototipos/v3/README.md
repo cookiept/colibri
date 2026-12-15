@@ -1,4 +1,4 @@
-# Protótipo v3 · Avaliações Google das 35 lojas (vista do MVP)
+# Protótipo v3: Avaliações Google das 35 lojas (vista do MVP)
 
 Desde a v4.0 o protótipo mostra o que o MVP no Azure proposto à IT vai dar: as avaliações Google das 35 lojas Colibri, recolhidas todas as noites, lidas por IA na UE (tema, sentimento, tradução), com alertas por email e Teams e uma vista por equipa. Jira, Facebook e Instagram ficam para uma fase seguinte e aparecem só em Sources como "Later phase".
 

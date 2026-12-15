@@ -1,4 +1,4 @@
-/* Colibri · Customer feedback
+/* Colibri, Customer feedback
    Base: Grupo Brisa Design System (Noto family, Gray neutrals) + Colibri service colours.
    Principle: neutral base. Colibri pink only for the brand (logo, loader) and the main action.
    Green means good news, red means bad news. Source colours only in their logos and bars. */
@@ -932,7 +932,7 @@ svg { flex: none; }
   .api-panel .panel-head { padding: 14px; }
 }
 
-/* ===================== v4.0 · Google reviews MVP ===================== */
+/* ===================== v4.0, Google reviews MVP ===================== */
 /* Team switcher in the sidebar */
 .me-team { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 4px 0 10px; font-size: 13px; color: var(--muted); }
 .me-team .dd-btn.mini { color: var(--ink-2); background: var(--hover); }
@@ -1015,7 +1015,7 @@ svg { flex: none; }
 .act-item .t i.al-ic { font-style: normal; min-width: 26px; height: 17px; padding: 0 5px; margin: 0 6px 0 0; font-size: 12px; vertical-align: 0; }
 .act-item .t i.al-ic .sr { display: inline; }
 
-/* ===================== v4.1 · Arrange out of the filters, cards for every block ===================== */
+/* ===================== v4.1, Arrange out of the filters, cards for every block ===================== */
 /* Arrange is a quiet icon button after the main action; arranging gets its own bar with Reset and Done */
 .head-sep { width: 1px; height: 28px; background: var(--line-2); margin: 0 4px; }
 .icon-btn.round { width: 44px; height: 44px; border-radius: 999px; color: var(--muted); position: relative; }
@@ -1055,7 +1055,7 @@ svg { flex: none; }
 .w > .col .tt .num { padding-left: 8px; }
 .w > .col .tt th.num { white-space: nowrap; }
 
-/* ===================== v4.2 · High fidelity pass ===================== */
+/* ===================== v4.2, High fidelity pass ===================== */
 /* Surfaces: a warm off-white canvas, white cards with a hairline and a whisper of shadow.
    Type: one closed scale from the Grupo Brisa foundations (Noto Sans / Noto Sans Display). */
 :root {
@@ -1148,7 +1148,7 @@ body, .main { background: var(--canvas); }
 .tt tbody tr:hover td { background: #FAF9F7; }
 .mini-bars .mb[data-tip]:hover::after, .icon-btn.round[data-tip]:hover::after, .icon-btn.round[data-tip]:focus-visible::after { background: #FFFFFF; color: var(--ink); box-shadow: 0 0 0 1px var(--card-line), 0 10px 28px -6px rgba(20, 18, 16, .18); border-radius: 10px; }
 
-/* v4.4 · marco quilométrico (autoestrada em cima, km em baixo) */
+/* v4.4, marco quilométrico (autoestrada em cima, km em baixo) */
 .marco { display: inline-flex; flex-direction: column; flex: none; min-width: 32px; padding: 2px; background: #FFFFFF; border: 1px solid #9AA1AA; border-radius: 4px; box-shadow: 0 1px 1px rgba(20, 20, 20, .06); line-height: 1; text-align: center; vertical-align: middle; font-variant-numeric: tabular-nums; }
 .marco b { display: block; background: var(--via); color: #FFFFFF; font-size: 11px; font-weight: 700; letter-spacing: .02em; padding: 3px 3px 2px; border-radius: 2px; }
 .marco span { display: block; color: var(--ink); font-size: 12px; font-weight: 700; padding: 3px 3px 1px; }
@@ -1157,7 +1157,7 @@ body, .main { background: var(--canvas); }
 .marco.lg span { font-size: 14px; padding: 4px 4px 1px; }
 .loja-cell { display: flex; align-items: center; gap: 12px; }
 .loja-cell .strong { display: block; }
-/* v4.4 · datas à escolha (de/até) ao lado do período */
+/* v4.4, datas à escolha (de/até) ao lado do período */
 .datas { display: inline-flex; align-items: center; gap: 6px; }
 .datas .input.pill { height: 44px; border-radius: 999px; padding: 0 14px; font-size: 14px; font-weight: 500; background: #FFFFFF; border-color: var(--line-2); color: var(--ink); font-variant-numeric: tabular-nums; min-width: 0; width: 150px; }
 .datas .input.pill:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
@@ -1167,7 +1167,7 @@ body, .main { background: var(--canvas); }
   .head-actions > .head-sep, .head-actions > #pf-exportar, .head-actions > #pf-organizar { order: 2; }
   .datas .input.pill { flex: 1 1 0; width: auto; }
 }
-/* v4.5 · datas a entrar e a sair com suavidade */
+/* v4.5, datas a entrar e a sair com suavidade */
 .datas > * { flex: none; }
 .datas.entrar, .datas.sair { overflow: hidden; }
 .datas.entrar { animation: datas-in .32s cubic-bezier(.2, .8, .2, 1) both; }
@@ -1183,7 +1183,7 @@ body, .main { background: var(--canvas); }
 }
 @media (prefers-reduced-motion: reduce) { .datas.entrar, .datas.sair { animation: none; } }
 
-/* v4.5 · menu de lojas com pesquisa */
+/* v4.5, menu de lojas com pesquisa */
 .dd-list.com-busca { padding-top: 0; min-width: 260px; }
 .dd-search { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 8px; margin: 0 -6px 6px; padding: 10px 14px; background: #FFFFFF; border-bottom: 1px solid var(--line); }
 .dd-search svg { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
@@ -1192,19 +1192,19 @@ body, .main { background: var(--canvas); }
 .dd-search:focus-within { box-shadow: inset 0 -2px 0 var(--teal); }
 .dd-opt[hidden] { display: none; }
 .dd-none { margin: 0; padding: 14px 12px 12px; font-size: 14.5px; color: var(--muted); }
-/* v4.6 · fotos dos gestores (fictícias) por cima das iniciais */
+/* v4.6, fotos dos gestores (fictícias) por cima das iniciais */
 .av.com-foto { position: relative; overflow: hidden; }
 .av.com-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
-/* v4.7 · logótipo à altura da barra de cima, para as duas linhas baterem */
+/* v4.7, logótipo à altura da barra de cima, para as duas linhas baterem */
 .brand { box-sizing: border-box; flex-direction: row; align-items: center; gap: 10px; height: 56px; margin: -20px -12px 12px; padding: 0 22px; border-bottom: 1px solid var(--card-line); }
 .brand img { width: auto; height: 30px; max-width: none; align-self: center; }
 .brand span { padding-left: 10px; border-left: 1px solid var(--card-line); line-height: 18px; white-space: nowrap; }
-/* v4.9 · fotos das lojas */
+/* v4.9, fotos das lojas */
 .loja-foto { margin: 0 0 18px; }
 .loja-foto img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; background: #ECEAE6; box-shadow: 0 0 0 1px var(--card-line); }
 .loja-foto figcaption { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
 .loja-thumb { width: 64px; height: 40px; flex: none; object-fit: cover; border-radius: 8px; background: #ECEAE6; box-shadow: 0 0 0 1px var(--card-line); }
-/* v4.10 · foto da loja como fundo da metade esquerda da linha, a desvanecer para branco */
+/* v4.10, foto da loja como fundo da metade esquerda da linha, a desvanecer para branco */
 .tbl .loja-th { width: 30%; }
 #areas-tbl td.num, .tbl td.num { white-space: nowrap; }
 .tbl td.loja-td { position: relative; padding-top: 16px; padding-bottom: 16px; }
@@ -1214,7 +1214,7 @@ body, .main { background: var(--canvas); }
 .tbl td.com-foto .strong { color: #FFFFFF; text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
 .tbl td.com-foto .sub { color: rgba(255, 255, 255, .86); text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
 .tbl td.com-foto .marco { box-shadow: 0 1px 3px rgba(0, 0, 0, .25); border-color: rgba(255, 255, 255, .9); }
-/* v4.11 · datas clicáveis em todo o campo; lista de lojas com mais presença */
+/* v4.11, datas clicáveis em todo o campo; lista de lojas com mais presença */
 .datas input[type="date"] { cursor: pointer; }
 .datas input[type="date"]::-webkit-calendar-picker-indicator { cursor: pointer; }
 .tbl-lojas td { font-size: 14px; }
@@ -1239,7 +1239,7 @@ body, .main { background: var(--canvas); }
 .tbl-lojas td:last-child { min-width: 170px; }
 .tbl-lojas .resp-bar { width: 44px; }
 .tbl-lojas .topic { white-space: nowrap; }
-/* v4.12 · lista de lojas sem scroll próprio: só a página faz scroll */
+/* v4.12, lista de lojas sem scroll próprio: só a página faz scroll */
 .lojas-wrap { overflow: visible; }
 .tbl.tbl-lojas { width: 100%; min-width: 0; }
 .tbl td.com-foto::before { inset: 0; }
@@ -1280,10 +1280,10 @@ body, .main { background: var(--canvas); }
   .heat td.c { height: 28px; }
   .heat th { font-size: 12px; }
 }
-/* v4.13 · logótipo Google Reviews no lugar do texto */
+/* v4.13, logótipo Google Reviews no lugar do texto */
 .brand img.brand-gr { height: 32px; width: auto; padding-left: 12px; border-left: 1px solid var(--card-line); box-sizing: content-box; }
 
-/* ===================== v4.14 · mais vida aos componentes ===================== */
+/* ===================== v4.14, mais vida aos componentes ===================== */
 /* 1. Faixa de abertura da Visão geral: foto real da loja, escurecida à esquerda */
 .page-head.cover { position: relative; isolation: isolate; align-items: flex-end; min-height: 236px; padding: 32px 32px 28px; border-radius: 24px; color: #FFFFFF; margin-bottom: 28px; }
 .page-head.cover::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(90deg, rgba(10, 18, 18, .78) 0%, rgba(10, 18, 18, .52) 48%, rgba(10, 18, 18, .18) 100%), var(--foto) center 58% / cover no-repeat; }
@@ -1366,12 +1366,12 @@ body, .main { background: var(--canvas); }
 .w[data-wid="alertas"] .btn-view { padding: 0 10px; }
 .w[data-wid="alertas"] .btn-view { width: 30px; padding: 0; font-size: 0; display: grid; place-items: center; }
 .w[data-wid="alertas"] .btn-view::after { content: "›"; font-size: 20px; line-height: 1; margin-top: -2px; }
-/* v4.15 · imagem larga e nítida na faixa da Visão geral */
+/* v4.15, imagem larga e nítida na faixa da Visão geral */
 .page-head.cover::before { background: linear-gradient(90deg, rgba(10, 18, 18, .72) 0%, rgba(10, 18, 18, .45) 42%, rgba(10, 18, 18, .08) 100%), var(--foto) center 62% / cover no-repeat; }
 @media (max-width: 720px) {
   .page-head.cover::before { background: linear-gradient(180deg, rgba(10, 18, 18, .62) 0%, rgba(10, 18, 18, .55) 60%, rgba(10, 18, 18, .35) 100%), var(--foto) 72% 62% / cover no-repeat; }
 }
-/* v4.16 · subidas e descidas: seta e valor pequenos no canto superior do número */
+/* v4.16, subidas e descidas: seta e valor pequenos no canto superior do número */
 .tick { display: inline-flex; align-items: center; gap: 2px; margin-left: 4px; font-family: var(--f-body); font-size: 14px; font-weight: 600; letter-spacing: 0; line-height: 1; vertical-align: top; white-space: nowrap; position: relative; top: .1em; }
 .tick > span[aria-hidden] { font-size: 1.05em; font-weight: 500; }
 .tick.good { color: #1B8A4E; }
@@ -1384,17 +1384,17 @@ body, .main { background: var(--canvas); }
 .stat .v { display: flex; align-items: baseline; flex-wrap: nowrap; white-space: nowrap; }
 .stat .v small { margin-left: 3px; }
 .stat .v .tick { align-self: flex-start; top: 0; margin-top: 2px; margin-left: 5px; }
-/* v4.17 · ao clicar na data, os números não mudam de cor (sem o destaque azul do navegador) */
+/* v4.17, ao clicar na data, os números não mudam de cor (sem o destaque azul do navegador) */
 .datas input[type="date"]:focus::-webkit-datetime-edit-day-field,
 .datas input[type="date"]:focus::-webkit-datetime-edit-month-field,
 .datas input[type="date"]:focus::-webkit-datetime-edit-year-field,
 .datas input[type="date"]:focus::-webkit-datetime-edit-text { background-color: transparent; color: inherit; outline: none; }
 .datas input[type="date"] { color-scheme: light; caret-color: transparent; }
 
-/* v4.18 · Reviews groups open and close by expanding the rows' height (wrapper only lives during the animation) */
+/* v4.18, Reviews groups open and close by expanding the rows' height (wrapper only lives during the animation) */
 .cases td > .xp { overflow: hidden; text-overflow: inherit; white-space: inherit; }
 
-/* v4.20 · Store page: a store card like the Google Maps profile, and the motorway strip map below it */
+/* v4.20, Store page: a store card like the Google Maps profile, and the motorway strip map below it */
 .store-card { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); margin: 4px 0 16px; background: #FFFFFF; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
 .scd-foto { position: relative; margin: 0; min-height: 320px; background: var(--foto) center 55% / cover no-repeat, var(--teal-50); }
 .scd-foto.sem-foto { display: flex; align-items: center; justify-content: center; }
@@ -1474,14 +1474,14 @@ body, .main { background: var(--canvas); }
   .scd-facts span { font-size: 13px; }
 }
 
-/* v4.21 · Applied filters are marked: teal fill, teal outline and a dot before the value */
+/* v4.21, Applied filters are marked: teal fill, teal outline and a dot before the value */
 .dd-btn.is-set, .dd-btn.is-set:hover { background: var(--teal-50); border-color: var(--teal-300); color: var(--teal-ink); box-shadow: none; }
 .dd-btn.is-set .dd-val { font-weight: 600; }
 .dd-btn.is-set .dd-val::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: var(--teal); vertical-align: 1px; }
 .input-wrap .input:not(:placeholder-shown) { background: var(--teal-50); border-color: var(--teal-300); color: var(--teal-ink); }
 .datas .input { background: var(--teal-50); border-color: var(--teal-300); color: var(--teal-ink); }
 
-/* v4.21 · Store page side: profile card with the manager, the store photo as banner, and the store details */
+/* v4.21, Store page side: profile card with the manager, the store photo as banner, and the store details */
 .pcard { position: relative; background: #FFFFFF; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; padding: 0 22px 22px; }
 .pcard-capa { height: 96px; margin: 0 -22px; background: var(--foto) center 55% / cover no-repeat, linear-gradient(135deg, var(--teal-50), var(--teal-100)); }
 .pcard-quem { display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: -46px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
@@ -1498,7 +1498,7 @@ body, .main { background: var(--canvas); }
 .serv { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px 6px 9px; border-radius: 999px; background: var(--sunk); border: 1px solid var(--line); font-size: 14px; font-weight: 500; color: var(--ink-2); }
 .serv svg { width: 15px; height: 15px; fill: none; stroke: var(--teal); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* v4.22 · Store page: real map of the motorway (its true alignment) with the Colibri areas placed by km, and the list in the direction of travel */
+/* v4.22, Store page: real map of the motorway (its true alignment) with the Colibri areas placed by km, and the list in the direction of travel */
 .vg { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(240px, 1fr); gap: 0; border-top: 1px solid var(--line); }
 .vg.sem-mapa { grid-template-columns: minmax(0, 1fr); }
 .vg-map { position: relative; overflow: hidden; border-right: 1px solid var(--line); }
@@ -1557,7 +1557,7 @@ a.vg-lbl:hover, a.vg-lbl.hl { background: #FFFFFF; box-shadow: 0 0 0 2px var(--t
   .vg-lbl:not(.atual) { display: none; }
   .vg-lbl.atual { font-size: 13.5px; padding: 4px 8px; }
 }
-/* v4.23 · Smaller motorway map: about 370px tall, list compacted to match */
+/* v4.23, Smaller motorway map: about 370px tall, list compacted to match */
 .vg { grid-template-columns: minmax(0, 1.6fr) minmax(240px, 1fr); }
 .vg-list { padding: 12px 16px; }
 .vg-end { padding: 0 10px 4px; font-size: 12px; }
@@ -1572,7 +1572,7 @@ a.vg-lbl:hover, a.vg-lbl.hl { background: #FFFFFF; box-shadow: 0 0 0 2px var(--t
 .vg-stop .lbl { padding: 4px 10px; }
 .vg-list { padding: 10px 16px; }
 
-/* v4.24 · One store card: the real motorway map on the left (drawn at the box's size), the store on the right */
+/* v4.24, One store card: the real motorway map on the left (drawn at the box's size), the store on the right */
 .store-card { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
 .scd-mapa { position: relative; overflow: hidden; min-height: 340px; background: #E3EDF0; border-right: 1px solid var(--line); }
 .scd-mapa .vg-svg { position: absolute; inset: 0; }
@@ -1610,7 +1610,7 @@ a.viz:hover, a.viz.hl { border-color: var(--teal-300); background: var(--teal-50
 }
 @media (max-width: 600px) { .vg-badge { display: none; } }
 
-/* v4.25 · Store card right side: rating compared with the motorway and the network, four figures in one row; pins on the map open their store */
+/* v4.25, Store card right side: rating compared with the motorway and the network, four figures in one row; pins on the map open their store */
 .vg-svg .pin { pointer-events: none; }
 .vg-svg .pin-alvo { fill: transparent; cursor: pointer; }
 .scd-comp { margin: -4px 0 0; font-size: 13.5px; color: var(--muted); }
@@ -1631,7 +1631,7 @@ a.viz:hover, a.viz.hl { border-color: var(--teal-300); background: var(--teal-50
   .scd-facts li:nth-child(3) { padding-left: 0; border-left: 0; }
 }
 
-/* v4.26 · Stores list: "To handle" without pills. The count is a plain link to those reviews, with the age of the oldest under it; slightly larger type */
+/* v4.26, Stores list: "To handle" without pills. The count is a plain link to those reviews, with the age of the oldest under it; slightly larger type */
 .tbl-lojas td { font-size: 15px; }
 .tbl-lojas .n { font-size: 18px; }
 .tbl-lojas td.loja-td .strong { font-size: 17px; }
@@ -1649,7 +1649,7 @@ a.viz:hover, a.viz.hl { border-color: var(--teal-300); background: var(--teal-50
   .handle-n { margin-left: 0; }
 }
 
-/* v4.27 · Larger type in filters, menus and toolbars (was 12–13px) */
+/* v4.27, Larger type in filters, menus and toolbars (was 12–13px) */
 .select, .input { font-size: 14.5px; }
 .toolbar .select, .toolbar .input, .toolbar .dd-btn { height: 40px; }
 .toolbar .inline { font-size: 14px; }
@@ -1660,21 +1660,21 @@ a.viz:hover, a.viz.hl { border-color: var(--teal-300); background: var(--teal-50
 .select.mini, .dd-btn.mini { font-size: 14px; }
 .dd-list { max-height: 380px; }
 
-/* v4.27 · To handle cell in words: "5 open" and "2 overdue" */
+/* v4.27, To handle cell in words: "5 open" and "2 overdue" */
 .handle-n { font-family: inherit; font-size: 15.5px; font-weight: 600; white-space: nowrap; }
 .tbl-lojas .handle-age { font-size: 14.5px; }
 .tbl-lojas .handle-none { font-size: 14px; color: var(--muted); }
 
-/* v4.28 · Motorway marker (motorway and km) in the map corner */
+/* v4.28, Motorway marker (motorway and km) in the map corner */
 .vg-marco { position: absolute; left: 12px; top: 12px; z-index: 2; line-height: 0; }
 .vg-marco .marco { box-shadow: 0 1px 4px rgba(20, 18, 16, .18); }
 
-/* v4.30 · Store to store (from the map): content swaps in place, without page or chart animations */
+/* v4.30, Store to store (from the map): content swaps in place, without page or chart animations */
 #page.sem-anim, #page.sem-anim * { animation: none !important; }
 #page.sem-trans, #page.sem-trans * { transition: none !important; }
 #page.sem-anim .vg-svg .via { stroke-dashoffset: 0; }
 
-/* v4.30 · Readability (WCAG 2.2, 1.4.3 contrast minimum): text never uses the faint grey, positive ticks in the darker green,
+/* v4.30, Readability (WCAG 2.2, 1.4.3 contrast minimum): text never uses the faint grey, positive ticks in the darker green,
    group names in ink (their colour stays on the row edge). All text sizes went up one step: nothing under 11px, captions 12–13px, body 14px+. */
 .nav-group, .handle-none, .vg-gap, .vg-fonte { color: var(--muted); }
 .tick.good { color: var(--good); }
@@ -1689,7 +1689,7 @@ a.viz:hover, a.viz.hl { border-color: var(--teal-300); background: var(--teal-50
 .w > .col .tt th { letter-spacing: .02em; }
 .w > .col .tt-name .ic-circle { flex: none; }
 
-/* v4.33 · Store details: a plain label/value sheet instead of the profile card */
+/* v4.33, Store details: a plain label/value sheet instead of the profile card */
 .ficha { background: #FFFFFF; border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px 16px; }
 .ficha h2 { font-size: 15px; font-weight: 600; margin: 0 0 6px; }
 .ficha dl { margin: 0; }
@@ -1710,7 +1710,7 @@ a.viz:hover, a.viz.hl { border-color: var(--teal-300); background: var(--teal-50
 .ficha-comp { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 14px; }
 .ficha-comp svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
 
-/* v4.35 · Manager tied to the store: store photo with the manager's face on its corner */
+/* v4.35, Manager tied to the store: store photo with the manager's face on its corner */
 .ficha-host { padding-top: 6px !important; }
 .ficha-quem { gap: 16px; }
 .host-duo { position: relative; flex: none; width: 84px; height: 84px; }
@@ -1719,7 +1719,7 @@ a.viz:hover, a.viz.hl { border-color: var(--teal-300); background: var(--teal-50
 .ficha-quem b { font-size: 16px; }
 .ficha-quem .cred { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); }
 
-/* v4.36 · Store details: the manager on a full-width photo of the store */
+/* v4.36, Store details: the manager on a full-width photo of the store */
 .ficha { padding: 0; overflow: hidden; }
 .ficha-capa { position: relative; height: 150px; display: flex; align-items: flex-end; padding: 14px 16px; isolation: isolate; color: #FFFFFF; background: linear-gradient(0deg, rgba(10, 18, 18, .82) 0%, rgba(10, 18, 18, .45) 45%, rgba(10, 18, 18, 0) 75%), var(--foto) center 55% / cover no-repeat; }
 .ficha-capa.sem { background: linear-gradient(135deg, var(--teal), var(--teal-ink)); }
@@ -1731,7 +1731,7 @@ a.viz:hover, a.viz.hl { border-color: var(--teal-300); background: var(--teal-50
 .ficha-corpo { padding: 14px 20px 16px; }
 .ficha-corpo .ficha-acoes { margin: 0 0 4px; }
 
-/* v4.39 · Manager standing in front of the store (like 7A): her own card with a tall inset cover; the waist-up cut-out
+/* v4.39, Manager standing in front of the store (like 7A): her own card with a tall inset cover; the waist-up cut-out
    stands on the card's bottom edge, details to her right. Google profile and services move to a second card below. */
 .ficha.com-palco { background: none; border: 0; border-radius: 0; overflow: visible; }
 .ficha-palco { position: relative; overflow: hidden; min-height: 360px; padding: 10px; background: #FFFFFF; border: 1px solid var(--line); border-radius: 16px; }
@@ -1743,19 +1743,19 @@ a.viz:hover, a.viz.hl { border-color: var(--teal-300); background: var(--teal-50
 .palco-info .ficha-acoes { flex-direction: column; gap: 6px; margin-top: 12px; }
 .palco-info .ficha-acoes .btn { justify-content: flex-start; }
 .ficha-palco + .ficha-corpo { margin-top: 12px; padding: 6px 20px 16px; background: #FFFFFF; border: 1px solid var(--line); border-radius: 16px; }
-/* v4.41 · Cover runs edge to edge across the card (same height), no inset frame */
+/* v4.41, Cover runs edge to edge across the card (same height), no inset frame */
 .ficha-palco { padding: 0 0 10px; }
 .palco-capa { border-radius: 0; }
 .palco-info { margin-left: 166px; padding-right: 14px; }
 
-/* v4.42 · Outlook and Teams app icons on the contact buttons; wider side column so the manager card has more room */
+/* v4.42, Outlook and Teams app icons on the contact buttons; wider side column so the manager card has more room */
 .ficha-acoes .btn svg.app-ic { width: 18px; height: 18px; fill: none; stroke: none; flex: none; }
 .ficha-acoes .btn { gap: 8px; }
 @media (min-width: 1101px) {
   .profile { grid-template-columns: 340px minmax(0, 1fr); gap: 32px; }
 }
 
-/* v4.43 · Contact actions as icon-only buttons (as in Slack and Linear person cards): no border, soft fill on hover, label in a tooltip */
+/* v4.43, Contact actions as icon-only buttons (as in Slack and Linear person cards): no border, soft fill on hover, label in a tooltip */
 .ficha-acoes, .palco-info .ficha-acoes { flex-direction: row; gap: 8px; }
 .act-ic { position: relative; display: inline-grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 10px; background: var(--sunk); cursor: pointer; transition: background-color .15s ease; }
 .act-ic:hover { background: var(--hover); }
@@ -1763,11 +1763,11 @@ a.viz:hover, a.viz.hl { border-color: var(--teal-300); background: var(--teal-50
 .act-ic svg.app-ic { width: 22px; height: 22px; fill: none; stroke: none; }
 .act-ic::after { content: attr(data-tip); position: absolute; left: 50%; top: calc(100% + 6px); transform: translateX(-50%); padding: 4px 8px; border-radius: 6px; background: var(--ink); color: #FFFFFF; font-size: 12.5px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .12s ease; z-index: 5; }
 .act-ic:hover::after, .act-ic:focus-visible::after { opacity: 1; }
-/* v4.44 · Slightly larger contact icons */
+/* v4.44, Slightly larger contact icons */
 .act-ic { width: 44px; height: 44px; border-radius: 11px; }
 .act-ic svg.app-ic { width: 27px; height: 27px; }
 
-/* v4.45 · Store map: a real map (Leaflet + CARTO Voyager tiles) with the Colibri areas on top */
+/* v4.45, Store map: a real map (Leaflet + CARTO Voyager tiles) with the Colibri areas on top */
 .scd-mapa .lf-mapa { position: absolute; inset: 0; background: #F2EFE9; font: inherit; }
 .scd-mapa .vg-marco { z-index: 1001; }
 .lf-mapa .leaflet-control-zoom { border: 0; box-shadow: 0 1px 4px rgba(20, 18, 16, .2); border-radius: 8px; overflow: hidden; }
@@ -1783,16 +1783,16 @@ a.viz:hover, a.viz.hl { border-color: var(--teal-300); background: var(--teal-50
 .lf-loja .vg-lbl { left: 0; top: 0; }
 .lf-loja .vg-lbl[hidden] { display: none; }
 .lf-loja a.vg-lbl { cursor: pointer; }
-/* v4.46 · OpenStreetMap tiles, toned down so the map reads calm and the green pins stand out */
+/* v4.46, OpenStreetMap tiles, toned down so the map reads calm and the green pins stand out */
 .lf-mapa .leaflet-tile-pane { filter: saturate(.55) brightness(1.03) contrast(.95); }
-/* v4.47 · The motorway traced on the real map: white casing, Colibri green line, drawn in on arrival */
+/* v4.47, The motorway traced on the real map: white casing, Colibri green line, drawn in on arrival */
 .lf-mapa path.lf-casco { stroke: #FFFFFF; stroke-width: 9; stroke-opacity: .9; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .lf-mapa path.lf-via { stroke: var(--teal); stroke-width: 4.5; stroke-opacity: 1; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .lf-mapa path.lf-via.desenhar { stroke-dasharray: 1; stroke-dashoffset: 1; animation: vg-desenhar 1.2s cubic-bezier(.4, 0, .2, 1) .1s forwards; }
 @media (prefers-reduced-motion: reduce) { .lf-mapa path.lf-via.desenhar { animation: none; stroke-dashoffset: 0; } }
 #page.sem-anim .lf-mapa path.lf-via { stroke-dashoffset: 0; }
 
-/* v4.49 · Overview alerts as a feed: badge for the kind of alert, the customer's words, store and time; one row, one button */
+/* v4.49, Overview alerts as a feed: badge for the kind of alert, the customer's words, store and time; one row, one button */
 .w[data-wid="alertas"] > .kpi { background: #FFFFFF; }
 .kpi-act .act { gap: 0; margin-top: 10px; }
 .al-item { border-top: 1px solid var(--line); }
@@ -1820,7 +1820,7 @@ a.viz:hover, a.viz.hl { border-color: var(--teal-300); background: var(--teal-50
 .al-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .al-row .al-sev svg { width: 19px; height: 19px; flex: none; }
 
-/* v4.50 · Overview numbers: a short "why" under each one (what drives it), filling the space before the chart */
+/* v4.50, Overview numbers: a short "why" under each one (what drives it), filling the space before the chart */
 .kpi-why { list-style: none; margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid rgba(20, 18, 16, .08); display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; line-height: 1.4; color: var(--ink-2); }
 .kpi-why li { padding-left: 14px; position: relative; }
 .kpi-why li::before { content: ""; position: absolute; left: 0; top: .6em; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .45; }
@@ -2218,7 +2218,7 @@ span.sf svg { width: 12px; height: 12px; fill: none; stroke: currentColor; strok
 :is(.panel, .pcard, .store-card):has(.dd.open) { overflow: visible; position: relative; z-index: 6; }
 .select.pill.dd-btn { max-width: 270px; }
 
-/* v4.73 · priority as signal bars + word (no pill) */
+/* v4.73, priority as signal bars + word (no pill) */
 .plv { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 500; color: var(--ink-2); white-space: nowrap; line-height: 1; }
 .prio-ic { width: 14px; height: 14px; flex: none; }
 .prio-ic rect { fill: #DAD7D1; }
@@ -2229,7 +2229,7 @@ span.sf svg { width: 12px; height: 12px; fill: none; stroke: currentColor; strok
 .plv-act .prio-ic rect { fill: #C2362E; }
 .mt-niveis .plv { min-width: 72px; }
 
-/* v4.73 · filter bar: global filters, then the page's own, then "Limpar filtros" (Linear, Polaris, GitHub) */
+/* v4.73, filter bar: global filters, then the page's own, then "Limpar filtros" (Linear, Polaris, GitHub) */
 .fbar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 4px 0 14px; }
 .fbar .input-wrap.pill .input { height: 44px; border-radius: 999px; padding-left: 38px; width: 260px; font-size: 15px; border-color: var(--line-2); background-color: #FFFFFF; }
 .fbar .input-wrap.pill .input:not(:placeholder-shown) { background: var(--teal-50); border-color: var(--teal); box-shadow: 0 0 0 1px var(--teal); }
@@ -2246,7 +2246,7 @@ span.sf svg { width: 12px; height: 12px; fill: none; stroke: currentColor; strok
   .fbar .dd .dd-btn { width: 100%; max-width: none; }
 }
 
-/* v4.73 · "Datas à escolha": the dates live inside the same applied chip as the period */
+/* v4.73, "Datas à escolha": the dates live inside the same applied chip as the period */
 .per-grupo { display: inline-flex; align-items: center; min-width: 0; }
 .per-grupo.com-datas { height: 44px; border-radius: 999px; background: var(--teal-50); border: 1px solid var(--teal); box-shadow: 0 0 0 1px var(--teal); }
 .per-grupo.com-datas .dd-pill .dd-btn.pill, .per-grupo.com-datas .dd-pill .dd-btn.pill.is-set, .per-grupo.com-datas .dd-pill .dd-btn.pill.is-set:hover { height: 42px; border-color: transparent; box-shadow: none; background: transparent; }
@@ -2264,7 +2264,7 @@ span.sf svg { width: 12px; height: 12px; fill: none; stroke: currentColor; strok
   .per-grupo.com-datas .datas::before { left: 16px; right: 16px; top: 0; bottom: auto; width: auto; height: 1px; }
 }
 
-/* v4.73 · map: neighbours are a small rating chip (name on hover), this store is a quiet name tag */
+/* v4.73, map: neighbours are a small rating chip (name on hover), this store is a quiet name tag */
 .lf-loja .vg-lbl.mini { gap: 0; padding: 2px 6px; border-radius: 6px; font-size: 12.5px; font-weight: 600; line-height: 1.35; color: var(--ink); background: #FFFFFF; box-shadow: 0 0 0 1px rgba(20, 18, 16, .12), 0 1px 2px rgba(20, 18, 16, .08); }
 .lf-loja .vg-lbl.mini .rt { color: var(--ink-2); font-weight: 500; }
 .lf-loja .vg-lbl.mini .rt i { font-size: 10px; margin-left: 1px; vertical-align: 1px; }
@@ -2273,7 +2273,7 @@ span.sf svg { width: 12px; height: 12px; fill: none; stroke: currentColor; strok
 .lf-loja a.vg-lbl.mini:hover, .lf-loja a.vg-lbl.mini.hl { box-shadow: 0 0 0 1.5px var(--teal), 0 2px 6px rgba(20, 18, 16, .14); z-index: 3; }
 .lf-loja .vg-lbl.atual.mini { padding: 3px 8px; font-size: 13px; font-weight: 600; background: var(--teal); color: #FFFFFF; box-shadow: 0 1px 4px rgba(0, 85, 85, .3); }
 
-/* v4.74 · date range calendar (our own, not the browser's) */
+/* v4.74, date range calendar (our own, not the browser's) */
 .cal { position: absolute; top: calc(100% + 8px); left: 0; z-index: 46; width: 344px; padding: 14px 14px 12px; background: #FFFFFF; color: var(--ink); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 2px 4px rgba(20, 18, 16, .04), 0 16px 40px rgba(20, 18, 16, .14); font-weight: 400; cursor: default; animation: cal-in .16s cubic-bezier(.2, .8, .2, 1); }
 @keyframes cal-in { from { opacity: 0; transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) { .cal { animation: none; } }
@@ -2331,3 +2331,6 @@ button.pending-item:hover { border-color: var(--teal-300); box-shadow: 0 1px 3px
 .feed-list button.ci { padding: 14px 18px; }
 @media (max-width: 680px) { .ci { grid-template-columns: 20px minmax(0, 1fr) 16px; } .ci-lado { grid-column: 2; grid-row: 2; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; margin-top: 8px; } .ci > svg { grid-column: 3; grid-row: 1; } }
 .feed-list button.ci { display: grid; }
+/* v4.82: no middle dots anywhere (Gonçalo's rule). Items in a line are separated by space only. */
+.sep { display: inline-block; width: 14px; }
+.sep .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

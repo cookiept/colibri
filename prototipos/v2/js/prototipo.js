@@ -1,4 +1,4 @@
-/* Protótipo v2 · lógica do ecrã de resultados e comentários. */
+/* Protótipo v2, lógica do ecrã de resultados e comentários. */
 (function () {
   'use strict';
 
@@ -113,7 +113,7 @@
     ['google', 'google_reviews_colibri_nov26.xlsx'], ['jira', 'jira_reclamacoes_colibri.csv'], ['redes', 'meta_inbox_colibri_nov26.xlsx'],
   ].map(function (f) {
     var n = D.MENCOES.filter(function (x) { return x.fonte === f[0]; }).length;
-    return '<div class="ficheiro"><img src="' + fonte(f[0]).logo + '" alt=""><div><b>' + fonte(f[0]).nome + '</b><span>' + f[1] + ' · ' + nf(n) + ' linhas</span></div><span class="ok">Carregado</span></div>';
+    return '<div class="ficheiro"><img src="' + fonte(f[0]).logo + '" alt=""><div><b>' + fonte(f[0]).nome + '</b><span>' + f[1] + ', ' + nf(n) + ' linhas</span></div><span class="ok">Carregado</span></div>';
   }).join('');
   $('btn-ficheiros').addEventListener('click', function () {
     var p = $('painel-ficheiros'); p.hidden = !p.hidden; this.setAttribute('aria-expanded', String(!p.hidden));
@@ -158,7 +158,7 @@
     var neg = rows.filter(function (x) { return x.sentimento === 'negativo'; });
     var negPrev = prev.filter(function (x) { return x.sentimento === 'negativo'; });
 
-    $('eyebrow').textContent = (st.area ? 'Área de serviço de ' + st.area : 'Todas as áreas de serviço') + ' · ' + periodoTxt(j);
+    $('eyebrow').textContent = (st.area ? 'Área de serviço de ' + st.area : 'Todas as áreas de serviço') + ', ' + periodoTxt(j);
 
     // Chips de fonte
     var todas = filtrar(j.desde, j.ate, true);
@@ -271,7 +271,7 @@
       sinais.push({
         icone: 'alerta', cls: 'bad', titulo: nf(graves.length) + ' casos graves sem resposta',
         texto: 'O mais antigo tem ' + diasAtras(maisAntigo) + ' dias e é sobre ' + maisAntigo.tema.toLowerCase() + (maisAntigo.area ? ' em ' + maisAntigo.area : '') + '.',
-        pills: D.FONTES.map(function (f) { var n = graves.filter(function (x) { return x.fonte === f.id; }).length; return n ? '<span class="pill"><img src="' + f.logo + '" alt="">' + f.curto + ' · ' + n + '</span>' : ''; }),
+        pills: D.FONTES.map(function (f) { var n = graves.filter(function (x) { return x.fonte === f.id; }).length; return n ? '<span class="pill"><img src="' + f.logo + '" alt="">' + f.curto + ', ' + n + '</span>' : ''; }),
         acao: function () { st.c = { estado: 'sem', fonte: 'todas', grav: 'Alta', tema: 'todos' }; setVista('comentarios'); },
       });
     }
@@ -340,7 +340,7 @@
       var kf = indicadores(rf);
       var share = kf.neg / Math.max(1, k.neg) * 100;
       var logo = f.id === 'redes' ? '<span style="position:relative;display:block;width:28px;height:28px"><img src="assets/logos/facebook.svg" alt="" style="width:20px;height:20px;position:absolute;left:0;top:0"><img src="assets/logos/instagram.svg" alt="" style="width:20px;height:20px;position:absolute;right:0;bottom:0"></span>' : '<img src="' + f.logo + '" alt="">';
-      var sub = (kf.taxa == null ? '' : nf(kf.taxa) + '% respondidas') + (kf.tempo == null ? '' : ' · 1.ª resposta ' + nf(kf.tempo) + ' h') + (f.id === 'google' && kf.rating != null ? ' · ' + nf(kf.rating, 1) + ' ★' : '');
+      var sub = (kf.taxa == null ? '' : nf(kf.taxa) + '% respondidas') + (kf.tempo == null ? '' : ', 1.ª resposta ' + nf(kf.tempo) + ' h') + (f.id === 'google' && kf.rating != null ? ', ' + nf(kf.rating, 1) + ' ★' : '');
       return '<div class="src-row">' + logo + '<div><b>' + f.nome + '</b><span class="sub tnum">' + sub + '</span><div class="bar"><i style="width:' + share.toFixed(1) + '%;background:' + MARCA[f.id].css + '"></i></div></div><div class="num"><b class="tnum">' + nf(kf.neg) + '</b><span class="tnum">' + nf(share) + '%</span></div></div>';
     }).join('');
 
@@ -376,7 +376,7 @@
 
   function renderComentarios() {
     var j = janela();
-    $('eyebrow-c').textContent = (st.area ? 'Área de serviço de ' + st.area : 'Todas as áreas de serviço') + ' · ' + periodoTxt(j);
+    $('eyebrow-c').textContent = (st.area ? 'Área de serviço de ' + st.area : 'Todas as áreas de serviço') + ', ' + periodoTxt(j);
     var base = filtrar(j.desde, j.ate, true).filter(function (x) { return x.sentimento !== 'positivo'; });
 
     function opts(id, chave, lista) {
@@ -403,12 +403,12 @@
     var semResp = base.filter(function (x) { return !isResp(x); }).length;
     $('tab-count').textContent = nf(semResp);
     $('feed-title').textContent = st.c.tema !== 'todos' ? st.c.tema : st.c.estado === 'sem' ? 'Por responder' : st.c.estado === 'com' ? 'Respondidos' : 'Todos os comentários';
-    $('feed-sub').textContent = nf(lista.length) + ' comentários · primeiro os sem resposta e mais graves';
+    $('feed-sub').textContent = nf(lista.length) + ' comentários, primeiro os sem resposta e mais graves';
 
     var visiveis = lista.slice(0, st.mostrar);
     $('feed').innerHTML = visiveis.map(function (x) {
       var f = fonte(x.fonte);
-      var quem = x.fonte === 'google' ? 'Google Reviews' : x.fonte === 'jira' ? 'Jira · ' + x.id : x.canal;
+      var quem = x.fonte === 'google' ? 'Google Reviews' : x.fonte === 'jira' ? 'Jira, ' + x.id : x.canal;
       var estrelas = x.estrelas ? '<span class="stars" aria-label="' + x.estrelas + ' estrelas">' + '★'.repeat(x.estrelas) + '<s>' + '★'.repeat(5 - x.estrelas) + '</s></span>' : '';
       var gcls = x.gravidade === 'Alta' ? 'bad' : x.gravidade === 'Média' ? 'warn' : '';
       var estado = isResp(x) ? '<span class="pill good">' + (respondidosAgora[x.id] ? 'Respondido agora' : 'Respondido em ' + nf(x.horas) + ' h') + '</span>' : '<span class="pill bad">Sem resposta</span>';

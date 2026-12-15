@@ -1,4 +1,4 @@
-# 0001 · Os dados são lidos no browser e nunca saem do computador
+# 0001, Os dados são lidos no browser e nunca saem do computador
 
 - **Estado:** Aceite
 - **Data:** 2026-11-23

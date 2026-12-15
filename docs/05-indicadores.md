@@ -1,4 +1,4 @@
-# 05 · Indicadores
+# 05, Indicadores
 
 Todos os indicadores se calculam sobre o período e os filtros escolhidos e comparam com o período anterior de igual duração. Código em `app/js/calculos/indicadores.js`.
 

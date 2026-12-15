@@ -5,8 +5,9 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.82): sem pontos separadores em lado nenhum (site, títulos, PowerPoint, documentação). A informação separa-se por espaço, vírgula ou dois pontos.
 - v3 (v4.81): página da loja: comentários de "Por tratar" e "Avaliações recentes" clicáveis por inteiro (abrem em Comentários), sem pontos entre a informação, gravidade e data alinhadas à direita; Resumo em 2 filas de 3.
-- v3 (v4.80): "Sincronizado hoje, 02:14 · próxima esta noite" passou a "Atualizado hoje, 02:14" com ponto de estado; ao clicar abre o estado de cada fonte e a próxima leitura.
+- v3 (v4.80): "Sincronizado hoje, 02:14, próxima esta noite" passou a "Atualizado hoje, 02:14" com ponto de estado; ao clicar abre o estado de cada fonte e a próxima leitura.
 - v3 (v4.79): colibri salta muito depressa entre vários pontos à volta do centro e pára em cada um, como um colibri real.
 - v3 (v4.78): colibri volta à asa em oito, com as costas preenchidas; corpo a pairar mais depressa; texto do carregamento só para leitores de ecrã.
 - v3 (v4.77): colibri do carregamento com as asas em borrão (como o olho vê um colibri real) e costas preenchidas, sem vazio no corpo quando as asas batem.
@@ -75,7 +76,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 - v3 (v4.14): mais vida aos componentes. Visão geral abre com uma faixa com foto da loja e os números principais; blocos de números tingidos pelo significado (1–2★ rosa, avaliações verde, rating âmbar); página da loja com foto de capa, marco e números por cima; fotos das lojas no bloco Stores, nos alertas e nas Latest reviews; ícones de tema com cor própria. A versão anterior fica no ramo `versao-4.13`.
 - v3 (v4.13): o texto "Google reviews" ao lado do logótipo Colibri passa ao logótipo Google Reviews.
 - v3 (v4.12): a lista de lojas deixa de ter scroll próprio (só a página faz scroll). Em ecrãs médios esconde o tema e o nome do gestor; abaixo de 900px cada loja passa a cartão. O mapa tema × loja cabe no telemóvel sem scroll lateral.
-- v3 (v4.11): campos de data abrem o calendário ao clicar em qualquer ponto. Lista de lojas: autoestrada passa a texto (A1 · km 48 · sentido) para a foto respirar; números maiores, descida/subida em pílula, estrela no rating, barra de resposta, "N open" em pílula e tema com nº de avaliações.
+- v3 (v4.11): campos de data abrem o calendário ao clicar em qualquer ponto. Lista de lojas: autoestrada passa a texto (A1, km 48, sentido) para a foto respirar; números maiores, descida/subida em pílula, estrela no rating, barra de resposta, "N open" em pílula e tema com nº de avaliações.
 - v3 (v4.10): na lista de lojas, a foto passa a fundo da coluna Store, escurecida à esquerda para o nome se ler e a desvanecer para branco; sai a miniatura.
 - v3 (v4.8): logótipo mais pequeno, ao lado de "Google reviews", com a mesma altura da barra de cima para as linhas alinharem.
 - v3 (v4.7): novas fotos dos gestores, cada uma com o seu cenário, roupa, pose e expressão, recortadas centradas no rosto.

@@ -1,4 +1,4 @@
-# 04 · Taxonomia
+# 04, Taxonomia
 
 Os temas são os **12 drivers do inquérito VoC da Colibri**, mais dois que só aparecem em reclamações. Usar os mesmos nomes permite pôr lado a lado o NPS de um driver e o número de queixas sobre ele. A lista em código está em `app/js/modelo/taxonomia.js`.
 

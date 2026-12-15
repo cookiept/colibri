@@ -1,4 +1,4 @@
-# 0002 · O ecrã segue o Design System Grupo Brisa com as cores Colibri
+# 0002, O ecrã segue o Design System Grupo Brisa com as cores Colibri
 
 - **Estado:** Aceite
 - **Data:** 2026-11-23

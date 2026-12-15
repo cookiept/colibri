@@ -1,4 +1,4 @@
-# Colibri · Feedback de Clientes
+# Colibri – Feedback de Clientes
 
 Vista única das reclamações dos clientes da Colibri, com dados de três fontes:
 

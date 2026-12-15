@@ -1,4 +1,4 @@
-/* Colibri · Customer feedback
+/* Colibri: Customer feedback
    Clickable prototype of the VoC 360 view: Overview, Priorities, Stores (list and detail), Feedback and Method.
    Google reviews, the VoC survey (NPS), complaints and Facebook/Instagram comments in one shape.
    Classic script, no modules, so it opens with a double click. */
@@ -67,6 +67,7 @@
   function dataDe(x) { var d = mesDe(x.m); return new Date(d.getFullYear(), d.getMonth(), x.dia); }
   function diasAtras(x) { return Math.max(0, Math.round((HOJE - dataDe(x)) / 864e5)); }
   function dataLonga(x) { var d = dataDe(x); return d.getDate() + ' de ' + MES_LONGO[d.getMonth()] + ' de ' + d.getFullYear(); }
+  var SEP = '<span class="sep"><span class="sr">, </span></span>';
   function quando(x) {
     var d = diasAtras(x);
     if (d <= 0) return 'hoje';
@@ -584,7 +585,7 @@
     $('crumbs').innerHTML = '<a href="#/overview">VoC 360</a>' + migalhas.map(function (m, i) {
       return '<span class="sep" aria-hidden="true">/</span>' + (m[1] ? '<a href="' + m[1] + '">' + esc(m[0]) + '</a>' : '<span aria-current="page">' + esc(m[0]) + '</span>');
     }).join('');
-    document.title = migalhas[migalhas.length - 1][0] + ' · Colibri · VoC 360';
+    document.title = migalhas[migalhas.length - 1][0] + ' – Colibri VoC 360';
 
     if (trocaLoja) {
       ultimaRota = chave; pg.classList.remove('enter');
@@ -776,7 +777,7 @@
     var porF = ORDEM_FONTE.map(function (f) { return { f: f, n: rows.filter(function (x) { return x.fonte === f; }).length }; });
     var maxF = Math.max.apply(null, [1].concat(porF.map(function (p) { return p.n; })));
     var capa = 'assets/lojas/capa-overview.jpg?v=1';
-    var h = '<div class="page-head hero cover cover-slim" style="' + fotoVar(capa) + '"><div class="cover-txt"><h1>Visão geral</h1><p class="meta">' + esc(areaTxt()) + ' · ' + periodoTxt(j) + ' · Google, inquérito VoC, reclamações e redes sociais</p></div>' +
+    var h = '<div class="page-head hero cover cover-slim" style="' + fotoVar(capa) + '"><div class="cover-txt"><h1>Visão geral</h1><p class="meta">' + esc(areaTxt()) + SEP + periodoTxt(j) + SEP + 'Google, inquérito VoC, reclamações e redes sociais</p></div>' +
       filtros({ area: true, exportar: true }) + '</div>';
 
     // Promoters, passives and detractors as one bar, the same for NPS and Google, so the two read alike
@@ -791,7 +792,7 @@
       '<article class="kpi"><h2>NPS<span class="kpi-src">' + marcaFonte('voc') + 'Inquérito VoC</span></h2><div class="kpi-num"><b>' + sinal(n1.v) + '</b>' + pilula(delta(n1.v, n0.v, true, 'abs')) + '</div>' +
       '<p class="kpi-sub tnum">' + antes(sinal(n0.v)) + '</p>' + barra(n1, ['Detratores', 'Passivos', 'Promotores']) + '<p class="kpi-foot tnum">' + nf(n1.n) + ' respostas ao inquérito, de 0 a 10</p></article>' +
       '<article class="kpi"><h2>Classificação Google<span class="kpi-src">' + marcaFonte('google') + 'Google</span></h2><div class="kpi-num"><b>' + (g1.rating == null ? '–' : nf(g1.rating, 1)) + '<i class="kpi-star" aria-hidden="true">★</i></b>' + pilula(delta(g1.rating, g0.rating, true, 'dec')) + '</div>' +
-      '<p class="kpi-sub tnum">' + antes(g0.rating == null ? '–' : nf(g0.rating, 1)) + '</p>' + barra(g1, ['1–3★', '4★', '5★']) + '<p class="kpi-foot tnum">' + nf(g1.n) + ' avaliações · <b>' + nf(partilha(st.area ? [st.area] : D.AREAS, j.d0, j.d1).v, 1) + '</b> por 10 000 transações</p></article>' +
+      '<p class="kpi-sub tnum">' + antes(g0.rating == null ? '–' : nf(g0.rating, 1)) + '</p>' + barra(g1, ['1–3★', '4★', '5★']) + '<p class="kpi-foot tnum">' + nf(g1.n) + ' avaliações' + SEP + '<b>' + nf(partilha(st.area ? [st.area] : D.AREAS, j.d0, j.d1).v, 1) + '</b> por 10 000 transações</p></article>' +
       '<article class="kpi"><h2>Opiniões<span class="kpi-src">Todas as fontes</span></h2><div class="kpi-num"><b>' + nf(rows.length) + '</b>' + pilula(delta(rows.length, prev.length, null, 'rel')) + '</div>' +
       '<p class="kpi-sub tnum">' + antes(nf(prev.length)) + '</p><ul class="src-rows">' + porF.map(function (p) {
         return '<li>' + marcaFonte(p.f) + '<span class="l">' + FONTE[p.f].curto + '</span><span class="track"><span class="fill" style="width:0" data-w="' + (p.n / maxF * 100).toFixed(1) + '%"></span></span><b class="tnum">' + nf(p.n) + '</b></li>';
@@ -846,7 +847,7 @@
     return '<ol class="pr-list">' + lista.slice(0, max).map(function (it, i) {
       return '<li><button type="button" data-prio="' + esc(it.id) + '"><span class="pr-rank tnum">' + (i + 1) + '</span>' + iconeTema(it.tema) +
         '<span class="pr-t"><span class="pr-top"><b>' + esc(curtoTema(it.tema)) + '</b>' + (comLoja && it.area ? '<span class="pr-where">' + esc(it.area) + '</span>' : '') + '</span>' +
-        '<span class="pr-why">' + razoes(it, 2).join(' · ') + '</span></span>' + nivelTag(it.nivel) + '<span class="pr-score tnum" aria-label="Pontuação ' + it.score + ' em 100">' + it.score + '</span>' + AL_CHEV + '</button></li>';
+        '<span class="pr-why">' + razoes(it, 2).join(SEP) + '</span></span>' + nivelTag(it.nivel) + '<span class="pr-score tnum" aria-label="Pontuação ' + it.score + ' em 100">' + it.score + '</span>' + AL_CHEV + '</button></li>';
     }).join('') + '</ol>';
   }
   var AL_CHEV = '<svg class="al-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg>';
@@ -866,7 +867,7 @@
         var lo = Math.min(x.a.v, x.b.v), hi = Math.max(x.a.v, x.b.v), longe = Math.abs(x.gap) >= 25;
         return '<div class="db-row" style="--i:' + i + '" role="listitem" aria-label="' + esc(x.t.nome) + ': NPS ' + sinal(x.a.v) + ', Google ' + sinal(x.b.v) + '"><span class="db-l">' + iconeTema(x.t.nome) + esc(x.t.curto) + '</span>' +
           '<span class="db-track"><i class="db-zero"></i><i class="db-gap" style="left:' + px(lo) + ';width:' + (hi - lo) / 2 + '%"></i>' +
-          '<i class="db-dot nps" style="left:' + px(x.a.v) + '" data-tip="NPS ' + sinal(x.a.v) + ' · ' + x.a.n + ' respostas"></i><i class="db-dot g" style="left:' + px(x.b.v) + '" data-tip="Google ' + sinal(x.b.v) + ' · ' + x.b.n + ' avaliações"></i></span>' +
+          '<i class="db-dot nps" style="left:' + px(x.a.v) + '" data-tip="NPS ' + sinal(x.a.v) + ', ' + x.a.n + ' respostas"></i><i class="db-dot g" style="left:' + px(x.b.v) + '" data-tip="Google ' + sinal(x.b.v) + SEP + x.b.n + ' avaliações"></i></span>' +
           '<span class="db-v tnum' + (longe ? ' longe' : '') + '" data-n="' + nf(Math.abs(x.gap)) + '">' + nf(Math.abs(x.gap)) + ' pts</span></div>';
       }).join('') + '</div><p class="ov-read">Temas com comentários nas duas fontes. A diferença é a distância entre os dois pontos, em pontos. A partir de 25 pontos fica a negrito: as duas fontes contam histórias diferentes sobre o tema, por isso vale a pena ver.</p>';
   }
@@ -955,8 +956,8 @@
       tooltip: Object.assign({ trigger: 'axis', axisPointer: { type: 'line', lineStyle: { color: '#C9C6C0' } }, formatter: function (ps) {
         var i = rotMeses(meses).indexOf(ps[0].axisValue), p = s[i], gap = p.nps != null && p.net != null ? p.nps - p.net : null;
         return '<div style="opacity:.7;margin-bottom:4px">' + (st.ov.media3 ? mesTxt(meses[i] - 2) + '–' : '') + mesTxt(meses[i], true) + '</div>' +
-          '<span style="display:inline-block;width:10px;height:3px;background:' + COR.nps + ';margin-right:6px;vertical-align:middle"></span>NPS <b>' + sinal(p.nps) + '</b> <span style="opacity:.6">· ' + p.na + ' respostas</span><br>' +
-          '<span style="display:inline-block;width:10px;height:3px;background:' + COR.google + ';margin-right:6px;vertical-align:middle"></span>Google <b>' + sinal(p.net) + '</b> <span style="opacity:.6">· ' + p.nb + ' avaliações</span>' +
+          '<span style="display:inline-block;width:10px;height:3px;background:' + COR.nps + ';margin-right:6px;vertical-align:middle"></span>NPS <b>' + sinal(p.nps) + '</b> <span style="opacity:.6">' + SEP + p.na + ' respostas</span><br>' +
+          '<span style="display:inline-block;width:10px;height:3px;background:' + COR.google + ';margin-right:6px;vertical-align:middle"></span>Google <b>' + sinal(p.net) + '</b> <span style="opacity:.6">' + SEP + p.nb + ' avaliações</span>' +
           (gap == null ? '' : '<div style="margin-top:4px;opacity:.85">Diferença de <b>' + nf(Math.abs(gap)) + '</b> pontos</div>');
       } }, TOOLTIP),
       xAxis: Object.assign({ type: 'category', boundaryGap: false, data: rotMeses(meses) }, EIXO),
@@ -997,10 +998,10 @@
       tooltip: Object.assign({ trigger: 'axis', axisPointer: { type: 'line', lineStyle: { color: '#D9D5CF' } }, formatter: function (ps) {
         var iM = rotMeses(meses).indexOf(ps[0].axisValue), p = S[iM];
         if (p.net == null) return '<div style="opacity:.7">' + mesTxt(meses[iM], true) + '</div>Poucas opiniões (' + p.n + ')';
-        return '<div style="opacity:.7;margin-bottom:4px">' + mesTxt(meses[iM] - 2) + '–' + mesTxt(meses[iM], true) + ' · ' + nf(p.n) + ' no total</div>' +
+        return '<div style="opacity:.7;margin-bottom:4px">' + mesTxt(meses[iM] - 2) + '–' + mesTxt(meses[iM], true) + SEP + nf(p.n) + ' no total</div>' +
           '<div style="margin-bottom:4px">Sentimento líquido <b>' + sinal(p.net) + '</b></div>' +
           [['positive', 'Positivo', COR.pos], ['neutral', 'Neutro', '#B8B3AC'], ['negative', 'Negativo', COR.neg]].map(function (k) {
-            return '<span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:' + k[2] + ';margin-right:6px"></span>' + k[1] + ' <b style="margin-left:6px">' + nf(p.c[k[0]] / p.n * 100) + '%</b> <span style="opacity:.6">· ' + nf(p.c[k[0]]) + '</span>';
+            return '<span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:' + k[2] + ';margin-right:6px"></span>' + k[1] + ' <b style="margin-left:6px">' + nf(p.c[k[0]] / p.n * 100) + '%</b> <span style="opacity:.6">' + SEP + nf(p.c[k[0]]) + '</span>';
           }).join('<br>');
       } }, TOOLTIP),
       xAxis: Object.assign({ type: 'category', boundaryGap: false, data: rotMeses(meses) }, EIXO),
@@ -1034,7 +1035,7 @@
       var n = probs.filter(function (x) { return x.jornada === jn.id; }).length;
       return '<option value="' + jn.id + '"' + (p.jornada === jn.id ? ' selected' : '') + '>' + esc(jn.nome) + ' (' + nf(n) + ')</option>';
     }).join('') + '</select>';
-    var h = '<div class="page-head"><div><h1>Prioridades</h1><p class="meta">' + esc(areaTxt()) + ' · ' + periodoTxt(j) + ' · <b class="tnum">' + nf(probs.length) + '</b> comentários com problema (gravidade 3 a 5) de todas as fontes</p></div></div>' +
+    var h = '<div class="page-head"><div><h1>Prioridades</h1><p class="meta">' + esc(areaTxt()) + SEP + periodoTxt(j) + SEP + '<b class="tnum">' + nf(probs.length) + '</b> comentários com problema (gravidade 3 a 5) de todas as fontes</p></div></div>' +
       barraFiltros('', momento, globaisLimpos() && !p.jornada) +
       '<div class="toolbar pr-toolbar"><p class="tb-count"><b class="tnum">' + nf(lista.length) + '</b> ' + (lista.length === 1 ? 'tema' : 'temas') + (p.jornada ? ' em ' + esc(JORN[p.jornada].nome.toLowerCase()) : '') + '</p>' +
       (st.area ? '<p class="pr-lvl-note">Temas em <b>' + esc(st.area) + '</b>, comparados com o mesmo tema em toda a Colibri</p>' :
@@ -1044,14 +1045,14 @@
     var vis = Math.max(15, p.mais || 0);
     var iAberto = -1; lista.forEach(function (it, i) { if (it.id === p.aberto) iAberto = i; });
     if (iAberto >= vis) vis = iAberto + 1;
-    h += '<section class="panel"><div class="tbl-wrap"><table class="tbl prio"><thead><tr><th class="num">#</th><th>Tema</th>' + (local && !st.area ? '<th>Loja</th>' : '') + '<th title="Alta: 70 ou mais · Média: 45 a 69 · Baixa: menos de 45">Prioridade</th><th class="num">Pontuação</th>' +
+    h += '<section class="panel"><div class="tbl-wrap"><table class="tbl prio"><thead><tr><th class="num">#</th><th>Tema</th>' + (local && !st.area ? '<th>Loja</th>' : '') + '<th title="Alta: 70 ou mais. Média: 45 a 69. Baixa: menos de 45.">Prioridade</th><th class="num">Pontuação</th>' +
       cols.map(function (c) { return '<th class="cr-h" title="' + c[2] + ' pontos">' + c[1] + '<small>' + c[2] + ' pts</small></th>'; }).join('') + '<th aria-label="Abrir"></th></tr></thead><tbody>';
     var nc = 5 + cols.length + (local && !st.area ? 1 : 0);
     if (!lista.length) h += '<tr><td colspan="' + nc + '">' + vazio('Nada para ordenar', 'Nenhum tema tem três ou mais comentários com problema ' + (st.area ? 'em ' + esc(st.area) + ' ' : '') + 'em ' + periodoTxt(j) + '. Escolha um período mais longo.', '') + '</td></tr>';
     lista.slice(0, vis).forEach(function (it, i) {
       var aberto = it.id === p.aberto;
       h += '<tr class="row-link pr-row' + (aberto ? ' is-open' : '') + '" data-pid="' + esc(it.id) + '" tabindex="0" aria-expanded="' + aberto + '">' +
-        '<td class="num tnum pr-n">' + (i + 1) + '</td><td><span class="tt-name">' + iconeTema(it.tema) + '<span><b>' + esc(it.tema) + '</b><span>' + esc(JORN[JORNADA_DE(it.tema)].nome) + ' · ' + it.n + (it.n === 1 ? ' problema' : ' problemas') + '</span></span></span></td>' +
+        '<td class="num tnum pr-n">' + (i + 1) + '</td><td><span class="tt-name">' + iconeTema(it.tema) + '<span><b>' + esc(it.tema) + '</b><span>' + esc(JORN[JORNADA_DE(it.tema)].nome) + SEP + it.n + (it.n === 1 ? ' problema' : ' problemas') + '</span></span></span></td>' +
         (local && !st.area ? '<td class="ell">' + esc(it.area) + '</td>' : '') + '<td>' + nivelTag(it.nivel) + '</td>' +
         '<td class="num"><span class="pr-sc tnum">' + it.score + '</span></td>' +
         cols.map(function (c) { return '<td>' + criterio(it, c[0]) + '</td>'; }).join('') + '<td class="pr-chev">' + ic('baixo') + '</td></tr>';
@@ -1069,7 +1070,7 @@
   function criterio(it, k) {
     var v = {
       sev: nf(it.sev, 1) + '<small> média</small>',
-      inc: nf(it.inc, 1) + '<small> · ' + nf(it.ratio, 1) + '×</small>',
+      inc: nf(it.inc, 1) + '<small>' + SEP + nf(it.ratio, 1) + '×</small>',
       amp: it.lojas + '<small> lojas</small>',
       ten: it.ten == null ? '<small>sem comparação</small>' : (it.ten >= 0 ? '↑ ' : '↓ ') + nf(Math.abs(it.ten * 100)) + '%',
       con: '<span class="cr-src">' + ORDEM_FONTE.map(function (f) { return '<span class="' + (it.fontes.indexOf(f) >= 0 ? 'on' : 'off') + '" title="' + FONTE[f].nome + (it.fontes.indexOf(f) >= 0 ? '' : ': não assinala') + '">' + marcaFonte(f) + '</span>'; }).join('') + '</span>',
@@ -1102,8 +1103,8 @@
         return '<li><button type="button" data-motivo="' + esc(x.m) + '" aria-pressed="' + on + '"' + (on ? ' class="on"' : '') + '><span class="l">' + esc(x.m) + '</span><span class="track"><span class="fill" style="width:' + (x.n / mx * 100).toFixed(1) + '%"></span></span><b class="tnum">' + x.n + '</b><span class="pc tnum">' + nf(x.n / it.n * 100) + '%</span></button></li>';
       }).join('') + '</ul><p class="pr-hint">Escolha um motivo para ler os comentários.</p><p class="pr-srcline">' + porF.map(function (x) { return '<span>' + marcaFonte(x.f) + FONTE[x.f].curto + ' <b class="tnum">' + x.n + '</b></span>'; }).join('') + '</p>' +
       '<p class="pr-pts">Pontuação ' + it.score + ': ' + PESOS[it.area ? 'local' : 'global'].map(function (w) { return w[1].toLowerCase() + ' ' + nf(w[2] * it.pts[w[0]]) + '/' + w[2]; }).join(', ') + '.</p></div>' +
-      '<div class="pr-com-col"><h3>O que escreveram <small>' + (mSel ? esc(mSel) + ' · ' + nComs + (nComs === 1 ? ' comentário' : ' comentários') + ' · <button type="button" class="link" data-motivo="">Todos os motivos</button>' : 'Os mais graves primeiro') + '</small></h3><ul class="pr-com">' + coms.map(function (x) {
-        return '<li><button type="button" data-abrir="' + x.id + '">' + marcaFonte(x.fonte, x.canal) + '<span class="t"><span class="mot">' + esc(x.motivo) + '</span><span class="q">“' + esc(x.texto) + '”</span><span class="m">' + selo(x.grav) + '<span>' + esc(x.area) + ' · ' + quando(x) + '</span></span></span></button></li>';
+      '<div class="pr-com-col"><h3>O que escreveram <small>' + (mSel ? esc(mSel) + SEP + nComs + (nComs === 1 ? ' comentário' : ' comentários') + SEP + '<button type="button" class="link" data-motivo="">Todos os motivos</button>' : 'Os mais graves primeiro') + '</small></h3><ul class="pr-com">' + coms.map(function (x) {
+        return '<li><button type="button" data-abrir="' + x.id + '">' + marcaFonte(x.fonte, x.canal) + '<span class="t"><span class="mot">' + esc(x.motivo) + '</span><span class="q">“' + esc(x.texto) + '”</span><span class="m">' + selo(x.grav) + '<span>' + esc(x.area) + SEP + quando(x) + '</span></span></span></button></li>';
       }).join('') + '</ul><button type="button" class="btn btn-outline" data-verfb="' + esc(it.id) + '">Ver os ' + it.n + ' em Comentários' + ic('seta') + '</button></div></div>';
   }
 
@@ -1131,7 +1132,7 @@
   // ======================================================================
   // FEEDBACK: every comment from every source, with severity 1–5 set by rules (alerts are severity 4–5)
   // ======================================================================
-  var GRAVS = [['', 'Todas'], ['45', 'Alertas (4 e 5)'], ['3+', '3 a 5'], ['5', '5 · Crítica'], ['4', '4 · Alta'], ['3', '3 · Média'], ['2', '2 · Baixa'], ['1', '1 · Nenhuma']];
+  var GRAVS = [['', 'Todas'], ['45', 'Alertas (4 e 5)'], ['3+', '3 a 5'], ['5', '5 Crítica'], ['4', '4 Alta'], ['3', '3 Média'], ['2', '2 Baixa'], ['1', '1 Nenhuma']];
   function passaGrav(g, v) { return !v || (v === '45' ? g >= 4 : v === '3+' ? g >= 3 : g === +v); }
   // A comment clicked anywhere outside Comentários opens there, in its list, with its panel open
   function irComentario(id, f) {
@@ -1152,8 +1153,8 @@
     var base = filtrarF(j.d0, j.d1, undefined, temTexto);
     var semTexto = filtrarF(j.d0, j.d1, undefined, function (x) { return !x.texto; }).length;
     function opt(v, l, sel) { return '<option value="' + esc(v) + '"' + (v === sel ? ' selected' : '') + '>' + esc(l) + '</option>'; }
-    return '<div class="page-head"><div><h1>Comentários</h1><p class="meta">' + esc(areaTxt()) + ' · ' + periodoTxt(j) + ' · <b class="tnum">' + nf(base.length) + '</b> comentários de 4 fontes' +
-      (semTexto ? '<span class="meta-sub"> · mais ' + nf(semTexto) + ' notas do inquérito sem comentário, contadas no NPS</span>' : '') + '</p></div></div>' +
+    return '<div class="page-head"><div><h1>Comentários</h1><p class="meta">' + esc(areaTxt()) + SEP + periodoTxt(j) + SEP + '<b class="tnum">' + nf(base.length) + '</b> comentários de 4 fontes' +
+      (semTexto ? '<span class="meta-sub">' + SEP + 'mais ' + nf(semTexto) + ' notas do inquérito sem comentário, contadas no NPS</span>' : '') + '</p></div></div>' +
       barraFiltros('<div class="input-wrap pill">' + ic('lupa') + '<label class="sr" for="f-q">Procurar</label><input class="input" id="f-q" type="search" placeholder="Procurar texto, ID ou loja" value="' + esc(c.q) + '" autocomplete="off"></div>',
         '<label class="sr" for="f-fonte">Fonte</label><select class="select pill" id="f-fonte" data-pref="Fonte">' + opt('', 'Todas', c.fonte) + ORDEM_FONTE.map(function (f) { return opt(f, FONTE[f].nome, c.fonte); }).join('') + '</select>' +
         '<label class="sr" for="f-grav">Gravidade</label><select class="select pill" id="f-grav" data-pref="Gravidade">' + GRAVS.map(function (g) { return opt(g[0], g[1], c.grav); }).join('') + '</select>' +
@@ -1178,7 +1179,7 @@
   function fbFiltrados() { return fbBase().filter(function (x) { return passaGrav(x.grav, st.fb.grav); }); }
   function gruposFb(lista) {
     var a = st.fb.agrupar;
-    if (a === 'grav') return [5, 4, 3, 2, 1].map(function (g) { return { id: String(g), nome: g + ' · ' + NIVEL_GRAV[g], cor: ['', '#C9C6C0', '#A3A19D', '#D08A00', '#C2362E', '#8C1D18'][g], itens: lista.filter(function (x) { return x.grav === g; }) }; });
+    if (a === 'grav') return [5, 4, 3, 2, 1].map(function (g) { return { id: String(g), nome: g + ' ' + NIVEL_GRAV[g], cor: ['', '#C9C6C0', '#A3A19D', '#D08A00', '#C2362E', '#8C1D18'][g], itens: lista.filter(function (x) { return x.grav === g; }) }; });
     if (a === 'estado') return ESTADOS.map(function (e) { return { id: e.id, nome: e.id, cor: e.cor, itens: lista.filter(function (x) { return estadoDe(x) === e.id; }) }; });
     if (a === 'fonte') return ORDEM_FONTE.map(function (f) { return { id: f, nome: FONTE[f].nome, cor: '#005555', itens: lista.filter(function (x) { return x.fonte === f; }) }; });
     if (a === 'area') return D.AREAS.map(function (ar) { return { id: ar, nome: ar, cor: '#005555', itens: lista.filter(function (x) { return x.area === ar; }) }; }).sort(function (p, q) { return q.itens.length - p.itens.length; });
@@ -1213,7 +1214,7 @@
           '<td class="ell"><span class="src-cell">' + marcaFonte(x.fonte, x.canal) + '<span>' + esc(x.fonte === 'meta' ? x.canal : x.fonte === 'voc' ? 'Inquérito' : x.fonte === 'crm' ? 'Reclamação' : FONTE[x.fonte].curto) + '</span></span></td>' +
           '<td>' + nota(x) + '</td>' +
           '<td class="ell">' + esc(x.area) + '</td>' +
-          '<td class="ell" title="' + esc(x.tema + ' · ' + (x.motivo || '')) + '">' + esc(curtoTema(x.tema)) + '</td>' +
+          '<td class="ell" title="' + esc(x.tema + (x.motivo ? ': ' + x.motivo : '')) + '">' + esc(curtoTema(x.tema)) + '</td>' +
           '<td>' + selo(x.grav) + '</td>' +
           '<td class="state-cell"><span class="state st-' + e.cls + '">' + e.id + '</span></td>' +
           '<td class="ell tnum" style="color:var(--muted)">' + quando(x) + '</td></tr>';
@@ -1324,7 +1325,7 @@
     var recolha = new Date(dataDe(x).getTime() + DIA), r = REGRA[x.regra];
     var origem = { google: 'Publicado no Google', voc: 'Respondeu ao inquérito VoC', crm: x.canal === 'Livro de Reclamações' ? 'Registado no Livro de Reclamações' : 'Reclamação por email ou telefone', meta: 'Publicado no ' + x.canal }[x.fonte];
     var passos = [
-      { ok: true, ic: 'entrada', t: origem, s: dataLonga(x) + ' · recolhido às 02:00 de ' + recolha.getDate() + ' ' + MES[recolha.getMonth()] },
+      { ok: true, ic: 'entrada', t: origem, s: dataLonga(x) + ', recolhido às 02:00 de ' + recolha.getDate() + ' ' + MES[recolha.getMonth()] },
       { ok: true, ic: 'etiqueta', t: 'Lido pela IA', s: caminho(x.jornada, x.tema).concat(x.motivo).join(' › ') },
       { ok: true, ic: 'pessoaSeta', t: 'Atribuído a ' + x.responsavel, s: 'Gestor de ' + x.area },
     ];
@@ -1336,19 +1337,19 @@
 
     var el = $('drawer');
     var orig = x.original && st.original, temOrig = !!x.original && x.lingua !== 'en';
-    var quem = x.fonte === 'google' ? 'Avaliação Google de ' + esc(x.autor) : x.fonte === 'voc' ? 'Resposta ao inquérito · ' + esc(x.perfil.idade) + ' anos, viagem: ' + esc(x.perfil.viagem.toLowerCase()) + ', ' + esc(x.perfil.freq.toLowerCase()) : esc(x.recomenda != null ? 'Recomendação no Facebook' : canalTxt(x)) + ' · ' + esc(x.autor);
+    var quem = x.fonte === 'google' ? 'Avaliação Google de ' + esc(x.autor) : x.fonte === 'voc' ? 'Resposta ao inquérito, ' + esc(x.perfil.idade) + ' anos, viagem: ' + esc(x.perfil.viagem.toLowerCase()) + ', ' + esc(x.perfil.freq.toLowerCase()) : esc(x.recomenda != null ? 'Recomendação no Facebook' : canalTxt(x)) + ', ' + esc(x.autor);
     var podeResp = x.fonte !== 'voc' && !resp;
     el.innerHTML = '<div class="dr-head">' + marcaFonte(x.fonte, x.canal) + '<span class="id">' + x.id + '</span><span class="sp"></span><button type="button" class="icon-btn" id="dr-fechar" aria-label="Fechar">' + ic('fechar') + '</button></div>' +
       '<div class="dr-body"><h2 id="drawer-title"' + (orig ? ' lang="' + x.lingua + '"' : '') + '>' + esc(orig ? x.original : x.texto) + '</h2>' +
-      (temOrig ? '<p class="tr-line">' + (orig ? 'Original em ' + LINGUA[x.lingua] : 'Traduzido do ' + LINGUA[x.lingua]) + '<span aria-hidden="true">·</span><button type="button" class="link" id="dr-orig" aria-pressed="' + !!orig + '">' + (orig ? 'Ver tradução' : 'Ver original') + '</button></p>' : '') +
-      '<p class="q-meta">' + nota(x) + '<span>' + quem + '</span><span aria-hidden="true">·</span><span>' + quando(x) + '</span></p>' +
+      (temOrig ? '<p class="tr-line">' + (orig ? 'Original em ' + LINGUA[x.lingua] : 'Traduzido do ' + LINGUA[x.lingua]) + SEP + '<button type="button" class="link" id="dr-orig" aria-pressed="' + !!orig + '">' + (orig ? 'Ver tradução' : 'Ver original') + '</button></p>' : '') +
+      '<p class="q-meta">' + nota(x) + '<span>' + quem + '</span>' + SEP + '<span>' + quando(x) + '</span></p>' +
       '<dl class="kv">' +
       '<dt><label for="dr-estado">Estado</label></dt><dd><select class="select" id="dr-estado">' + ESTADOS.map(function (s) { return '<option' + (s.id === e ? ' selected' : '') + '>' + s.id + '</option>'; }).join('') + '</select></dd>' +
       '<dt>Responsável</dt><dd>' + avatar(x.responsavel) + esc(x.responsavel) + '</dd>' +
       '<dt>Loja</dt><dd><a class="link" href="#/stores/' + slug(x.area) + '">' + esc(x.area) + '</a></dd>' +
       '<dt>Gravidade</dt><dd>' + selo(x.grav) + '</dd>' +
       '</dl>' +
-      '<div class="rule-box"><p class="ai-h">' + ic('etiqueta') + 'Porquê gravidade ' + x.grav + '<a class="link" href="#/method">Todas as regras</a></p><p><b>' + r.id + ' · ' + esc(r.nome) + '.</b> ' + esc(r.quando) + '</p><p class="ai-note">A primeira regra que se aplica define o nível, como num modelo de temas do Text iQ.</p></div>' +
+      '<div class="rule-box"><p class="ai-h">' + ic('etiqueta') + 'Porquê gravidade ' + x.grav + '<a class="link" href="#/method">Todas as regras</a></p><p><b>' + r.id + ' ' + esc(r.nome) + '.</b> ' + esc(r.quando) + '</p><p class="ai-note">A primeira regra que se aplica define o nível, como num modelo de temas do Text iQ.</p></div>' +
       '<div class="ai-box"><p class="ai-h">' + ic('etiqueta') + 'Lido pela IA<span>Azure OpenAI, região UE</span></p><dl>' +
       '<div><dt>Jornada</dt><dd>' + esc(JORN[x.jornada].nome) + '</dd></div>' +
       '<div><dt>Tema</dt><dd>' + esc(x.tema) + '</dd></div>' +
@@ -1428,7 +1429,7 @@
       '<label class="sr" for="a-servico">Serviço</label><select class="select pill" id="a-servico" data-pref="Serviço">' + opt('', 'Todos', f.servico) + servs.map(function (v) { return opt(v, v, f.servico); }).join('') + '</select>' +
       '<label class="sr" for="a-abertos">Avaliações por tratar</label><select class="select pill" id="a-abertos" data-pref="Por tratar">' + opt('', 'Todas as lojas', f.abertos) + opt('1', 'Só com avaliações abertas', f.abertos) + '</select>' +
       '<button type="button" class="link fbar-limpar" id="fbar-limpar"' + (!st.periodoEscolhido && !f.q && !f.via && !f.servico && !f.abertos ? ' hidden' : '') + '>Limpar filtros</button></div>';
-    return '<div class="page-head"><div><h1>Lojas</h1><p class="meta" id="areas-meta">' + D.AREAS.length + ' lojas · ' + periodoTxt(j) + '</p></div></div>' + bar +
+    return '<div class="page-head"><div><h1>Lojas</h1><p class="meta" id="areas-meta">' + D.AREAS.length + ' lojas' + SEP + periodoTxt(j) + '</p></div></div>' + bar +
       '<div class="toolbar areas-toolbar"><span class="spacer"></span>' +
       '<span class="inline">Ordenar por <select class="select" id="a-ordem" data-label="Ordenar por">' + [['rating-desc', 'Melhor classificação'], ['rating', 'Pior classificação'], ['nps', 'NPS mais baixo'], ['partilha', 'Menos avaliações por venda'], ['total', 'Mais avaliações'], ['abertos', 'Mais por tratar'], ['nome', 'Nome A–Z'], ['nome-desc', 'Nome Z–A']].map(function (o) { return opt(o[0], o[1], f.ordem); }).join('') + '</select></span>' +
       '</div><div id="areas-corpo"></div>';
@@ -1444,7 +1445,7 @@
     var el = $('areas-corpo'); if (!el) return;
     var j = janela(), linhas = linhasAreas();
     var fa = st.areasF; if ($('fbar-limpar')) $('fbar-limpar').hidden = !st.periodoEscolhido && !fa.q && !fa.via && !fa.servico && !fa.abertos;
-    $('areas-meta').textContent = (linhas.length === D.AREAS.length ? D.AREAS.length + ' lojas' : linhas.length + ' de ' + D.AREAS.length + ' lojas') + ' · ' + periodoTxt(j);
+    $('areas-meta').innerHTML = (linhas.length === D.AREAS.length ? D.AREAS.length + ' lojas' : linhas.length + ' de ' + D.AREAS.length + ' lojas') + SEP + periodoTxt(j);
     if (!linhas.length) {
       el.innerHTML = '<section class="panel">' + vazio('Nenhuma loja corresponde', 'Nenhuma das 35 lojas corresponde a esta pesquisa e a estes filtros.', 'Limpar filtros') + '</section>';
       el.querySelector('[data-limpar]').onclick = function () { st.areasF = { q: '', via: '', servico: '', abertos: '', ordem: st.areasF.ordem }; render(); };
@@ -1459,7 +1460,7 @@
       '<section class="panel"><div class="lojas-wrap"><table class="tbl tbl-lojas"><thead><tr><th class="loja-th">Loja</th><th>Gestor</th><th class="num">Avaliações</th><th class="num">1–2★</th><th class="num">Nota Google</th><th class="num" title="Avaliações Google por 10 000 transações">Por 10 mil vendas</th><th class="num" title="Inquérito VoC, promotores menos detratores">NPS</th><th class="num">Respondidos</th><th class="num">Por tratar</th><th>Tema principal</th></tr></thead><tbody>' +
       linhas.map(function (l) {
         var d = delta(l.k.neg, l.kp.neg, false, 'abs');
-        return '<tr class="row-link" data-area="' + esc(l.a) + '" tabindex="0"><td' + (fotoLoja(l.a) ? ' class="loja-td com-foto" style="--foto:url(\'' + new URL(fotoLoja(l.a).src, location.href).href + '\')"' : ' class="loja-td"') + '><span class="loja-cell"><span><span class="strong">' + esc(l.a) + '</span><span class="sub">' + l.info.via + ' · ' + l.info.km + ' · ' + l.info.sentido + '</span></span></span></td>' +
+        return '<tr class="row-link" data-area="' + esc(l.a) + '" tabindex="0"><td' + (fotoLoja(l.a) ? ' class="loja-td com-foto" style="--foto:url(\'' + new URL(fotoLoja(l.a).src, location.href).href + '\')"' : ' class="loja-td"') + '><span class="loja-cell"><span><span class="strong">' + esc(l.a) + '</span><span class="sub">' + l.info.via + SEP + l.info.km + SEP + l.info.sentido + '</span></span></span></td>' +
           '<td class="c-gestor"><span class="who-cell">' + avatar(l.info.gestor) + '<span>' + esc(l.info.gestor) + '</span></span></td>' +
           '<td class="num" data-l="Avaliações"><span class="n">' + nf(l.k.total) + '</span></td>' +
           '<td class="num" data-l="1–2★"><span class="n">' + nf(l.k.neg) + '</span>' + (d.cls === 'flat' ? '' : pilula(d)) + '</td>' +
@@ -1482,7 +1483,7 @@
       areas.map(function (a, i) {
         return '<tr><td class="a">' + esc(a) + '</td>' + vals[i].map(function (v, k) {
           var p = v / vmax;
-          return '<td class="c" title="' + esc(a + ' · ' + top[k].t.nome + ': ' + v) + '" style="background:' + (v ? 'rgba(0,85,85,' + (0.07 + p * 0.85).toFixed(2) + ')' : '#FAFAF8') + ';color:' + (p > 0.5 ? '#FFFFFF' : '#003C3C') + '">' + (v || '') + '</td>';
+          return '<td class="c" title="' + esc(a + ', ' + top[k].t.nome + ': ' + v) + '" style="background:' + (v ? 'rgba(0,85,85,' + (0.07 + p * 0.85).toFixed(2) + ')' : '#FAFAF8') + ';color:' + (p > 0.5 ? '#FFFFFF' : '#003C3C') + '">' + (v || '') + '</td>';
         }).join('') + '</tr>';
       }).join('') + '</tbody></table></div></section>';
     el.innerHTML = h;
@@ -1709,7 +1710,7 @@
       cidade(v.de, fimA, pt(linha[Math.min(4, linha.length - 1)])) + cidade(v.ate, fimB, pt(linha[Math.max(0, linha.length - 5)])) +
       '<span class="vg-marco">' + marco(info, true) + '</span>' +
       '<span class="vg-escala"><i style="width:' + (kmBarra * pxKm).toFixed(0) + 'px"></i>' + kmBarra + ' km</span>' +
-      '<span class="vg-fonte">© OpenStreetMap · Natural Earth</span>';
+      '<span class="vg-fonte">© OpenStreetMap, Natural Earth</span>';
     el.dataset.feito = '1';
     // Labels that would touch another one (or leave the box) move to the other side of their pin, else hide
     var caixa = el.getBoundingClientRect();
@@ -1749,7 +1750,7 @@
     function viz(p, qual, cidade) {
       var meu = parseInt(String(info.km).replace(/\D/g, ''), 10);
       if (!p) return '<span class="viz ' + qual + ' fim"><span class="d">' + (qual === 'antes' ? 'Desde' : 'Em direção a') + '</span><b>' + esc(cidade) + '</b><span class="d">' + (qual === 'antes' ? 'nenhuma Colibri antes' : 'nenhuma Colibri à frente') + '</span></span>';
-      return '<a class="viz ' + qual + '" href="#/stores/' + slug(p.loja) + '" data-vg="' + esc(p.area) + '"><span class="d">' + (qual === 'antes' ? '← Anterior · ' : 'Seguinte · ') + Math.abs(p.km - meu) + ' km' + (qual === 'antes' ? '' : ' →') + '</span><b>' + esc(p.area) + '</b><span class="r tnum">' + rtVia(p) + '</span></a>';
+      return '<a class="viz ' + qual + '" href="#/stores/' + slug(p.loja) + '" data-vg="' + esc(p.area) + '"><span class="d">' + (qual === 'antes' ? '← Anterior' + SEP : 'Seguinte' + SEP) + Math.abs(p.km - meu) + ' km' + (qual === 'antes' ? '' : ' →') + '</span><b>' + esc(p.area) + '</b><span class="r tnum">' + rtVia(p) + '</span></a>';
     }
 
     // Position among the 35 stores by Google rating (ties: more reviews first), now and in the previous period
@@ -1772,7 +1773,7 @@
       (pv && window.COLIBRI_GEO ? '<div class="scd-mapa" id="scd-mapa" data-loja="' + esc(nome) + '" role="img" aria-label="Mapa da ' + info.via + ' de ' + esc(pv.v.de) + ' a ' + esc(pv.v.ate) + ', com as ' + pv.paradas.length + ' áreas de serviço Colibri"></div>' :
         '<figure class="scd-foto' + (fl ? '' : ' sem-foto') + '"' + (fl ? ' style="' + fotoVar(fl.src) + '"' : '') + '>' + (fl ? '<figcaption>' + (fl.propria ? 'Foto: Colibri' : 'Foto ilustrativa de outra loja Colibri') + '</figcaption>' : marco(info, true)) + '</figure>') +
       '<div class="scd-info">' +
-      '<div class="scd-title">' + (pv && window.COLIBRI_GEO ? '' : marco(info, true)) + '<div><h1 id="t-loja">' + esc(nome) + '</h1><p>' + 'Área de serviço de ' + esc(info.area) + ' · ' + info.sentido + (pv ? ', em direção a ' + esc(pv.destino) : '') + '</p></div></div>' +
+      '<div class="scd-title">' + (pv && window.COLIBRI_GEO ? '' : marco(info, true)) + '<div><h1 id="t-loja">' + esc(nome) + '</h1><p>' + 'Área de serviço de ' + esc(info.area) + SEP + info.sentido + (pv ? ', em direção a ' + esc(pv.destino) : '') + '</p></div></div>' +
       '<div class="scd-rating">' +
       '<div class="scd-score"><b class="tnum">' + (k.rating == null ? '–' : nf(k.rating, 1)) + '</b>' + (k.rating == null ? '' : estrelas(Math.round(k.rating))) + '<span>' + nf(k.nReviews) + (k.nReviews === 1 ? ' avaliação' : ' avaliações') + ' Google<br>' + periodoTxt(j) + '</span></div>' +
       '<ul class="scd-dist" aria-label="Avaliações por número de estrelas">' + dist.map(function (x) {
@@ -1904,7 +1905,7 @@
   function pgMetodo() {
     var j = janela(), rows = filtrarF(j.d0, j.d1);
     function sec(id, t, sub, corpo) { return '<section class="panel mt-sec" aria-labelledby="mt-' + id + '"><div class="panel-head"><div><h2 id="mt-' + id + '">' + t + '</h2>' + (sub ? '<p>' + sub + '</p>' : '') + '</div></div>' + corpo + '</section>'; }
-    var h = '<div class="page-head"><div><h1>Metodologia</h1><p class="meta">De onde vêm os números e como os comentários são classificados e ordenados · ' + esc(areaTxt()) + ' · ' + periodoTxt(j) + '</p></div>' + filtros({ area: true }) + '</div>' +
+    var h = '<div class="page-head"><div><h1>Metodologia</h1><p class="meta">De onde vêm os números e como os comentários são classificados e ordenados' + SEP + esc(areaTxt()) + SEP + periodoTxt(j) + '</p></div>' + filtros({ area: true }) + '</div>' +
       '<nav class="mt-toc" aria-label="Nesta página"><a href="#mt-fontes">Fontes</a><a href="#mt-perfil">Quem dá opinião</a><a href="#mt-regras">Regras de gravidade</a><a href="#mt-score">Pontuação de prioridade</a><a href="#mt-periodos">Períodos</a></nav>';
 
     // 1. Sources and coverage
@@ -1932,10 +1933,10 @@
     var lings = Object.keys(lingC).sort(function (p, q) { return lingC[q] - lingC[p]; });
     h += sec('perfil', 'Quem dá opinião', 'Só o inquérito VoC pergunta pelo cliente. O Google e as redes sociais mostram um nome público; as reclamações têm dados pessoais que ficam no CRM.',
       '<div class="panel-body mt-perfis">' +
-      grupo('Idade · VoC', ['18–29', '30–44', '45–64', '65+'], function (x) { return x.perfil.idade; }) +
-      grupo('Motivo da viagem · VoC', ['Trabalho', 'Férias', 'Visita à família', 'Outro'], function (x) { return x.perfil.viagem; }) +
-      grupo('Frequência de paragem · VoC', ['Primeira vez', 'Algumas vezes por ano', 'Todos os meses', 'Todas as semanas'], function (x) { return x.perfil.freq; }) +
-      '<div class="mt-perfil"><h3>Língua do texto · Google</h3><ul class="pr-mot">' + lings.map(function (l) { return '<li><span class="l">' + LINGUA[l] + '</span><span class="track"><span class="fill" style="width:' + (lingC[l] / Math.max(1, g.length) * 100).toFixed(1) + '%"></span></span><b class="tnum">' + nf(lingC[l] / Math.max(1, g.length) * 100) + '%</b></li>'; }).join('') + '</ul></div>' +
+      grupo('Idade (VoC)', ['18–29', '30–44', '45–64', '65+'], function (x) { return x.perfil.idade; }) +
+      grupo('Motivo da viagem (VoC)', ['Trabalho', 'Férias', 'Visita à família', 'Outro'], function (x) { return x.perfil.viagem; }) +
+      grupo('Frequência de paragem (VoC)', ['Primeira vez', 'Algumas vezes por ano', 'Todos os meses', 'Todas as semanas'], function (x) { return x.perfil.freq; }) +
+      '<div class="mt-perfil"><h3>Língua do texto (Google)</h3><ul class="pr-mot">' + lings.map(function (l) { return '<li><span class="l">' + LINGUA[l] + '</span><span class="track"><span class="fill" style="width:' + (lingC[l] / Math.max(1, g.length) * 100).toFixed(1) + '%"></span></span><b class="tnum">' + nf(lingC[l] / Math.max(1, g.length) * 100) + '%</b></li>'; }).join('') + '</ul></div>' +
       '</div><p class="mt-note">' + nf(v.length) + ' respostas ao inquérito e ' + nf(g.length) + ' avaliações Google neste período. O Google só dá o nome público do autor; a língua é lida no texto pela IA. Quem escreve uma avaliação não é uma amostra aleatória: os clientes insatisfeitos e os muito satisfeitos escrevem mais, e é por isso que o NPS do inquérito fica acima do saldo Google.</p>');
 
     // 3. Severity rules
@@ -1944,7 +1945,7 @@
       '<div class="tbl-wrap"><table class="tbl mt-tbl mt-regras"><thead><tr><th>Nível</th><th>Regra</th><th>Quando se aplica</th><th class="num">Comentários</th><th class="num">Peso</th></tr></thead><tbody>' +
       D.REGRAS.map(function (r) {
         var n = com.filter(function (x) { return x.regra === r.id; }).length;
-        return '<tr><td>' + selo(r.nivel) + '</td><td><b>' + r.id + ' · ' + esc(r.nome) + '</b></td><td class="mt-quando">' + esc(r.quando) + '</td><td class="num tnum"><button type="button" class="link" data-regra="' + r.nivel + '">' + nf(n) + '</button></td><td class="num tnum">' + nf(n / totC * 100) + '%</td></tr>';
+        return '<tr><td>' + selo(r.nivel) + '</td><td><b>' + r.id + ' ' + esc(r.nome) + '</b></td><td class="mt-quando">' + esc(r.quando) + '</td><td class="num tnum"><button type="button" class="link" data-regra="' + r.nivel + '">' + nf(n) + '</button></td><td class="num tnum">' + nf(n / totC * 100) + '%</td></tr>';
       }).join('') + '</tbody></table></div><p class="mt-note">As gravidades 4 e 5 enviam um alerta ao gestor da loja por email e às Operações no Teams. As regras podem ser alteradas aqui sem treinar nada de novo; cada comentário guarda a regra que o classificou.</p>');
 
     // 4. Priority score
@@ -2014,9 +2015,9 @@
     var F = 'Noto Sans';
     var pptx = new PptxGenJS();
     pptx.layout = 'LAYOUT_WIDE'; // 13.33 x 7.5 in
-    pptx.author = 'Colibri · VoC 360';
-    pptx.title = 'VoC 360 · Visão geral';
-    var sub = areaTxt() + ' · ' + periodoTxt(j);
+    pptx.author = 'Colibri VoC 360';
+    pptx.title = 'VoC 360: Visão geral';
+    var sub = areaTxt() + ', ' + periodoTxt(j);
     var logo = logoDataUrl();
     var EIXOS = { fontFace: F, catAxisLabelColor: C.muted, valAxisLabelColor: C.muted, catAxisLabelFontSize: 10, valAxisLabelFontSize: 10, catAxisLineShow: false, valAxisLineShow: false,
       valGridLine: { color: 'E4E1DC', size: 0.5 }, catGridLine: { style: 'none' }, legendFontSize: 10, legendColor: C.ink2, legendFontFace: F };
@@ -2043,18 +2044,18 @@
     var sl = pptx.addSlide(); sl.background = { color: 'FFFFFF' };
     if (logo) sl.addImage({ data: logo.data, x: 0.8, y: 0.8, w: 2.4, h: 2.4 * logo.r });
     sl.addText('VoC 360', { x: 0.8, y: 2.6, w: 11, h: 0.9, fontFace: F, fontSize: 40, bold: true, color: C.ink, margin: 0 });
-    sl.addText('Visão geral · ' + sub, { x: 0.8, y: 3.5, w: 11, h: 0.5, fontFace: F, fontSize: 18, color: C.ink2, margin: 0 });
-    sl.addText('Avaliações Google, inquérito VoC, reclamações e redes sociais das 35 lojas Colibri · exportado a ' + dataLonga({ m: 23, dia: HOJE.getDate() }), { x: 0.8, y: 6.6, w: 11, h: 0.35, fontFace: F, fontSize: 12, color: C.muted, margin: 0 });
+    sl.addText('Visão geral: ' + sub, { x: 0.8, y: 3.5, w: 11, h: 0.5, fontFace: F, fontSize: 18, color: C.ink2, margin: 0 });
+    sl.addText('Avaliações Google, inquérito VoC, reclamações e redes sociais das 35 lojas Colibri. Exportado a ' + dataLonga({ m: 23, dia: HOJE.getDate() }), { x: 0.8, y: 6.6, w: 11, h: 0.35, fontFace: F, fontSize: 12, color: C.muted, margin: 0 });
     sl.addShape(pptx.ShapeType.rect, { x: 0, y: 7.38, w: 13.33, h: 0.12, fill: { color: C.teal }, line: { color: C.teal } });
 
     // 2. Four numbers and the two scores over time
     sl = pptx.addSlide(); cabecalho(sl, 'Números principais', ++n);
-    kpi(sl, 0.6, 'NPS · Inquérito VoC', sinal(S.n1.v), delta(S.n1.v, S.n0.v, true, 'abs'), ant(sinal(S.n0.v)));
+    kpi(sl, 0.6, 'NPS do inquérito VoC', sinal(S.n1.v), delta(S.n1.v, S.n0.v, true, 'abs'), ant(sinal(S.n0.v)));
     kpi(sl, 3.65, 'Classificação Google', S.g1.rating == null ? '–' : nf(S.g1.rating, 1), delta(S.g1.rating, S.g0.rating, true, 'dec'), ant(S.g0.rating == null ? '–' : nf(S.g0.rating, 1)));
     kpi(sl, 6.7, 'Opiniões, todas as fontes', nf(S.total), delta(S.total, S.totalP, null, 'rel'), ant(nf(S.totalP)));
     kpi(sl, 9.75, 'Respondidos', S.r1.taxa == null ? '–' : nf(S.r1.taxa) + '%', delta(S.r1.taxa, S.r0.taxa, true, 'pp'), ant(S.r0.taxa == null ? '–' : nf(S.r0.taxa) + '%'));
     if (S.conv) {
-      sl.addText('NPS e saldo Google na mesma escala (−100 a 100)' + (st.ov.tema ? ' · ' + st.ov.tema : '') + (st.ov.media3 ? ' · média de 3 meses' : ''), { x: 0.6, y: 3.45, w: 12, h: 0.3, fontFace: F, fontSize: 14, bold: true, color: C.ink, margin: 0 });
+      sl.addText('NPS e saldo Google na mesma escala (−100 a 100)' + (st.ov.tema ? ', ' + st.ov.tema : '') + (st.ov.media3 ? ', média de 3 meses' : ''), { x: 0.6, y: 3.45, w: 12, h: 0.3, fontFace: F, fontSize: 14, bold: true, color: C.ink, margin: 0 });
       var lab = S.conv.meses.map(function (m) { return mesTxt(m); });
       sl.addChart(pptx.ChartType.line, [{ name: 'NPS (VoC)', labels: lab, values: S.conv.nps.map(function (v) { return v == null ? 0 : v; }) }, { name: 'Saldo Google', labels: lab, values: S.conv.net.map(function (v) { return v == null ? 0 : v; }) }], Object.assign({}, EIXOS,
         { x: 0.6, y: 3.8, w: 12.1, h: 3.1, chartColors: [C.nps, C.google], lineSize: 2, lineDataSymbol: 'none', showLegend: true, legendPos: 't', valAxisLabelFormatCode: '0', valAxisMinVal: -100, valAxisMaxVal: 100, valAxisMajorUnit: 50 }));
@@ -2076,18 +2077,18 @@
       var corpo = lista.slice(0, 10).map(function (it, i) {
         return [{ text: String(i + 1), options: { align: 'right', color: C.muted } }, it.tema].concat(comLoja ? [it.area] : []).concat([
           { text: NIVEIS[it.nivel], options: { bold: it.nivel === 'act', color: it.nivel === 'act' ? C.bad : it.nivel === 'watch' ? C.ink : C.muted } },
-          { text: String(it.score), options: { align: 'right', bold: true } }, razoes(it, 3).join(' · ')]);
+          { text: String(it.score), options: { align: 'right', bold: true } }, razoes(it, 3).join('; ')]);
       });
       if (!corpo.length) corpo = [[{ text: 'Nada para ordenar neste período.', options: { colspan: cab.length, color: C.muted } }]];
       sl.addTable([cab].concat(corpo), { x: 0.6, y: 1.6, w: 12.1, colW: comLoja ? [0.5, 2.6, 2.3, 1.2, 0.9, 4.6] : [0.5, 3.2, 1.3, 1.0, 6.1], fontFace: F, fontSize: 12, color: C.ink, border: { type: 'solid', pt: 0.5, color: C.line }, rowH: 0.42, valign: 'middle' });
     }
-    tabelaPrio('Onde atuar · toda a rede', prioridades('global', j), false);
-    tabelaPrio('Onde atuar · por loja', prioridades('local', j, st.area || null), !st.area);
+    tabelaPrio('Onde atuar: toda a rede', prioridades('global', j), false);
+    tabelaPrio('Onde atuar: por loja', prioridades('local', j, st.area || null), !st.area);
 
     // 5. Severity rules
     sl = pptx.addSlide(); cabecalho(sl, 'Como se define a gravidade', ++n);
     var hd2 = function (t) { return { text: t, options: { bold: true, color: C.muted, fill: { color: C.surf } } }; };
-    sl.addTable([[hd2('Nível'), hd2('Regra'), hd2('Quando se aplica')]].concat(D.REGRAS.map(function (r) { return [{ text: r.nivel + ' · ' + NIVEL_GRAV[r.nivel], options: { bold: true } }, r.id + ' · ' + r.nome, r.quando]; })),
+    sl.addTable([[hd2('Nível'), hd2('Regra'), hd2('Quando se aplica')]].concat(D.REGRAS.map(function (r) { return [{ text: r.nivel + ' ' + NIVEL_GRAV[r.nivel], options: { bold: true } }, r.id + SEP + r.nome, r.quando]; })),
       { x: 0.6, y: 1.6, w: 12.1, colW: [1.6, 3.2, 7.3], fontFace: F, fontSize: 12, color: C.ink, border: { type: 'solid', pt: 0.5, color: C.line }, rowH: 0.5, valign: 'middle' });
     sl.addText('A primeira regra que se aplica dá o nível. As gravidades 4 e 5 enviam um alerta.', { x: 0.6, y: 6.6, w: 12, h: 0.3, fontFace: F, fontSize: 12, color: C.muted, margin: 0 });
 

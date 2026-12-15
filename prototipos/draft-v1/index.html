@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Colibri · Feedback de Clientes (draft v1)</title>
+<title>Colibri, Feedback de Clientes (draft v1)</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Display:wght@500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
 <style>
@@ -338,7 +338,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const st = { periodo: 3, area: '', fontes: new Set(SRC.map(s => s.id)), tema: null };
 
 // ---------- Elementos estáticos ----------
-$('files').innerHTML = SRC.map(s => `<span><span class="sw" style="background:var(${s.cssVar})"></span><b>${s.nome}</b> · ${s.ficheiro} · <span class="tnum">${nf(DATA.filter(x => x.fonte === s.id).length)}</span> linhas</span>`).join('') + '<span class="mock">Dados fictícios</span>';
+$('files').innerHTML = SRC.map(s => `<span><span class="sw" style="background:var(${s.cssVar})"></span><b>${s.nome}</b>, ${s.ficheiro}, <span class="tnum">${nf(DATA.filter(x => x.fonte === s.id).length)}</span> linhas</span>`).join('') + '<span class="mock">Dados fictícios</span>';
 $('f-area').innerHTML = '<option value="">Todas</option>' + AREAS.map(a => `<option>${a}</option>`).join('');
 $('toggles').innerHTML = SRC.map(s => `<button class="toggle" aria-pressed="true" data-src="${s.id}"><span class="sw" style="background:var(${s.cssVar})"></span>${s.curto}</button>`).join('');
 document.querySelectorAll('.toggle').forEach(b => b.addEventListener('click', () => {
@@ -394,7 +394,7 @@ function render() {
 
   // Frase principal (regras fixas)
   const varVol = kp.neg ? (k.neg - kp.neg) / kp.neg * 100 : null;
-  $('lead-eyebrow').textContent = (st.area ? 'Área de serviço de ' + st.area : 'Todas as áreas de serviço') + ' · ' + (st.periodo === 1 ? 'novembro 2026' : mesTxt(desde) + '–' + mesTxt(ate, true));
+  $('lead-eyebrow').textContent = (st.area ? 'Área de serviço de ' + st.area : 'Todas as áreas de serviço') + ', ' + (st.periodo === 1 ? 'novembro 2026' : mesTxt(desde) + '–' + mesTxt(ate, true));
   let titulo = `${periodoTxt}, a Colibri recebeu <em class="tnum">${nf(k.neg)} reclamações</em>`;
   if (varVol != null && Math.abs(varVol) >= 1) titulo += `, ${varVol > 0 ? 'mais' : 'menos'} ${nf(Math.abs(varVol))}% do que no período anterior.`; else titulo += '.';
   $('lead-title').innerHTML = titulo;
@@ -423,7 +423,7 @@ function render() {
   $('src-period').textContent = st.periodo === 1 ? 'novembro 2026' : mesTxt(desde) + '–' + mesTxt(ate, true);
   $('src-body').innerHTML = SRC.filter(s => st.fontes.has(s.id)).map(s => {
     const r = rows.filter(x => x.fonte === s.id), m = metricas(r);
-    const extra = s.id === 'redes' ? `${nf(r.filter(x => x.rede === 'Facebook' && x.sent === 'neg').length)} Facebook · ${nf(r.filter(x => x.rede === 'Instagram' && x.sent === 'neg').length)} Instagram` : s.id === 'google' ? `${nf(m.rating || 0, 1)} ★ de média` : `${nf(r.length)} tickets no período`;
+    const extra = s.id === 'redes' ? `${nf(r.filter(x => x.rede === 'Facebook' && x.sent === 'neg').length)} Facebook, ${nf(r.filter(x => x.rede === 'Instagram' && x.sent === 'neg').length)} Instagram` : s.id === 'google' ? `${nf(m.rating || 0, 1)} ★ de média` : `${nf(r.length)} tickets no período`;
     return `<tr><td><span class="sw" style="background:var(${s.cssVar})"></span>${s.curto}<span class="sm">${extra}</span></td>
       <td class="tnum">${nf(m.neg)}<span class="sm">${nf(m.neg / Math.max(1, k.neg) * 100)}% do total</span></td>
       <td class="tnum">${m.taxa == null ? '–' : nf(m.taxa) + '%'}</td>
@@ -496,13 +496,13 @@ function render() {
   const filas = SRC.map(s => ordenados.filter(x => x.fonte === s.id)); const casos = [];
   while (casos.length < 8 && filas.some(f => f.length)) filas.forEach(f => { if (f.length && casos.length < 8) casos.push(f.shift()); });
   const abertos = base.filter(x => !x.resp).length;
-  $('cases-title').textContent = st.tema ? 'Casos · ' + st.tema : 'Casos para tratar';
+  $('cases-title').textContent = st.tema ? 'Casos, ' + st.tema : 'Casos para tratar';
   $('cases-sub').textContent = `${nf(abertos)} sem resposta de ${nf(base.length)} no período. Primeiro os sem resposta e mais graves, de cada fonte.`;
   $('clear-theme').hidden = !st.tema;
   $('cases').innerHTML = casos.map(x => {
     const d = mesDe(x.m); const data = `${String(x.dia).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
     const s = SRC.find(s => s.id === x.fonte);
-    const fonte = x.fonte === 'redes' ? x.rede : x.fonte === 'google' ? `Google · ${'★'.repeat(x.estrelas)}` : 'Jira';
+    const fonte = x.fonte === 'redes' ? x.rede : x.fonte === 'google' ? `Google, ${'★'.repeat(x.estrelas)}` : 'Jira';
     return `<li class="case"><q>${esc(x.texto)}</q>
       <div class="meta"><span class="src"><span class="sw" style="background:var(${s.cssVar})"></span>${fonte}</span>
       <span>${x.area ? esc(x.area) : 'Área não indicada'}</span><span class="tnum">${data}</span><span>${esc(x.tema)}</span>
