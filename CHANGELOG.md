@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.83): página de cada loja com "Exportar para PowerPoint": relatório da loja em 7 diapositivos editáveis (números principais, onde atuar, notas baixas por tema e por mês contra a média, comentários por tratar, opiniões por fonte).
 - v3 (v4.82): sem pontos separadores em lado nenhum (site, títulos, PowerPoint, documentação). A informação separa-se por espaço, vírgula ou dois pontos.
 - v3 (v4.81): página da loja: comentários de "Por tratar" e "Avaliações recentes" clicáveis por inteiro (abrem em Comentários), sem pontos entre a informação, gravidade e data alinhadas à direita; Resumo em 2 filas de 3.
 - v3 (v4.80): "Sincronizado hoje, 02:14, próxima esta noite" passou a "Atualizado hoje, 02:14" com ponto de estado; ao clicar abre o estado de cada fonte e a próxima leitura.

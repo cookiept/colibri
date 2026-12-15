@@ -1768,7 +1768,7 @@
     var dmax = Math.max.apply(null, [1].concat(dist.map(function (x) { return x.c; })));
     var mapa = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Colibri ' + info.area + ' ' + info.via);
 
-    var h = '<div class="area-top"><a class="link back" href="#/stores">' + ic('voltar') + 'Lojas</a>' + filtros() + '</div>' +
+    var h = '<div class="area-top"><a class="link back" href="#/stores">' + ic('voltar') + 'Lojas</a>' + filtros({ exportar: true }) + '</div>' +
       '<section class="store-card" aria-labelledby="t-loja">' +
       (pv && window.COLIBRI_GEO ? '<div class="scd-mapa" id="scd-mapa" data-loja="' + esc(nome) + '" role="img" aria-label="Mapa da ' + info.via + ' de ' + esc(pv.v.de) + ' a ' + esc(pv.v.ate) + ', com as ' + pv.paradas.length + ' áreas de serviço Colibri"></div>' :
         '<figure class="scd-foto' + (fl ? '' : ' sem-foto') + '"' + (fl ? ' style="' + fotoVar(fl.src) + '"' : '') + '>' + (fl ? '<figcaption>' + (fl.propria ? 'Foto: Colibri' : 'Foto ilustrativa de outra loja Colibri') + '</figcaption>' : marco(info, true)) + '</figure>') +
@@ -1860,6 +1860,8 @@
       return '<li><button type="button" class="ci" data-abrir="' + x.id + '"><span class="ci-src"><img class="sf" src="' + LOGO.Google + '" alt="Google"></span><span class="ci-main"><b>' + esc(x.texto) + '</b><span class="ci-meta">' + estrelas(x.estrelas) + '<span>' + esc(x.autor) + '</span><span>' + esc(x.tema) + '</span>' + (x.original ? '<span>Traduzida do ' + LINGUA[x.lingua] + '</span>' : '') + '</span></span><span class="ci-lado"><span class="ci-data">' + quando(x) + '</span></span>' + ic('chevron') + '</button></li>';
     }).join('') + '</ul>' : '<p class="panel-body empty-line">Sem avaliações neste período.</p>') + '</section>';
 
+    snapLoja = { nome: nome, info: info, pv: pv, j: j, k: k, kp: kp, dist: dist, rk: rk, rkp: rkp, rTodas: rTodas, rVia: rVia, todasF: todasF, todasP: todasP, pend: pend,
+      porF: porF.map(function (x) { return { f: x.f, n: x.n, m: medida(x) }; }), temas: temas, part: partilha([nome], j.d0, j.d1).v, partP: partilha([nome], j.p0, j.p1).v, queda: queda };
     return h + '</div></div>';
   }
   function ligarArea(nome) {
@@ -1987,7 +1989,7 @@
   // EXPORT: the Overview as an editable PowerPoint (native charts, tables and text boxes)
   // Uses PptxGenJS (MIT), loaded only when someone exports.
   // ======================================================================
-  var snap = null;
+  var snap = null, snapLoja = null;
   function carregarScript(src) {
     return new Promise(function (res, rej) {
       if (window.PptxGenJS) return res();
@@ -1995,10 +1997,11 @@
     });
   }
   function exportarPptx() {
-    if (!snap) return;
+    var daLoja = !!(snapLoja && document.querySelector('.store-card'));
+    if (!daLoja && !snap) return;
     aCarregar('A preparar o PowerPoint');
     carregarScript('js/vendor/pptxgen.bundle.js')
-      .then(construirPptx)
+      .then(daLoja ? construirPptxLoja : construirPptx)
       .then(function () { pronto(); toast('PowerPoint descarregado.'); },
         function (e) { pronto(); toast('Não foi possível criar o PowerPoint. Tente novamente.', 'erro'); if (window.console) console.error(e); });
   }
@@ -2009,15 +2012,14 @@
       return { data: c.toDataURL('image/png'), r: img.naturalHeight / img.naturalWidth };
     } catch (e) { return null; } // opened from disk: the browser blocks reading the image
   }
-  function construirPptx() {
-    var S = snap, j = S.j;
+  // Shared look of every exported deck: colours, header, KPI tile, chart axes
+  function kitPptx(titulo, sub) {
     var C = { ink: '1E1E1E', ink2: '484747', muted: '6E6D6B', line: 'E9E7E3', surf: 'F6F4F2', teal: '005555', good: '1B7A4B', bad: 'B3261E', nps: COR.nps.slice(1), google: COR.google.slice(1) };
     var F = 'Noto Sans';
     var pptx = new PptxGenJS();
     pptx.layout = 'LAYOUT_WIDE'; // 13.33 x 7.5 in
     pptx.author = 'Colibri VoC 360';
-    pptx.title = 'VoC 360: Visão geral';
-    var sub = areaTxt() + ', ' + periodoTxt(j);
+    pptx.title = titulo;
     var logo = logoDataUrl();
     var EIXOS = { fontFace: F, catAxisLabelColor: C.muted, valAxisLabelColor: C.muted, catAxisLabelFontSize: 10, valAxisLabelFontSize: 10, catAxisLineShow: false, valAxisLineShow: false,
       valGridLine: { color: 'E4E1DC', size: 0.5 }, catGridLine: { style: 'none' }, legendFontSize: 10, legendColor: C.ink2, legendFontFace: F };
@@ -2033,21 +2035,42 @@
     function kpi(sl, x, titulo, valor, d, antes) {
       sl.addShape(pptx.ShapeType.roundRect, { x: x, y: 1.55, w: 2.9, h: 1.65, fill: { color: C.surf }, line: { color: C.surf }, rectRadius: 0.18 });
       sl.addText(titulo, { x: x + 0.22, y: 1.7, w: 2.5, h: 0.3, fontFace: F, fontSize: 13, color: C.ink2, margin: 0 });
-      sl.addText([{ text: valor, options: { fontSize: 28, bold: true, color: C.ink } }, { text: '   ' + deltaTxt(d), options: { fontSize: 13, bold: true, color: deltaCor(d) } }],
+      sl.addText([{ text: valor, options: { fontSize: 28, bold: true, color: C.ink } }].concat(d ? [{ text: '   ' + deltaTxt(d), options: { fontSize: 13, bold: true, color: deltaCor(d) } }] : []),
         { x: x + 0.22, y: 2.05, w: 2.5, h: 0.6, fontFace: F, margin: 0, valign: 'middle' });
       sl.addText(antes, { x: x + 0.22, y: 2.72, w: 2.5, h: 0.3, fontFace: F, fontSize: 11, color: C.muted, margin: 0 });
     }
+    function capa(t1, t2, rodape) {
+      var sl = pptx.addSlide(); sl.background = { color: 'FFFFFF' };
+      if (logo) sl.addImage({ data: logo.data, x: 0.8, y: 0.8, w: 2.4, h: 2.4 * logo.r });
+      sl.addText(t1, { x: 0.8, y: 2.6, w: 11.5, h: 0.9, fontFace: F, fontSize: 40, bold: true, color: C.ink, margin: 0 });
+      sl.addText(t2, { x: 0.8, y: 3.5, w: 11.5, h: 0.9, fontFace: F, fontSize: 18, color: C.ink2, margin: 0, valign: 'top' });
+      sl.addText(rodape, { x: 0.8, y: 6.6, w: 11.5, h: 0.35, fontFace: F, fontSize: 12, color: C.muted, margin: 0 });
+      sl.addShape(pptx.ShapeType.rect, { x: 0, y: 7.38, w: 13.33, h: 0.12, fill: { color: C.teal }, line: { color: C.teal } });
+    }
+    // Priority table, as on the Prioridades page
+    function tabelaPrio(sl, lista, comLoja, y) {
+      var hd = function (t, al) { return { text: t, options: { bold: true, color: C.muted, align: al || 'left', fill: { color: C.surf } } }; };
+      var cab = [hd('#', 'right'), hd('Tema')].concat(comLoja ? [hd('Loja')] : []).concat([hd('Nível'), hd('Pontuação', 'right'), hd('Porquê')]);
+      var corpo = lista.slice(0, 10).map(function (it, i) {
+        return [{ text: String(i + 1), options: { align: 'right', color: C.muted } }, it.tema].concat(comLoja ? [it.area] : []).concat([
+          { text: NIVEIS[it.nivel], options: { bold: it.nivel === 'act', color: it.nivel === 'act' ? C.bad : it.nivel === 'watch' ? C.ink : C.muted } },
+          { text: String(it.score), options: { align: 'right', bold: true } }, razoes(it, 3).join('; ')]);
+      });
+      if (!corpo.length) corpo = [[{ text: 'Nada para ordenar neste período.', options: { colspan: cab.length, color: C.muted } }]];
+      sl.addTable([cab].concat(corpo), { x: 0.6, y: y || 1.6, w: 12.1, colW: comLoja ? [0.5, 2.5, 2.2, 1.1, 1.25, 4.55] : [0.5, 3.1, 1.2, 1.25, 6.05], fontFace: F, fontSize: 12, color: C.ink, border: { type: 'solid', pt: 0.5, color: C.line }, rowH: 0.42, valign: 'middle' });
+    }
+    return { pptx: pptx, C: C, F: F, logo: logo, EIXOS: EIXOS, cabecalho: cabecalho, kpi: kpi, capa: capa, tabelaPrio: tabelaPrio };
+  }
+  function construirPptx() {
+    var S = snap, j = S.j;
+    var sub = areaTxt() + ', ' + periodoTxt(j);
+    var K = kitPptx('VoC 360: Visão geral', sub), pptx = K.pptx, C = K.C, F = K.F, logo = K.logo, EIXOS = K.EIXOS, cabecalho = K.cabecalho, kpi = K.kpi;
     function ant(v) { return S.semComp ? 'Todo o histórico' : v + ' ' + S.antTxt; }
     var n = 1;
 
     // 1. Cover
-    var sl = pptx.addSlide(); sl.background = { color: 'FFFFFF' };
-    if (logo) sl.addImage({ data: logo.data, x: 0.8, y: 0.8, w: 2.4, h: 2.4 * logo.r });
-    sl.addText('VoC 360', { x: 0.8, y: 2.6, w: 11, h: 0.9, fontFace: F, fontSize: 40, bold: true, color: C.ink, margin: 0 });
-    sl.addText('Visão geral: ' + sub, { x: 0.8, y: 3.5, w: 11, h: 0.5, fontFace: F, fontSize: 18, color: C.ink2, margin: 0 });
-    sl.addText('Avaliações Google, inquérito VoC, reclamações e redes sociais das 35 lojas Colibri. Exportado a ' + dataLonga({ m: 23, dia: HOJE.getDate() }), { x: 0.8, y: 6.6, w: 11, h: 0.35, fontFace: F, fontSize: 12, color: C.muted, margin: 0 });
-    sl.addShape(pptx.ShapeType.rect, { x: 0, y: 7.38, w: 13.33, h: 0.12, fill: { color: C.teal }, line: { color: C.teal } });
-
+    K.capa('VoC 360', 'Visão geral: ' + sub, 'Avaliações Google, inquérito VoC, reclamações e redes sociais das 35 lojas Colibri. Exportado a ' + dataLonga({ m: 23, dia: HOJE.getDate() }));
+    var sl;
     // 2. Four numbers and the two scores over time
     sl = pptx.addSlide(); cabecalho(sl, 'Números principais', ++n);
     kpi(sl, 0.6, 'NPS do inquérito VoC', sinal(S.n1.v), delta(S.n1.v, S.n0.v, true, 'abs'), ant(sinal(S.n0.v)));
@@ -2070,30 +2093,94 @@
       { x: 0.6, y: 2.0, w: 12.1, h: 4.9, chartColors: [COR.sent.slice(1)], lineSize: 2, lineDataSymbol: 'none', showLegend: false, valAxisLabelFormatCode: '0', valAxisMinVal: -100, valAxisMaxVal: 100, valAxisMajorUnit: 50 }));
 
     // 3 and 4. Where to act, across Colibri and by store
-    function tabelaPrio(titulo, lista, comLoja) {
-      sl = pptx.addSlide(); cabecalho(sl, titulo, ++n);
-      var hd = function (t, al) { return { text: t, options: { bold: true, color: C.muted, align: al || 'left', fill: { color: C.surf } } }; };
-      var cab = [hd('#', 'right'), hd('Tema')].concat(comLoja ? [hd('Loja')] : []).concat([hd('Nível'), hd('Pontuação', 'right'), hd('Porquê')]);
-      var corpo = lista.slice(0, 10).map(function (it, i) {
-        return [{ text: String(i + 1), options: { align: 'right', color: C.muted } }, it.tema].concat(comLoja ? [it.area] : []).concat([
-          { text: NIVEIS[it.nivel], options: { bold: it.nivel === 'act', color: it.nivel === 'act' ? C.bad : it.nivel === 'watch' ? C.ink : C.muted } },
-          { text: String(it.score), options: { align: 'right', bold: true } }, razoes(it, 3).join('; ')]);
-      });
-      if (!corpo.length) corpo = [[{ text: 'Nada para ordenar neste período.', options: { colspan: cab.length, color: C.muted } }]];
-      sl.addTable([cab].concat(corpo), { x: 0.6, y: 1.6, w: 12.1, colW: comLoja ? [0.5, 2.6, 2.3, 1.2, 0.9, 4.6] : [0.5, 3.2, 1.3, 1.0, 6.1], fontFace: F, fontSize: 12, color: C.ink, border: { type: 'solid', pt: 0.5, color: C.line }, rowH: 0.42, valign: 'middle' });
-    }
+    function tabelaPrio(titulo, lista, comLoja) { sl = pptx.addSlide(); cabecalho(sl, titulo, ++n); K.tabelaPrio(sl, lista, comLoja); }
     tabelaPrio('Onde atuar: toda a rede', prioridades('global', j), false);
     tabelaPrio('Onde atuar: por loja', prioridades('local', j, st.area || null), !st.area);
 
     // 5. Severity rules
     sl = pptx.addSlide(); cabecalho(sl, 'Como se define a gravidade', ++n);
     var hd2 = function (t) { return { text: t, options: { bold: true, color: C.muted, fill: { color: C.surf } } }; };
-    sl.addTable([[hd2('Nível'), hd2('Regra'), hd2('Quando se aplica')]].concat(D.REGRAS.map(function (r) { return [{ text: r.nivel + ' ' + NIVEL_GRAV[r.nivel], options: { bold: true } }, r.id + SEP + r.nome, r.quando]; })),
+    sl.addTable([[hd2('Nível'), hd2('Regra'), hd2('Quando se aplica')]].concat(D.REGRAS.map(function (r) { return [{ text: r.nivel + ' ' + NIVEL_GRAV[r.nivel], options: { bold: true } }, r.id + ' ' + r.nome, r.quando]; })),
       { x: 0.6, y: 1.6, w: 12.1, colW: [1.6, 3.2, 7.3], fontFace: F, fontSize: 12, color: C.ink, border: { type: 'solid', pt: 0.5, color: C.line }, rowH: 0.5, valign: 'middle' });
     sl.addText('A primeira regra que se aplica dá o nível. As gravidades 4 e 5 enviam um alerta.', { x: 0.6, y: 6.6, w: 12, h: 0.3, fontFace: F, fontSize: 12, color: C.muted, margin: 0 });
 
     var nome = 'Colibri VoC 360 - Visao geral - ' + (st.area || 'Todas as lojas') + ' - ' + periodoTxt(j).replace(/[^\wÀ-ÿ\s–-]/g, '') + '.pptx';
     return pptx.writeFile({ fileName: nome });
+  }
+
+  // The store report: same look as the Overview deck, with what a store manager needs
+  function construirPptxLoja() {
+    var S = snapLoja, j = S.j, k = S.k, kp = S.kp, info = S.info, nome = S.nome;
+    var sub = 'Colibri ' + nome + ', ' + periodoTxt(j);
+    var K = kitPptx('VoC 360: ' + nome, sub), pptx = K.pptx, C = K.C, F = K.F, sl, n = 1;
+    var semComp = semComparacao(j);
+    function ant(v) { return semComp ? 'Todo o histórico' : v + ' no período anterior'; }
+    function d(a, b, bom, tipo) { return semComp ? null : delta(a, b, bom, tipo); }
+    var hd = function (t, al) { return { text: t, options: { bold: true, color: C.muted, align: al || 'left', fill: { color: C.surf } } }; };
+    var TAB = { x: 0.6, w: 12.1, fontFace: F, fontSize: 12, color: C.ink, border: { type: 'solid', pt: 0.5, color: C.line }, valign: 'middle' };
+
+    // 1. Cover
+    K.capa(nome, 'Relatório da loja: ' + periodoTxt(j) + '\nÁrea de serviço de ' + info.area + ', ' + info.sentido.toLowerCase() + (S.pv ? ', em direção a ' + S.pv.destino : '') + '. Gestor: ' + info.gestor,
+      'Avaliações Google, inquérito VoC, reclamações e redes sociais desta loja. Exportado a ' + dataLonga({ m: 23, dia: HOJE.getDate() }));
+
+    // 2. Main numbers, star breakdown and how the store compares
+    sl = pptx.addSlide(); K.cabecalho(sl, 'Números principais', ++n);
+    var nps1 = npsDe(S.todasF), nps0 = npsDe(S.todasP);
+    K.kpi(sl, 0.6, 'Classificação Google', k.rating == null ? '–' : nf(k.rating, 1), d(k.rating, kp.rating, true, 'dec'), ant(kp.rating == null ? '–' : nf(kp.rating, 1)));
+    K.kpi(sl, 3.65, 'NPS do inquérito VoC', sinal(nps1.v), d(nps1.v, nps0.v, true, 'abs'), ant(sinal(nps0.v)));
+    K.kpi(sl, 6.7, 'Respondidos', k.taxa == null ? '–' : nf(k.taxa) + '%', d(k.taxa, kp.taxa, true, 'pp'), ant(kp.taxa == null ? '–' : nf(kp.taxa) + '%'));
+    K.kpi(sl, 9.75, 'Por tratar', nf(S.pend.length), null, 'Comentários de todas as fontes');
+    sl.addText('Avaliações Google por número de estrelas', { x: 0.6, y: 3.5, w: 6, h: 0.3, fontFace: F, fontSize: 14, bold: true, color: C.ink, margin: 0 });
+    sl.addChart(pptx.ChartType.bar, [{ name: 'Avaliações', labels: S.dist.map(function (x) { return x.n + ' estrelas'; }), values: S.dist.map(function (x) { return x.c; }) }], Object.assign({}, K.EIXOS,
+      { x: 0.6, y: 3.85, w: 6.4, h: 3.0, barDir: 'bar', chartColors: ['E3A21A'], showValue: true, dataLabelFontSize: 10, dataLabelColor: C.ink2, showLegend: false, valAxisHidden: true, valGridLine: { style: 'none' }, catAxisOrientation: 'maxMin', barGapWidthPct: 60 }));
+    var comp = [
+      ['Posição na rede', '#' + S.rk + ' de ' + D.AREAS.length + ' lojas' + (S.rkp && !semComp ? ' (era #' + S.rkp + ')' : '')],
+      ['Classificação na ' + info.via, S.rVia == null ? '–' : nf(S.rVia, 1) + ' nas outras lojas da ' + info.via],
+      ['Classificação da rede', nf(S.rTodas, 1) + ' nas ' + D.AREAS.length + ' lojas'],
+      ['Avaliações Google', nf(k.nReviews) + ' no período'],
+      ['Avaliações por 10 mil vendas', nf(S.part, 1)],
+      ['Opiniões, todas as fontes', nf(S.todasF.length)],
+    ];
+    sl.addTable(comp.map(function (r) { return [{ text: r[0], options: { color: C.muted } }, { text: r[1], options: { bold: true } }]; }), Object.assign({}, TAB, { x: 7.4, y: 3.85, w: 5.3, colW: [2.4, 2.9], rowH: 0.46, border: { type: 'none' } }));
+    if (S.queda) sl.addText('Alerta de descida da classificação: os últimos 30 dias têm média ' + nf(S.queda.para, 1) + ', contra ' + nf(S.queda.de, 1) + ' nos 90 dias anteriores.', { x: 7.4, y: 6.75, w: 5.3, h: 0.4, fontFace: F, fontSize: 11, color: C.bad, margin: 0 });
+
+    // 3. Where to act at this store
+    sl = pptx.addSlide(); K.cabecalho(sl, 'Onde atuar nesta loja', ++n);
+    K.tabelaPrio(sl, prioridades('local', j, nome), false);
+
+    // 4. Low ratings by topic against the network average
+    sl = pptx.addSlide(); K.cabecalho(sl, 'Avaliações de 1–2 estrelas por tema', ++n);
+    if (S.temas.length) {
+      sl.addChart(pptx.ChartType.bar, [{ name: nome, labels: S.temas.map(function (x) { return x.t.nome; }), values: S.temas.map(function (x) { return x.n; }) },
+        { name: 'Média das ' + D.AREAS.length + ' lojas', labels: S.temas.map(function (x) { return x.t.nome; }), values: S.temas.map(function (x) { return +x.avg.toFixed(1); }) }], Object.assign({}, K.EIXOS,
+        { x: 0.6, y: 1.6, w: 12.1, h: 5.3, barDir: 'bar', barGrouping: 'clustered', chartColors: [C.teal, 'B9B6B1'], showValue: true, dataLabelFontSize: 10, dataLabelColor: C.ink2, showLegend: true, legendPos: 't', valAxisHidden: true, valGridLine: { style: 'none' }, catAxisOrientation: 'maxMin', barGapWidthPct: 50 }));
+    } else sl.addText('Sem avaliações de 1–2 estrelas neste período.', { x: 0.6, y: 1.8, w: 12, h: 0.4, fontFace: F, fontSize: 14, color: C.muted, margin: 0 });
+
+    // 5. Low ratings per month against the network average
+    sl = pptx.addSlide(); K.cabecalho(sl, 'Avaliações de 1–2 estrelas por mês', ++n);
+    var meses = meses12(), lab = meses.map(function (m) { return mesTxt(m); });
+    var sA = meses.map(function (m) { return D.MENCOES.filter(function (x) { return x.m === m && isNeg(x) && x.area === nome; }).length; });
+    var sM = meses.map(function (m) { return +(D.MENCOES.filter(function (x) { return x.m === m && isNeg(x); }).length / D.AREAS.length).toFixed(1); });
+    sl.addText('Últimos 12 meses, em comparação com a média das lojas', { x: 0.6, y: 1.5, w: 12, h: 0.35, fontFace: F, fontSize: 14, color: C.ink2, margin: 0 });
+    sl.addChart(pptx.ChartType.line, [{ name: nome, labels: lab, values: sA }, { name: 'Média das ' + D.AREAS.length + ' lojas', labels: lab, values: sM }], Object.assign({}, K.EIXOS,
+      { x: 0.6, y: 2.0, w: 12.1, h: 4.9, chartColors: [C.teal, '9A9895'], lineSize: 2, lineDataSymbol: 'circle', lineDataSymbolSize: 6, showLegend: true, legendPos: 't', valAxisLabelFormatCode: '0', valAxisMinVal: 0 }));
+
+    // 6. Comments still to handle, most severe first
+    sl = pptx.addSlide(); K.cabecalho(sl, 'Comentários por tratar', ++n);
+    var linhasP = S.pend.slice(0, 10).map(function (x) {
+      return [{ text: x.grav + ' ' + NIVEL_GRAV[x.grav], options: { bold: x.grav >= 4, color: x.grav >= 4 ? C.bad : C.ink } }, x.texto, FONTE[x.fonte].curto, x.tema, (function (dd) { return dd.getDate() + ' ' + MES[dd.getMonth()] + ' ' + dd.getFullYear(); })(dataDe(x))];
+    });
+    if (!linhasP.length) linhasP = [[{ text: 'Todos os comentários desta loja estão respondidos ou fechados.', options: { colspan: 5, color: C.muted } }]];
+    sl.addTable([[hd('Gravidade'), hd('Comentário'), hd('Fonte'), hd('Tema'), hd('Data')]].concat(linhasP), Object.assign({}, TAB, { y: 1.6, colW: [1.3, 5.6, 1.6, 1.8, 1.8], fontSize: 11, rowH: 0.42 }));
+    if (S.pend.length > 10) sl.addText('Mais ' + (S.pend.length - 10) + ' por tratar na página Comentários do VoC 360.', { x: 0.6, y: 6.75, w: 12, h: 0.3, fontFace: F, fontSize: 11, color: C.muted, margin: 0 });
+
+    // 7. Where the feedback comes from
+    sl = pptx.addSlide(); K.cabecalho(sl, 'Opiniões por fonte', ++n);
+    sl.addTable([[hd('Fonte'), hd('Opiniões', 'right'), hd('Medida')]].concat(S.porF.map(function (x) { return [FONTE[x.f].nome, { text: nf(x.n), options: { align: 'right', bold: true } }, x.m || '–']; })),
+      Object.assign({}, TAB, { y: 1.6, w: 8, colW: [3.6, 1.6, 2.8], rowH: 0.5 }));
+
+    var ficheiro = 'Colibri VoC 360 - ' + nome + ' - ' + periodoTxt(j).replace(/[^\wÀ-ÿ\s–-]/g, '') + '.pptx';
+    return pptx.writeFile({ fileName: ficheiro });
   }
 
   // ======================================================================
