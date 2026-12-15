@@ -1101,9 +1101,26 @@ body, .main { background: var(--canvas); }
 .via { display: inline-grid; place-items: center; height: 18px; min-width: 26px; padding: 0 5px; border-radius: 4px; background: var(--via); color: #FFFFFF; font-size: 12px; font-weight: 700; letter-spacing: .02em; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55), 0 0 0 1px var(--via); margin: 0 6px 0 1px; vertical-align: 1px; }
 
 /* Last sync in the top bar */
-.sync { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; color: var(--muted); white-space: nowrap; }
-.sync i { width: 7px; height: 7px; border-radius: 999px; background: var(--good); box-shadow: 0 0 0 3px #E2F1E8; }
-@media (max-width: 680px) { .sync span { display: none; } }
+/* Data freshness (v4.80): absolute time for a nightly batch, one status dot for the worst source,
+   detail per source in a popover (as Qualtrics and Power BI do). States: ok (green), atraso (amber), falha (red). */
+.sync { margin-left: auto; position: relative; }
+.sync-btn { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 8px 0 10px; border: 1px solid transparent; border-radius: 999px; background: none; font: inherit; font-size: 13.5px; color: var(--muted); white-space: nowrap; cursor: pointer; }
+.sync-btn:hover, .sync-btn[aria-expanded="true"] { background: var(--hover); color: var(--ink-2); }
+.sync-chev { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+.sync-btn[aria-expanded="true"] .sync-chev { transform: rotate(180deg); }
+.sync-dot { flex: none; width: 7px; height: 7px; border-radius: 999px; background: var(--good); box-shadow: 0 0 0 3px #E2F1E8; }
+.sync-dot.atraso { background: #D08A00; box-shadow: 0 0 0 3px #FDF0D5; }
+.sync-dot.falha { background: #C2362E; box-shadow: 0 0 0 3px #FBE3E1; }
+.sync-pop { position: absolute; top: calc(100% + 6px); right: 0; z-index: 46; width: 320px; background: #FFFFFF; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 2px 4px rgba(20, 18, 16, .04), 0 16px 40px rgba(20, 18, 16, .14); padding: 14px 16px; transform-origin: top right; animation: dd-in .2s cubic-bezier(.2, .8, .2, 1) both; }
+.sync-pop[hidden] { display: none; }
+.sync-h { margin: 0; font-size: 14px; font-weight: 600; color: var(--ink); }
+.sync-sub { margin: 2px 0 10px; font-size: 13px; color: var(--muted); }
+.sync-lista { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.sync-lista li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.sync-f { flex: 1; color: var(--ink-2); }
+.sync-t { color: var(--muted); font-variant-numeric: tabular-nums; }
+.sync-next { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+@media (max-width: 680px) { .sync-pop { width: min(320px, calc(100vw - 32px)); } }
 
 /* Focus and hover look the same everywhere */
 .btn:focus-visible, .icon-btn:focus-visible, .dd-btn:focus-visible, .row-link:focus-visible, .tt tr:focus-visible, .link:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }

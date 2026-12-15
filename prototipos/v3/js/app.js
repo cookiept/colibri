@@ -2287,6 +2287,15 @@
 
   var rt;
   window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { charts.forEach(function (c) { c.resize(); }); }, 80); });
+  // Atualização dos dados: popover com o estado de cada fonte.
+  (function () {
+    var btn = $('sync-btn'), pop = $('sync-pop');
+    if (!btn) return;
+    function fechar(foco) { if (pop.hidden) return; pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); if (foco) btn.focus(); }
+    btn.addEventListener('click', function (e) { e.stopPropagation(); if (pop.hidden) { pop.hidden = false; btn.setAttribute('aria-expanded', 'true'); } else fechar(); });
+    document.addEventListener('click', function (e) { if (!$('sync').contains(e.target)) fechar(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pop.hidden) { e.stopPropagation(); fechar(true); } }, true);
+  })();
   window.addEventListener('hashchange', render);
   desenharEquipa();
   render();

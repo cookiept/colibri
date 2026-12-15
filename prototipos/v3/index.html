@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Display:wght@500;600&family=Noto+Serif+Display:ital,wght@0,400;0,500;1,400&display=swap" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="js/vendor/leaflet/leaflet.css?v=1.9.4">
-  <link rel="stylesheet" href="css/app.css?v=4.79">
+  <link rel="stylesheet" href="css/app.css?v=4.80">
 </head>
 <body>
 
@@ -68,7 +68,20 @@
         <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
       <nav class="crumbs" id="crumbs" aria-label="Navegação estrutural"></nav>
-      <span class="sync" title="Google, inquérito VoC (Qualtrics), reclamações do CRM e Meta, lidos todas as noites"><i aria-hidden="true"></i>Sincronizado hoje, 02:14<span>&nbsp;· próxima esta noite</span></span>
+      <div class="sync" id="sync">
+        <button class="sync-btn" id="sync-btn" type="button" aria-expanded="false" aria-controls="sync-pop"><i class="sync-dot ok" aria-hidden="true"></i>Atualizado hoje, 02:14<svg class="sync-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="sync-pop" id="sync-pop" role="dialog" aria-labelledby="sync-h" hidden>
+          <p class="sync-h" id="sync-h">Atualização dos dados</p>
+          <p class="sync-sub">Todas as fontes estão em dia.</p>
+          <ul class="sync-lista">
+            <li><i class="sync-dot ok" aria-hidden="true"></i><span class="sync-f">Avaliações Google</span><span class="sync-t">Hoje, 02:06</span></li>
+            <li><i class="sync-dot ok" aria-hidden="true"></i><span class="sync-f">Inquérito VoC (Qualtrics)</span><span class="sync-t">Hoje, 02:09</span></li>
+            <li><i class="sync-dot ok" aria-hidden="true"></i><span class="sync-f">Reclamações (CRM)</span><span class="sync-t">Hoje, 02:11</span></li>
+            <li><i class="sync-dot ok" aria-hidden="true"></i><span class="sync-f">Facebook e Instagram</span><span class="sync-t">Hoje, 02:14</span></li>
+          </ul>
+          <p class="sync-next">As fontes são lidas todas as noites a partir das 02:00. Próxima leitura: esta noite.</p>
+        </div>
+      </div>
     </header>
 
     <main id="page" tabindex="-1"></main>
@@ -80,9 +93,9 @@
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
-<script src="js/dados-ficticios.js?v=4.79"></script>
+<script src="js/dados-ficticios.js?v=4.80"></script>
 <script src="js/vendor/leaflet/leaflet.js?v=1.9.4"></script>
-<script src="js/vias-geo.js?v=4.79"></script>
-<script src="js/app.js?v=4.79"></script>
+<script src="js/vias-geo.js?v=4.80"></script>
+<script src="js/app.js?v=4.80"></script>
 </body>
 </html>

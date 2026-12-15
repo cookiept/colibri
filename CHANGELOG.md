@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.80): "Sincronizado hoje, 02:14 · próxima esta noite" passou a "Atualizado hoje, 02:14" com ponto de estado; ao clicar abre o estado de cada fonte e a próxima leitura.
 - v3 (v4.79): colibri salta muito depressa entre vários pontos à volta do centro e pára em cada um, como um colibri real.
 - v3 (v4.78): colibri volta à asa em oito, com as costas preenchidas; corpo a pairar mais depressa; texto do carregamento só para leitores de ecrã.
 - v3 (v4.77): colibri do carregamento com as asas em borrão (como o olho vê um colibri real) e costas preenchidas, sem vazio no corpo quando as asas batem.
