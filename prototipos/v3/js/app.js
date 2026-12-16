@@ -480,16 +480,19 @@
     return 'Acima do normal desde ' + MES_LONGO[d.getMonth()] + ' de ' + d.getFullYear();
   }
   // What customers praise: topics with the most positive comments, so the page shows strengths as well as problems
-  function pontosFortes(rows, max) {
+  function dadosFortes(rows, max) {
     var pos = rows.filter(function (x) { return x.sentimento === 'positive' && x.texto; });
-    if (!pos.length) return '<p class="empty-line pr-empty">Sem elogios com comentário neste período.</p>';
     var porT = {};
     pos.forEach(function (x) { var t = porT[x.tema] = porT[x.tema] || { n: 0, mot: {} }; t.n++; t.mot[x.motivo] = (t.mot[x.motivo] || 0) + 1; });
-    var lista = Object.keys(porT).map(function (t) {
+    return Object.keys(porT).map(function (t) {
       var todos = rows.filter(function (x) { return x.tema === t && x.texto; }).length;
       var mot = Object.keys(porT[t].mot).sort(function (p, q) { return porT[t].mot[q] - porT[t].mot[p]; })[0];
       return { t: t, n: porT[t].n, quota: porT[t].n / Math.max(1, todos) * 100, mot: mot };
     }).sort(function (p, q) { return q.n - p.n; }).slice(0, max || 5);
+  }
+  function pontosFortes(rows, max) {
+    var lista = dadosFortes(rows, max);
+    if (!lista.length) return '<p class="empty-line pr-empty">Sem elogios com comentário neste período.</p>';
     return '<ol class="pr-list pf-list">' + lista.map(function (x) {
       return '<li><button type="button" data-elogio="' + esc(x.t) + '">' + iconeTema(x.t) +
         '<span class="pr-t"><span class="pr-top"><b>' + esc(curtoTema(x.t)) + '</b></span><span class="pr-why">' + nf(x.n) + (x.n === 1 ? ' elogio' : ' elogios') + SEP + 'mais citado: ' + esc(x.mot.toLowerCase()) + '</span></span>' +
@@ -870,7 +873,9 @@
       (st.area ? '' : ctlSwitch('Âmbito', 'data-nivel', st.ov.nivel, [['global', 'Toda a rede'], ['local', 'Por loja']])) + '</div>' +
       listaPrio(st.area ? prioridades('local', j, st.area) : prioridades(st.ov.nivel, j), 5, true) +
       '<a class="link-u ov-all" href="#/priorities">Todas as prioridades e como são pontuadas</a></section>';
-    snap = { j: j, semComp: semComp, antTxt: antTxt, n1: n1, n0: n0, g1: g1, g0: g0, r1: r1, r0: r0, total: comT.length, totalP: comTP.length, porF: porF };
+    snap = { j: j, semComp: semComp, antTxt: antTxt, n1: n1, n0: n0, g1: g1, g0: g0, r1: r1, r0: r0, total: comT.length, totalP: comTP.length, porF: porF,
+      respF: ['google', 'jira', 'crm', 'meta'].map(function (f) { return { f: f, taxa: respostas(rows.filter(function (y) { return y.fonte === f; })).taxa }; }),
+      vista: V, temasConv: V === 'temas' ? dadosTemasConv(rows) : null, fortes: dadosFortes(rows, 5) };
     var fortes = '<section class="panel ov-fortes" aria-labelledby="t-fortes"><div class="ov-head"><div><h2 id="t-fortes">O que os clientes elogiam</h2><p>Temas com mais comentários positivos' + (st.area ? ' em ' + esc(st.area) : '') + ', de todas as fontes.</p></div></div>' +
       pontosFortes(rows, 5) + '<a class="link-u ov-all" href="#/feedback" id="a-elogios">Ver os elogios em Comentários</a></section>';
     return h + k + graf + '<div class="ov-row ov-par">' + acts + fortes + '</div>' + sent;
@@ -912,12 +917,15 @@
   var AL_CHEV = '<svg class="al-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg>';
 
   // By topic: NPS and Google net score side by side for each topic, sorted by how far apart they are
-  function dumbbell(rows) {
-    var ls = D.TEMAS.map(function (t) {
+  function dadosTemasConv(rows) {
+    return D.TEMAS.map(function (t) {
       var r = rows.filter(function (x) { return x.tema === t.nome && (x.fonte !== 'voc' || x.texto); });
       var a = npsDe(r), b = netGoogle(r);
       return { t: t, a: a, b: b, gap: a.v != null && b.v != null ? a.v - b.v : null };
     }).filter(function (x) { return x.a.n >= 8 && x.b.n >= 8; }).sort(function (p, q) { return Math.abs(q.gap) - Math.abs(p.gap); });
+  }
+  function dumbbell(rows) {
+    var ls = dadosTemasConv(rows);
     if (!ls.length) return '<p class="empty-line ov-empty">Poucas respostas por tema para esta loja e período. Escolha um período mais longo.</p>';
     function px(v) { return ((v + 100) / 2).toFixed(1) + '%'; }
     return '<div class="db" role="list">' + '<div class="db-head" aria-hidden="true"><span></span><span class="db-axis"><span style="left:0">−100</span><span style="left:25%">−50</span><span style="left:50%">0</span><span style="left:75%">50</span><span style="left:100%">100</span></span><span class="db-gh">Diferença</span>' +
@@ -1968,7 +1976,7 @@
     }).join('') + '</ul>' : '<p class="panel-body empty-line">Sem avaliações neste período.</p>') + '</section>';
 
     snapLoja = { nome: nome, info: info, pv: pv, j: j, k: k, kp: kp, dist: dist, rk: rk, rkp: rkp, rTodas: rTodas, rVia: rVia, todasF: todasF, todasP: todasP, pend: pend,
-      porF: porF.map(function (x) { return { f: x.f, n: x.n, m: medida(x) }; }), temas: temas, part: partilha([nome], j.d0, j.d1).v, partP: partilha([nome], j.p0, j.p1).v, queda: queda };
+      porF: porF.map(function (x) { return { f: x.f, n: x.n, m: medida(x) }; }), temas: temas, fortes: dadosFortes(todasF, 3), rec: rec, part: partilha([nome], j.d0, j.d1).v, partP: partilha([nome], j.p0, j.p1).v, queda: queda };
     return h + '</div></div>';
   }
   function ligarArea(nome) {
@@ -2169,6 +2177,14 @@
     }
     return { pptx: pptx, C: C, F: F, logo: logo, EIXOS: EIXOS, cabecalho: cabecalho, kpi: kpi, capa: capa, tabelaPrio: tabelaPrio };
   }
+  function tabelaFortes(K, sl, lista, nota) {
+    var C = K.C, hd = function (t, al) { return { text: t, options: { bold: true, color: C.muted, align: al || 'left', fill: { color: C.surf } } }; };
+    sl.addText(nota, { x: 0.6, y: 1.5, w: 12, h: 0.35, fontFace: K.F, fontSize: 14, color: C.ink2, margin: 0 });
+    var corpo = lista.map(function (x, i) { return [{ text: String(i + 1), options: { align: 'right', color: C.muted } }, { text: x.t, options: { bold: true } }, { text: nf(x.n), options: { align: 'right' } }, x.mot, { text: nf(x.quota) + '%', options: { align: 'right', bold: true, color: C.good } }]; });
+    if (!corpo.length) corpo = [[{ text: 'Sem elogios com comentário neste período.', options: { colspan: 5, color: C.muted } }]];
+    sl.addTable([[hd('#', 'right'), hd('Tema'), hd('Elogios', 'right'), hd('Mais citado'), hd('Positivos', 'right')]].concat(corpo),
+      { x: 0.6, y: 2.0, w: 12.1, colW: [0.5, 3.6, 1.5, 4.9, 1.6], fontFace: K.F, fontSize: 12, color: C.ink, border: { type: 'solid', pt: 0.5, color: C.line }, rowH: 0.45, valign: 'middle' });
+  }
   function construirPptx() {
     var S = snap, j = S.j;
     var sub = areaTxt() + ', ' + periodoTxt(j);
@@ -2179,33 +2195,69 @@
     // 1. Cover
     K.capa('VoC 360', 'Visão geral: ' + sub, 'Avaliações Google, survey VoC, reclamações, contactos CRM e redes sociais das 35 lojas Colibri. Exportado a ' + dataLonga({ m: 23, dia: HOJE.getDate() }));
     var sl;
-    // 2. Four numbers and the two scores over time
+    // 2. The four numbers, with the split by source shown under them on the page
     sl = pptx.addSlide(); cabecalho(sl, 'Números principais', ++n);
     kpi(sl, 0.6, 'NPS do survey VoC', sinal(S.n1.v), delta(S.n1.v, S.n0.v, true, 'abs'), ant(sinal(S.n0.v)));
     kpi(sl, 3.65, 'Classificação Google', S.g1.rating == null ? '–' : nf(S.g1.rating, 1), delta(S.g1.rating, S.g0.rating, true, 'dec'), ant(S.g0.rating == null ? '–' : nf(S.g0.rating, 1)));
     kpi(sl, 6.7, 'Comentários, todas as fontes', nf(S.total), delta(S.total, S.totalP, null, 'rel'), ant(nf(S.totalP)));
     kpi(sl, 9.75, 'Comentários respondidos', S.r1.taxa == null ? '–' : nf(S.r1.taxa) + '%', delta(S.r1.taxa, S.r0.taxa, true, 'pp'), ant(S.r0.taxa == null ? '–' : nf(S.r0.taxa) + '%'));
-    if (S.conv) {
-      sl.addText('NPS × Google Reviews (−100 a 100)' + (st.ov.tema ? ', ' + st.ov.tema : '') + (st.ov.media3 ? ', média de 3 meses' : ''), { x: 0.6, y: 3.45, w: 12, h: 0.3, fontFace: F, fontSize: 14, bold: true, color: C.ink, margin: 0 });
+    var hdK = function (t, al) { return { text: t, options: { bold: true, color: C.muted, align: al || 'left', fill: { color: C.surf } } }; };
+    var TABK = { fontFace: F, fontSize: 12, color: C.ink, border: { type: 'solid', pt: 0.5, color: C.line }, rowH: 0.4, valign: 'middle' };
+    sl.addText('Comentários por fonte', { x: 0.6, y: 3.5, w: 5.8, h: 0.3, fontFace: F, fontSize: 14, bold: true, color: C.ink, margin: 0 });
+    sl.addTable([[hdK('Fonte'), hdK('Comentários', 'right')]].concat(S.porF.map(function (x) { return [FONTE[x.f].nome, { text: nf(x.n), options: { align: 'right', bold: true } }]; })),
+      Object.assign({ x: 0.6, y: 3.9, w: 5.8, colW: [4, 1.8] }, TABK));
+    sl.addText('Comentários respondidos por fonte', { x: 6.9, y: 3.5, w: 5.8, h: 0.3, fontFace: F, fontSize: 14, bold: true, color: C.ink, margin: 0 });
+    sl.addTable([[hdK('Fonte'), hdK('Respondidos', 'right')]].concat(S.respF.map(function (x) { return [FONTE[x.f].nome, { text: x.taxa == null ? '–' : nf(x.taxa) + '%', options: { align: 'right', bold: true } }]; })),
+      Object.assign({ x: 6.9, y: 3.9, w: 5.8, colW: [4, 1.8] }, TABK));
+    sl.addText(S.r1.tempo == null ? 'O survey não tem resposta pública e fica de fora.' : 'Primeira resposta em ' + nf(S.r1.tempo) + ' h, em média. O survey não tem resposta pública e fica de fora.', { x: 6.9, y: 6.1, w: 5.8, h: 0.3, fontFace: F, fontSize: 11, color: C.muted, margin: 0 });
+
+    // 3. NPS × Google Reviews, in the view chosen on the page
+    sl = pptx.addSlide(); cabecalho(sl, S.vista === 'temas' ? 'NPS × Google Reviews por tema' : 'NPS × Google Reviews', ++n);
+    if (S.vista === 'temas') {
+      var tc = S.temasConv || [];
+      sl.addText('Promotores menos detratores, de −100 a 100. Temas ordenados pela distância entre as duas fontes, ' + periodoTxt(j) + '.', { x: 0.6, y: 1.5, w: 12, h: 0.35, fontFace: F, fontSize: 14, color: C.ink2, margin: 0 });
+      if (tc.length) sl.addChart(pptx.ChartType.bar, [{ name: 'NPS (VoC)', labels: tc.map(function (x) { return x.t.nome; }), values: tc.map(function (x) { return Math.round(x.a.v); }) },
+        { name: 'Saldo Google', labels: tc.map(function (x) { return x.t.nome; }), values: tc.map(function (x) { return Math.round(x.b.v); }) }], Object.assign({}, EIXOS,
+        { x: 0.6, y: 2.0, w: 12.1, h: 4.9, barDir: 'bar', barGrouping: 'clustered', chartColors: [C.nps, C.google], showValue: true, dataLabelFontSize: 9, dataLabelColor: C.ink2, showLegend: true, legendPos: 't',
+          valAxisMinVal: -100, valAxisMaxVal: 100, valAxisMajorUnit: 50, valAxisLabelFormatCode: '0', catAxisOrientation: 'maxMin', catAxisLabelPos: 'low', barGapWidthPct: 40 }));
+      else sl.addText('Poucas respostas por tema para esta loja e período.', { x: 0.6, y: 2.1, w: 12, h: 0.4, fontFace: F, fontSize: 14, color: C.muted, margin: 0 });
+    } else if (S.conv) {
+      sl.addText('Promotores menos detratores, de −100 a 100' + (st.ov.tema ? ', tema ' + st.ov.tema : '') + ', média de 3 meses. No Google, 5★ contam como promotores e 1–3★ como detratores.', { x: 0.6, y: 1.5, w: 12, h: 0.35, fontFace: F, fontSize: 14, color: C.ink2, margin: 0 });
       var lab = S.conv.meses.map(function (m) { return mesTxt(m); });
-      sl.addChart(pptx.ChartType.line, [{ name: 'NPS (VoC)', labels: lab, values: S.conv.nps.map(function (v) { return v == null ? 0 : v; }) }, { name: 'Saldo Google', labels: lab, values: S.conv.net.map(function (v) { return v == null ? 0 : v; }) }], Object.assign({}, EIXOS,
-        { x: 0.6, y: 3.8, w: 12.1, h: 3.1, chartColors: [C.nps, C.google], lineSize: 2, lineDataSymbol: 'none', showLegend: true, legendPos: 't', valAxisLabelFormatCode: '0', valAxisMinVal: -100, valAxisMaxVal: 100, valAxisMajorUnit: 50 }));
+      sl.addChart(pptx.ChartType.line, [{ name: 'NPS (VoC)', labels: lab, values: S.conv.nps.slice() }, { name: 'Saldo Google', labels: lab, values: S.conv.net.slice() }], Object.assign({}, EIXOS,
+        { displayBlanksAs: 'span', x: 0.6, y: 2.0, w: 12.1, h: 4.6, chartColors: [C.nps, C.google], lineSize: 2, lineDataSymbol: 'none', showLegend: true, legendPos: 't', valAxisLabelFormatCode: '0', valAxisMinVal: -100, valAxisMaxVal: 100, valAxisMajorUnit: 50 }));
+      var rd = $('ov-read') ? $('ov-read').textContent : '';
+      if (rd) sl.addText(rd, { x: 0.6, y: 6.65, w: 12, h: 0.35, fontFace: F, fontSize: 11, color: C.muted, margin: 0 });
     }
 
-    // Sentiment per month, every source (share of the month)
-    sl = pptx.addSlide(); cabecalho(sl, 'Sentimento ao longo do tempo', ++n);
-    var mS = meses12(), lS = mS.map(function (m) { return mesTxt(m); });
-    var cS = mS.map(function (m) { var r = (POR_MES[m - 2] || []).concat(POR_MES[m - 1] || [], POR_MES[m] || []).filter(function (x) { return (!st.area || x.area === st.area) && (!st.ov.sfonte || x.fonte === st.ov.sfonte); }), c = { negative: 0, neutral: 0, positive: 0, n: r.length }; r.forEach(function (x) { c[x.sentimento]++; }); return c; });
-    sl.addText('Sentimento líquido (% de positivos menos % de negativos), ' + fontesTxt(st.ov.sfonte) + ', média de 3 meses. Quanto mais alto, melhor.', { x: 0.6, y: 1.5, w: 12, h: 0.35, fontFace: F, fontSize: 14, color: C.ink2, margin: 0 });
-    sl.addChart(pptx.ChartType.line, [{ name: 'Sentimento líquido', labels: lS, values: cS.map(function (c) { return c.n ? +((c.positive - c.negative) / c.n * 100).toFixed(1) : 0; }) }], Object.assign({}, EIXOS,
-      { x: 0.6, y: 2.0, w: 12.1, h: 4.9, chartColors: [COR.sent.slice(1)], lineSize: 2, lineDataSymbol: 'none', showLegend: false, valAxisLabelFormatCode: '0', valAxisMinVal: -100, valAxisMaxVal: 100, valAxisMajorUnit: 50 }));
-
-    // 3 and 4. Where to act, across Colibri and by store
+    // 4 and 5. Where to act (the scope chosen on the page first) and what customers praise
     function tabelaPrio(titulo, lista, comLoja) { sl = pptx.addSlide(); cabecalho(sl, titulo, ++n); K.tabelaPrio(sl, lista, comLoja); }
-    tabelaPrio('Onde atuar: toda a rede', prioridades('global', j), false);
-    tabelaPrio('Onde atuar: por loja', prioridades('local', j, st.area || null), !st.area);
+    var glob = function () { tabelaPrio('Onde atuar: toda a rede', prioridades('global', j), false); };
+    var loc = function () { tabelaPrio(st.area ? 'Onde atuar: ' + st.area : 'Onde atuar: por loja', prioridades('local', j, st.area || null), !st.area); };
+    if (st.area) loc(); else if (st.ov.nivel === 'local') { loc(); glob(); } else { glob(); loc(); }
+    sl = pptx.addSlide(); cabecalho(sl, 'O que os clientes elogiam', ++n);
+    tabelaFortes(K, sl, S.fortes, 'Temas com mais comentários positivos' + (st.area ? ' em ' + st.area : '') + ', de todas as fontes.');
 
-    // 5. Severity rules
+    // 6. Sentiment over time, exactly as drawn on the page (view, source and topic)
+    sl = pptx.addSlide(); cabecalho(sl, 'Sentimento ao longo do tempo', ++n);
+    var SS = S.sent;
+    if (SS) {
+      var lS = SS.meses.map(function (m) { return mesTxt(m); });
+      var filtrosS = (st.ov.svista === 'fontes' ? 'uma linha por fonte' : fontesTxt(st.ov.sfonte)) + (st.ov.stema ? ', tema ' + st.ov.stema : '');
+      sl.addText('Sentimento líquido (% de positivos menos % de negativos), ' + filtrosS + ', média de 3 meses. Quanto mais alto, melhor.', { x: 0.6, y: 1.5, w: 12, h: 0.35, fontFace: F, fontSize: 14, color: C.ink2, margin: 0 });
+      var serS = SS.fontes ? SS.fontes.map(function (f) { return { name: f.nome, labels: lS, values: f.v.slice() }; })
+        : [{ name: 'Sentimento líquido', labels: lS, values: SS.S.map(function (p) { return p.net; }) }];
+      var corS = SS.fontes ? SS.fontes.map(function (f) { return f.cor.slice(1); }) : [COR.sent.slice(1)];
+      var optS = Object.assign({}, EIXOS, { displayBlanksAs: 'span', x: 0.6, y: 2.0, w: 12.1, h: 4.6, lineSize: 2, lineDataSymbol: 'none', showLegend: !!SS.fontes, legendPos: 't', valAxisLabelFormatCode: '0', valAxisMinVal: -100, valAxisMaxVal: 100, valAxisMajorUnit: 50 });
+      // Per-source view: the three sources solid and all sources dashed, as on the page (a combo chart lets each part keep its own dash)
+      if (SS.fontes) sl.addChart([{ type: pptx.ChartType.line, data: serS.slice(0, 3), options: { chartColors: corS.slice(0, 3), lineSize: 2, lineDataSymbol: 'none' } },
+        { type: pptx.ChartType.line, data: serS.slice(3), options: { chartColors: corS.slice(3), lineSize: 2, lineDash: 'dash', lineDataSymbol: 'none' } }], optS);
+      else sl.addChart(pptx.ChartType.line, serS, Object.assign(optS, { chartColors: corS }));
+      var rs = $('sent-read') ? $('sent-read').textContent : '';
+      if (rs) sl.addText(rs, { x: 0.6, y: 6.65, w: 12, h: 0.35, fontFace: F, fontSize: 11, color: C.muted, margin: 0 });
+    }
+
+    // 7. Severity rules
     sl = pptx.addSlide(); cabecalho(sl, 'Como se define a gravidade', ++n);
     var hd2 = function (t) { return { text: t, options: { bold: true, color: C.muted, fill: { color: C.surf } } }; };
     sl.addTable([[hd2('Nível'), hd2('Regra'), hd2('Quando se aplica')]].concat(D.REGRAS.map(function (r) { return [{ text: r.nivel + ' ' + NIVEL_GRAV[r.nivel], options: { bold: true } }, r.id + ' ' + r.nome, r.quando]; })),
@@ -2256,6 +2308,10 @@
     sl = pptx.addSlide(); K.cabecalho(sl, 'Onde atuar nesta loja', ++n);
     K.tabelaPrio(sl, prioridades('local', j, nome), false);
 
+    // 3b. What customers praise at this store
+    sl = pptx.addSlide(); K.cabecalho(sl, 'O que os clientes elogiam nesta loja', ++n);
+    tabelaFortes(K, sl, S.fortes, 'Temas com mais comentários positivos, de todas as fontes, ' + periodoTxt(j) + '.');
+
     // 4. Low ratings by topic against the network average
     sl = pptx.addSlide(); K.cabecalho(sl, 'Avaliações de 1–2 estrelas por tema', ++n);
     if (S.temas.length) {
@@ -2281,6 +2337,12 @@
     if (!linhasP.length) linhasP = [[{ text: 'Todos os comentários desta loja estão respondidos ou fechados.', options: { colspan: 5, color: C.muted } }]];
     sl.addTable([[hd('Gravidade'), hd('Comentário'), hd('Fonte'), hd('Tema'), hd('Data')]].concat(linhasP), Object.assign({}, TAB, { y: 1.6, colW: [1.3, 5.6, 1.6, 1.8, 1.8], fontSize: 11, rowH: 0.42 }));
     if (S.pend.length > 10) sl.addText('Mais ' + (S.pend.length - 10) + ' por tratar na página Comentários do VoC 360.', { x: 0.6, y: 6.75, w: 12, h: 0.3, fontFace: F, fontSize: 11, color: C.muted, margin: 0 });
+
+    // 6b. Recent Google reviews
+    sl = pptx.addSlide(); K.cabecalho(sl, 'Avaliações recentes', ++n);
+    var linhasR = S.rec.map(function (x) { return [{ text: '★'.repeat(x.estrelas) + '☆'.repeat(5 - x.estrelas), options: { color: 'E3A21A' } }, x.texto, x.autor, x.tema, (function (dd) { return dd.getDate() + ' ' + MES[dd.getMonth()] + ' ' + dd.getFullYear(); })(dataDe(x))]; });
+    if (!linhasR.length) linhasR = [[{ text: 'Sem avaliações neste período.', options: { colspan: 5, color: C.muted } }]];
+    sl.addTable([[hd('Nota'), hd('Avaliação'), hd('Autor'), hd('Tema'), hd('Data')]].concat(linhasR), Object.assign({}, TAB, { y: 1.6, colW: [1.3, 5.9, 1.4, 1.8, 1.7], fontSize: 11, rowH: 0.42 }));
 
     // 7. Where the feedback comes from
     sl = pptx.addSlide(); K.cabecalho(sl, 'Opiniões por fonte', ++n);
