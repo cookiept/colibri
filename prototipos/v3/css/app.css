@@ -2362,3 +2362,18 @@ button.pending-item:hover { border-color: var(--teal-300); box-shadow: 0 1px 3px
 .cmp:focus-visible { outline: 2px solid var(--teal, #005555); outline-offset: 2px; }
 .dd:has(#a-ordem) .select.pill.dd-btn { max-width: 380px; }
 .tbl-lojas th.th-2l { white-space: normal; line-height: 1.25; }
+
+/* v5.03: botão ⓘ com explicação e cabeçalho fixo na tabela das Lojas */
+.itip { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin: 0 0 0 4px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: help; vertical-align: -3px; flex: none; }
+.itip svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; }
+.itip:hover, .itip:focus-visible { color: var(--ink); }
+.itip:focus-visible { outline: 2px solid var(--teal-600, #00706B); outline-offset: 1px; }
+#itip-pop { position: fixed; left: 0; top: 0; z-index: 90; max-width: 300px; padding: 10px 12px; background: #FFFFFF; color: var(--ink); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 2px 4px rgba(20, 18, 16, .04), 0 12px 32px rgba(20, 18, 16, .14); font: 400 13px/1.45 var(--f-body, inherit); letter-spacing: 0; text-align: left; white-space: normal; pointer-events: none; opacity: 0; transform: translateY(-2px); transition: opacity .12s ease, transform .12s ease; }
+#itip-pop.on { opacity: 1; transform: none; }
+.kpi-t { display: inline-flex; align-items: center; }
+.panel:has(.tbl-lojas) { overflow: clip; }
+.tbl-lojas thead th { position: sticky; top: var(--topo, 64px); z-index: 4; background: #FFFFFF; box-shadow: 0 1px 0 var(--line); }
+.nw { white-space: nowrap; }
+.scd-facts span.nw { display: inline-flex; align-items: center; }
+.scd-facts .itip { width: 16px; height: 16px; margin-left: 3px; }
+.scd-facts .itip svg { width: 14px; height: 14px; }

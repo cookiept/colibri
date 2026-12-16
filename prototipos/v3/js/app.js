@@ -54,8 +54,42 @@
     inquerito: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 11l2 2 4-4M9 17h6"/>',
     auscultador: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><path d="M19 20a3 3 0 0 1-3 2h-3"/>',
     livro: '<path d="M6 3h11a2 2 0 0 1 2 2v15H8a2 2 0 0 1-2-2V3z"/><path d="M6 18a2 2 0 0 1 2-2h11M10 7h5M10 10h5"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.2"/>',
   };
   function ic(nome) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (P[nome] || '') + '</svg>'; }
+  // Botão ⓘ com explicação (hover, foco ou toque); a caixa é uma só, fixa, para não ser cortada pelos cartões
+  function itip(txt) { return '<button type="button" class="itip" data-itip="' + esc(txt) + '" aria-label="' + esc(txt) + '">' + ic('info') + '</button>'; }
+  (function () {
+    var pop = document.createElement('div'); pop.id = 'itip-pop'; pop.setAttribute('role', 'tooltip'); pop.setAttribute('aria-hidden', 'true');
+    var alvo = null;
+    function por(b) {
+      alvo = b; pop.textContent = b.getAttribute('data-itip');
+      if (!pop.parentNode) document.body.appendChild(pop);
+      var r = b.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, vw = document.documentElement.clientWidth, vh = window.innerHeight;
+      var x = Math.max(12, Math.min(r.left + r.width / 2 - w / 2, vw - w - 12));
+      var y = r.bottom + 8; if (y + h > vh - 12 && r.top - h - 8 > 12) y = r.top - h - 8;
+      pop.style.left = x + 'px'; pop.style.top = y + 'px'; pop.classList.add('on');
+    }
+    function tirar() { alvo = null; pop.classList.remove('on'); }
+    document.addEventListener('mouseover', function (e) { var b = e.target.closest && e.target.closest('[data-itip]'); if (b && b !== alvo) por(b); });
+    document.addEventListener('mouseout', function (e) { var b = e.target.closest && e.target.closest('[data-itip]'); if (b && !(e.relatedTarget && b.contains(e.relatedTarget))) tirar(); });
+    document.addEventListener('focusin', function (e) { var b = e.target.closest && e.target.closest('[data-itip]'); if (b) por(b); });
+    document.addEventListener('focusout', function (e) { if (e.target.closest && e.target.closest('[data-itip]')) tirar(); });
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-itip]');
+      if (b) { e.preventDefault(); e.stopPropagation(); if (alvo === b && pop.classList.contains('on') && e.pointerType !== 'mouse') tirar(); else por(b); }
+      else if (alvo) tirar();
+    }, true);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && alvo) tirar(); });
+    window.addEventListener('scroll', function () { if (alvo) tirar(); }, true);
+    window.addEventListener('hashchange', tirar);
+  })();
+  // Altura da barra de topo, para os cabeçalhos fixos das tabelas ficarem logo por baixo dela
+  (function () {
+    function medir() { var t = document.querySelector('.topbar'); if (t) document.documentElement.style.setProperty('--topo', t.offsetHeight + 'px'); }
+    if (window.ResizeObserver) { var ro = new ResizeObserver(medir); var t0 = document.querySelector('.topbar'); if (t0) ro.observe(t0); else window.addEventListener('DOMContentLoaded', function () { var t = document.querySelector('.topbar'); if (t) ro.observe(t); }); }
+    window.addEventListener('resize', medir); window.addEventListener('load', medir); medir();
+  })();
 
   // ---------- utilitários ----------
   function $(id) { return document.getElementById(id); }
@@ -852,11 +886,11 @@
       '<p class="kpi-sub tnum">' + antes(sinal(n0.v)) + '</p>' + barra(n1, ['Detratores', 'Passivos', 'Promotores']) + '<p class="kpi-foot tnum">' + nf(n1.n) + ' respostas ao survey, de 0 a 10</p></article>' +
       '<article class="kpi"><h2>Classificação Google<span class="kpi-src">' + marcaFonte('google') + 'Google</span></h2><div class="kpi-num"><b>' + (g1.rating == null ? '–' : nf(g1.rating, 1)) + '<i class="kpi-star" aria-hidden="true">★</i></b>' + pilula(delta(g1.rating, g0.rating, true, 'dec')) + '</div>' +
       '<p class="kpi-sub tnum">' + antes(g0.rating == null ? '–' : nf(g0.rating, 1)) + '</p>' + barra(g1, ['1–3★', '4★', '5★']) + '<p class="kpi-foot tnum">' + nf(g1.n) + ' avaliações' + SEP + '<b>' + nf(partilha(st.area ? [st.area] : D.AREAS, j.d0, j.d1).v, 1) + '</b> por 10 mil vendas</p></article>' +
-      '<article class="kpi"><h2>Comentários<span class="kpi-src">Todas as fontes</span></h2><div class="kpi-num"><b>' + nf(comT.length) + '</b>' + pilula(delta(comT.length, comTP.length, null, 'rel')) + '</div>' +
+      '<article class="kpi"><h2><span class="kpi-t">Comentários' + itip('Comentários com texto recebidos no período, de todas as fontes. As notas do survey sem comentário só contam para o NPS.') + '</span><span class="kpi-src">Todas as fontes</span></h2><div class="kpi-num"><b>' + nf(comT.length) + '</b>' + pilula(delta(comT.length, comTP.length, null, 'rel')) + '</div>' +
       '<p class="kpi-sub tnum">' + antes(nf(comTP.length)) + '</p><ul class="src-rows">' + porF.map(function (p) {
         return '<li>' + marcaFonte(p.f) + '<span class="l">' + FONTE[p.f].curto + '</span><span class="track"><span class="fill" style="width:0" data-w="' + (p.n / maxF * 100).toFixed(1) + '%"></span></span><b class="tnum">' + nf(p.n) + '</b></li>';
       }).join('') + '</ul></article>' +
-      '<article class="kpi"><h2>Comentários respondidos</h2><div class="kpi-num"><b>' + (r1.taxa == null ? '–' : nf(r1.taxa) + '<small>%</small>') + '</b>' + pilula(delta(r1.taxa, r0.taxa, true, 'pp')) + '</div>' +
+      '<article class="kpi"><h2><span class="kpi-t">Comentários respondidos' + itip('% de comentários negativos e neutros que já têm resposta, nas fontes a que se pode responder: Google, reclamações, CRM e redes sociais. O survey e os elogios ficam de fora.') + '</span></h2><div class="kpi-num"><b>' + (r1.taxa == null ? '–' : nf(r1.taxa) + '<small>%</small>') + '</b>' + pilula(delta(r1.taxa, r0.taxa, true, 'pp')) + '</div>' +
       '<p class="kpi-sub tnum">' + antes(r0.taxa == null ? '–' : nf(r0.taxa) + '%') + '</p><ul class="src-rows">' + ['google', 'jira', 'crm', 'meta'].map(function (f) {
         var x = respostas(rows.filter(function (y) { return y.fonte === f; }));
         return '<li>' + marcaFonte(f) + '<span class="l">' + FONTE[f].curto + '</span><span class="track"><span class="fill" style="width:0" data-w="' + (x.taxa || 0).toFixed(1) + '%"></span></span><b class="tnum">' + (x.taxa == null ? '–' : nf(x.taxa) + '%') + '</b></li>';
@@ -1604,7 +1638,7 @@
       (poucas.length ? poucas.length + (poucas.length === 1 ? ' loja está' : ' lojas estão') + ' um quarto ou mais abaixo disso; é aí que um código QR na caixa ou no talão mais ajudaria.' : 'Nenhuma loja está muito abaixo disso.') + '</span></div>' +
       (poucas.length ? '<ul class="sh-list">' + poucas.slice(0, 5).map(function (l) { return '<li><button type="button" data-area="' + esc(l.a) + '"><span>' + esc(l.a) + '</span><b class="tnum">' + nf(l.sh.v, 1) + '</b></button></li>'; }).join('') + '</ul>' : '') + '</section>';
     h +=
-      '<section class="panel"><div class="lojas-wrap"><table class="tbl tbl-lojas"><thead><tr><th class="loja-th">Loja</th><th>Gestor</th><th class="num th-2l" title="Sentimento líquido de todas as fontes: % de positivos menos % de negativos">Sentimento</th><th class="num">Nota Google</th><th class="num th-2l" title="Avaliações Google por cada 10 mil vendas da loja">Avaliações<br>por 10 mil vendas</th><th class="num" title="Survey VoC, promotores menos detratores">NPS</th><th class="num th-2l" title="Comentários negativos e neutros com resposta, de todas as fontes que se podem responder (o survey fica de fora)">Comentários<br>respondidos</th><th class="num">Por tratar</th><th>Tema principal</th></tr></thead><tbody>' +
+      '<section class="panel"><div class="lojas-wrap"><table class="tbl tbl-lojas"><thead><tr><th class="loja-th">Loja</th><th>Gestor</th><th class="num th-2l"><span class="nw">Sentimento' + itip('Sentimento líquido: % de comentários positivos menos % de negativos, nas 5 fontes. Vai de −100 a 100, como o NPS: mais alto é melhor e acima de 0 há mais positivos do que negativos. O Google conta pelas estrelas (1 a 2 negativo, 3 neutro, 4 a 5 positivo), o survey pela nota de 0 a 10 e as reclamações, o CRM e as redes sociais pelo texto.') + '</span></th><th class="num">Nota Google</th><th class="num th-2l">Avaliações<br>por 10 mil <span class="nw">vendas' + itip('Avaliações Google que a loja recebe por cada 10 mil vendas. Mostra se a nota Google assenta em avaliações suficientes e em que lojas vale a pena pedir mais.') + '</span></th><th class="num"><span class="nw">NPS' + itip('Net Promoter Score do Survey VoC: % de promotores (nota 9 a 10) menos % de detratores (0 a 6). Vai de −100 a 100.') + '</span></th><th class="num th-2l">Comentários<br><span class="nw">respondidos' + itip('% de comentários negativos e neutros que já têm resposta, nas fontes a que se pode responder: Google, reclamações, CRM e redes sociais. O survey e os elogios ficam de fora.') + '</span></th><th class="num">Por tratar</th><th>Tema principal</th></tr></thead><tbody>' +
       linhas.map(function (l) {
         var d = l.sent.v == null || l.sentP.v == null ? { cls: 'flat' } : delta(l.sent.v, l.sentP.v, true, 'abs');
         return '<tr class="row-link" data-area="' + esc(l.a) + '" tabindex="0"><td' + (fotoLoja(l.a) ? ' class="loja-td com-foto" style="--foto:url(\'' + new URL(fotoLoja(l.a).src, location.href).href + '\')"' : ' class="loja-td"') + '><span class="loja-cell"><span><span class="strong">' + esc(l.a) + '</span><span class="sub">' + l.info.via + SEP + l.info.km + SEP + l.info.sentido + '</span></span></span></td>' +
@@ -1928,9 +1962,9 @@
       }).join('') + '</ul></div>' +
       '<p class="scd-comp">' + (k.rating == null ? '' : 'Compara com ' + (rVia == null ? '' : '<b class="tnum">' + nf(rVia, 1) + '</b> na ' + info.via + ' e ') + '<b class="tnum">' + nf(rTodas, 1) + '</b> nas ' + D.AREAS.length + ' lojas') + '</p>' +
       '<ul class="scd-facts">' +
-      '<li title="Ordem das ' + D.AREAS.length + ' lojas pelo sentimento líquido de todas as fontes no período: a 1.ª tem o melhor"><span>Posição</span><b class="tnum">#' + rk + '<i>/' + D.AREAS.length + '</i>' + rkTick + '</b><small>no sentimento</small></li>' +
-      '<li title="% de positivos menos % de negativos, de todas as fontes"><span>Sentimento</span><b class="tnum">' + (s360.v == null ? '–' : sinal(s360.v)) + '</b><small>das 5 fontes</small></li>' +
-      '<li title="Comentários negativos e neutros com resposta, de todas as fontes que se podem responder"><span>Respondidos</span><b class="tnum">' + (r360.taxa == null ? '–' : nf(r360.taxa) + '<i>%</i>') + '</b><small>das 5 fontes</small></li>' +
+      '<li><span class="nw">Posição' + itip('Lugar da loja entre as 35, pelo sentimento líquido das 5 fontes no período escolhido. A 1.ª é a que tem o melhor sentimento.') + '</span><b class="tnum">#' + rk + '<i>/' + D.AREAS.length + '</i>' + rkTick + '</b><small>no sentimento</small></li>' +
+      '<li><span class="nw">Sentimento' + itip('Sentimento líquido: % de comentários positivos menos % de negativos, nas 5 fontes. Vai de −100 a 100, como o NPS: mais alto é melhor e acima de 0 há mais positivos do que negativos. O Google conta pelas estrelas (1 a 2 negativo, 3 neutro, 4 a 5 positivo), o survey pela nota de 0 a 10 e as reclamações, o CRM e as redes sociais pelo texto.') + '</span><b class="tnum">' + (s360.v == null ? '–' : sinal(s360.v)) + '</b><small>das 5 fontes</small></li>' +
+      '<li><span class="nw">Respondidos' + itip('% de comentários negativos e neutros que já têm resposta, nas fontes a que se pode responder: Google, reclamações, CRM e redes sociais. O survey e os elogios ficam de fora.') + '</span><b class="tnum">' + (r360.taxa == null ? '–' : nf(r360.taxa) + '<i>%</i>') + '</b><small>das 5 fontes</small></li>' +
       '<li class="' + (pend.length ? 'tem' : '') + '"><span>Por tratar</span><b class="tnum">' + nf(pend.length) + '</b>' + (pend.length ? '<button type="button" class="link" id="a-tratar">Ver' + ic('seta') + '</button>' : '<small>tudo tratado</small>') + '</li></ul>' +
       '<div class="scd-actions"><button type="button" class="btn btn-primary" id="a-casos">Ver comentários da loja</button><a class="btn btn-outline" href="' + mapa + '" target="_blank" rel="noopener">Abrir no Google Maps' + ic('seta') + '</a></div>' +
       '</div></section>' +
