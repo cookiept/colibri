@@ -1541,6 +1541,7 @@
       total: function (p, r) { return r.k.total - p.k.total; },
       partilha: function (p, r) { return p.sh.v - r.sh.v; },
       nps: function (p, r) { return (p.nps.v == null ? 999 : p.nps.v) - (r.nps.v == null ? 999 : r.nps.v); },
+      'nps-desc': function (p, r) { return (r.nps.v == null ? -999 : r.nps.v) - (p.nps.v == null ? -999 : p.nps.v); },
     };
     return linhas.sort(ORD[f.ordem] || ORD.rating);
   }
@@ -1554,7 +1555,7 @@
       '<label class="sr" for="a-via">Autoestrada</label><select class="select pill" id="a-via" data-pref="Autoestrada">' + opt('', 'Todas', f.via) + vias.map(function (v) { return opt(v, v, f.via); }).join('') + '</select>' +
       '<label class="sr" for="a-servico">Serviço</label><select class="select pill" id="a-servico" data-pref="Serviço">' + opt('', 'Todos', f.servico) + servs.map(function (v) { return opt(v, v, f.servico); }).join('') + '</select>' +
       '<label class="sr" for="a-abertos">Avaliações por tratar</label><select class="select pill" id="a-abertos" data-pref="Por tratar">' + opt('', 'Todas as lojas', f.abertos) + opt('1', 'Só com avaliações abertas', f.abertos) + '</select>' +
-      '<label class="sr" for="a-ordem">Ordenar por</label><select class="select pill" id="a-ordem" data-pref="Ordenar por" data-padrao="rating">' + [['rating-desc', 'Melhor classificação'], ['rating', 'Pior classificação'], ['nps', 'NPS mais baixo'], ['partilha', 'Menos avaliações por venda'], ['total', 'Mais avaliações'], ['abertos', 'Mais por tratar'], ['nome', 'Nome A–Z'], ['nome-desc', 'Nome Z–A']].map(function (o) { return opt(o[0], o[1], f.ordem); }).join('') + '</select>' +
+      '<label class="sr" for="a-ordem">Ordenar por</label><select class="select pill" id="a-ordem" data-pref="Ordenar por" data-padrao="rating">' + [['rating', 'Pior nota Google'], ['rating-desc', 'Melhor nota Google'], ['nps', 'NPS mais baixo'], ['nps-desc', 'NPS mais alto'], ['partilha', 'Menos avaliações por 10 mil vendas'], ['total', 'Mais avaliações Google'], ['abertos', 'Mais avaliações por tratar'], ['nome', 'Nome A–Z'], ['nome-desc', 'Nome Z–A']].map(function (o) { return opt(o[0], o[1], f.ordem); }).join('') + '</select>' +
       '<button type="button" class="link fbar-limpar" id="fbar-limpar"' + (!st.periodoEscolhido && !f.q && !f.via && !f.servico && !f.abertos ? ' hidden' : '') + '>Limpar filtros</button></div>';
     return '<div class="page-head"><div><h1>Lojas</h1><p class="meta" id="areas-meta">' + D.AREAS.length + ' lojas' + SEP + periodoTxt(j) + '</p></div></div>' + bar +
 
