@@ -1910,7 +1910,7 @@
       }).join('') + '</ul></div>' +
       '<p class="scd-comp">' + (k.rating == null ? '' : 'Compara com ' + (rVia == null ? '' : '<b class="tnum">' + nf(rVia, 1) + '</b> na ' + info.via + ' e ') + '<b class="tnum">' + nf(rTodas, 1) + '</b> nas ' + D.AREAS.length + ' lojas') + '</p>' +
       '<ul class="scd-facts">' +
-      '<li><span>Posição</span><b class="tnum">#' + rk + rkTick + '</b><small>de ' + D.AREAS.length + ' lojas</small></li>' +
+      '<li title="Ordem das ' + D.AREAS.length + ' lojas pela nota Google no período: a 1.ª tem a melhor nota"><span>Posição</span><b class="tnum">#' + rk + '<i>/' + D.AREAS.length + '</i>' + rkTick + '</b><small>na nota Google</small></li>' +
       '<li><span>Avaliações</span><b class="tnum">' + nf(k.total) + '</b><small>no período</small></li>' +
       '<li><span>Respondidas</span><b class="tnum">' + (k.taxa == null ? '–' : nf(k.taxa) + '<i>%</i>') + '</b><small>' + (k.tempo == null ? 'das que pedem resposta' : 'resposta em ' + nf(k.tempo) + ' h') + '</small></li>' +
       '<li class="' + (k.abertos ? 'tem' : '') + '"><span>Por tratar</span><b class="tnum">' + nf(k.abertos) + '</b>' + (k.abertos ? '<button type="button" class="link" id="a-tratar">Ver' + ic('seta') + '</button>' : '<small>tudo tratado</small>') + '</li></ul>' +
@@ -2307,7 +2307,7 @@
     sl.addChart(pptx.ChartType.bar, [{ name: 'Avaliações', labels: S.dist.map(function (x) { return x.n + ' estrelas'; }), values: S.dist.map(function (x) { return x.c; }) }], Object.assign({}, K.EIXOS,
       { x: 0.6, y: 3.85, w: 6.4, h: 3.0, barDir: 'bar', chartColors: ['E3A21A'], showValue: true, dataLabelFontSize: 10, dataLabelColor: C.ink2, showLegend: false, valAxisHidden: true, valGridLine: { style: 'none' }, catAxisOrientation: 'maxMin', barGapWidthPct: 60 }));
     var comp = [
-      ['Posição na rede', '#' + S.rk + ' de ' + D.AREAS.length + ' lojas' + (S.rkp && !semComp ? ' (era #' + S.rkp + ')' : '')],
+      ['Posição na nota Google', '#' + S.rk + ' de ' + D.AREAS.length + ' lojas (1.ª é a melhor)' + (S.rkp && !semComp ? ' (era #' + S.rkp + ')' : '')],
       ['Classificação na ' + info.via, S.rVia == null ? '–' : nf(S.rVia, 1) + ' nas outras lojas da ' + info.via],
       ['Classificação da rede', nf(S.rTodas, 1) + ' nas ' + D.AREAS.length + ' lojas'],
       ['Avaliações Google', nf(k.nReviews) + ' no período'],

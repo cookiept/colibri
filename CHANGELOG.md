@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v5.01): posição da loja mostra "#33/35, na nota Google" (com explicação ao passar o rato); no PowerPoint, "Posição na nota Google (1.ª é a melhor)".
 - v3 (v5.00): opções de "Ordenar por" nas Lojas dizem a medida (Pior nota Google, NPS mais baixo, Menos avaliações por 10 mil vendas, etc.); nova opção NPS mais alto.
 - v3 (v4.99): "transações" passa a "vendas" em todo o site; na tabela das lojas, "Avaliações por 10 mil vendas" e "Avaliações respondidas" (antes "Respondidos"); na página e no PowerPoint da loja, a taxa de resposta das avaliações Google passa a "Avaliações respondidas".
 - v3 (v4.97): Lojas: "Ordenar por" passa para a barra de filtros; a faixa "Pedir avaliações" chama-se "Lojas com poucas avaliações" e só aparece quando há lojas bem abaixo da média.
