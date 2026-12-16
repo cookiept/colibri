@@ -161,7 +161,7 @@
     prio: { nivel: 'global', jornada: '', aberto: null, mais: 0, motivo: '' },
     ov: { vista: 'tempo', tema: '', media3: true, nivel: 'global', escala: 'pct', stema: '', scomp: [] },
     abertos: {}, mostrar: {}, drawer: null, original: false,
-    areasF: { q: '', via: '', servico: '', abertos: '', ordem: 'rating' },
+    areasF: { q: '', via: '', servico: '', abertos: '', ordem: 'sent' },
   };
   var alterado = {};      // id -> estado escolhido nesta sessão
   var respondidoAgora = {};
@@ -362,6 +362,19 @@
   // A problem is a comment with severity 3 or more. Each topic (Colibri) or topic × store gets points on each criterion,
   // from 0 to 1, and the score is the weighted sum (0–100). The same text is on the Method page.
   function problema(x) { return x.grav >= 3 && !!x.texto; }
+  // Net sentiment of a set of records (% positive minus % negative); fewer than 10 records give no value
+  function sentimentoDe(rows) {
+    var c = { positive: 0, negative: 0 }; rows.forEach(function (x) { if (c[x.sentimento] != null) c[x.sentimento]++; });
+    return { v: rows.length >= 10 ? (c.positive - c.negative) / rows.length * 100 : null, n: rows.length };
+  }
+  // Comments still to handle, from every source that can be answered (the survey has no public reply)
+  function pendentes(rows) { return rows.filter(function (x) { return x.fonte !== 'voc' && x.texto && porTratar(x); }); }
+  // Stores ordered by net sentiment from every source (ties: more records first)
+  function rankingSent(d0, d1) {
+    var todos = filtrarF(d0, d1, '');
+    return D.AREAS.map(function (a) { var s = sentimentoDe(todos.filter(function (x) { return x.area === a; })); return { a: a, v: s.v == null ? -999 : s.v, n: s.n }; })
+      .sort(function (p, q) { return q.v - p.v || q.n - p.n; }).map(function (x) { return x.a; });
+  }
   function txPeriodo(areas, d0, d1) {
     var t = 0;
     for (var m = -12; m < 24; m++) {
@@ -1519,22 +1532,26 @@
   // ======================================================================
   function linhasAreas() {
     var j = janela(), f = st.areasF, q = norm(f.q.trim());
-    var voc = filtrarF(j.d0, j.d1, '', function (x) { return x.fonte === 'voc'; });
+    var todosF = filtrarF(j.d0, j.d1, ''), todosP = filtrarF(j.p0, j.p1, '');
     var linhas = D.AREAS.map(function (a) {
-      var rows = filtrar(j.d0, j.d1, a), prev = filtrar(j.p0, j.p1, a);
-      var k = indicadores(rows), kp = indicadores(prev);
-      var neg = rows.filter(isNeg);
-      var top = D.TEMAS.map(function (t) { return [t, neg.filter(function (x) { return x.tema === t.nome; }).length]; }).sort(function (p, q) { return q[1] - p[1]; })[0];
-      return { a: a, info: D.AREA_INFO[a], k: k, kp: kp, top: top, nps: npsDe(voc.filter(function (x) { return x.area === a; })), sh: partilha([a], j.d0, j.d1) };
+      var rows = filtrar(j.d0, j.d1, a), k = indicadores(rows);
+      var f1 = todosF.filter(function (x) { return x.area === a; }), f0 = todosP.filter(function (x) { return x.area === a; });
+      var probs = f1.filter(problema);
+      var top = D.TEMAS.map(function (t) { return [t, probs.filter(function (x) { return x.tema === t.nome; }).length]; }).sort(function (p, q) { return q[1] - p[1]; })[0];
+      return { a: a, info: D.AREA_INFO[a], k: k, top: top, nps: npsDe(f1.filter(function (x) { return x.fonte === 'voc'; })), sh: partilha([a], j.d0, j.d1),
+        sent: sentimentoDe(f1), sentP: sentimentoDe(f0), nCom: f1.filter(temTexto).length, resp: respostas(f1), pend: pendentes(f1) };
     }).filter(function (l) {
       return (!q || norm(l.a + ' ' + l.info.gestor + ' ' + l.info.via + ' ' + l.info.area).indexOf(q) >= 0) &&
         (!f.via || l.info.via === f.via) &&
         (!f.servico || l.info.servicos.indexOf(f.servico) >= 0) &&
-        (!f.abertos || l.k.abertos > 0);
+        (!f.abertos || l.pend.length > 0);
     });
     var ORD = {
       rating: function (p, r) { return (p.k.rating == null ? 9 : p.k.rating) - (r.k.rating == null ? 9 : r.k.rating); },
-      abertos: function (p, r) { return r.k.abertos - p.k.abertos || r.k.neg - p.k.neg; },
+      sent: function (p, r) { return (p.sent.v == null ? 999 : p.sent.v) - (r.sent.v == null ? 999 : r.sent.v); },
+      'sent-desc': function (p, r) { return (r.sent.v == null ? -999 : r.sent.v) - (p.sent.v == null ? -999 : p.sent.v); },
+      com: function (p, r) { return r.nCom - p.nCom; },
+      abertos: function (p, r) { return r.pend.length - p.pend.length; },
       nome: function (p, r) { return p.a.localeCompare(r.a, 'pt'); },
       'nome-desc': function (p, r) { return r.a.localeCompare(p.a, 'pt'); },
       'rating-desc': function (p, r) { return (r.k.rating == null ? -1 : r.k.rating) - (p.k.rating == null ? -1 : p.k.rating) || r.k.nReviews - p.k.nReviews; },
@@ -1543,7 +1560,7 @@
       nps: function (p, r) { return (p.nps.v == null ? 999 : p.nps.v) - (r.nps.v == null ? 999 : r.nps.v); },
       'nps-desc': function (p, r) { return (r.nps.v == null ? -999 : r.nps.v) - (p.nps.v == null ? -999 : p.nps.v); },
     };
-    return linhas.sort(ORD[f.ordem] || ORD.rating);
+    return linhas.sort(ORD[f.ordem] || ORD.sent);
   }
   function pgAreas() {
     var j = janela(), f = st.areasF;
@@ -1554,8 +1571,8 @@
       filtrosBase() +
       '<label class="sr" for="a-via">Autoestrada</label><select class="select pill" id="a-via" data-pref="Autoestrada">' + opt('', 'Todas', f.via) + vias.map(function (v) { return opt(v, v, f.via); }).join('') + '</select>' +
       '<label class="sr" for="a-servico">Serviço</label><select class="select pill" id="a-servico" data-pref="Serviço">' + opt('', 'Todos', f.servico) + servs.map(function (v) { return opt(v, v, f.servico); }).join('') + '</select>' +
-      '<label class="sr" for="a-abertos">Avaliações por tratar</label><select class="select pill" id="a-abertos" data-pref="Por tratar">' + opt('', 'Todas as lojas', f.abertos) + opt('1', 'Só com avaliações abertas', f.abertos) + '</select>' +
-      '<label class="sr" for="a-ordem">Ordenar por</label><select class="select pill" id="a-ordem" data-pref="Ordenar por" data-padrao="rating">' + [['rating', 'Pior nota Google'], ['rating-desc', 'Melhor nota Google'], ['nps', 'NPS mais baixo'], ['nps-desc', 'NPS mais alto'], ['partilha', 'Menos avaliações por 10 mil vendas'], ['total', 'Mais avaliações Google'], ['abertos', 'Mais avaliações por tratar'], ['nome', 'Nome A–Z'], ['nome-desc', 'Nome Z–A']].map(function (o) { return opt(o[0], o[1], f.ordem); }).join('') + '</select>' +
+      '<label class="sr" for="a-abertos">Comentários por tratar</label><select class="select pill" id="a-abertos" data-pref="Por tratar">' + opt('', 'Todas as lojas', f.abertos) + opt('1', 'Só lojas com comentários por tratar', f.abertos) + '</select>' +
+      '<label class="sr" for="a-ordem">Ordenar por</label><select class="select pill" id="a-ordem" data-pref="Ordenar por" data-padrao="sent">' + [['sent', 'Pior sentimento'], ['sent-desc', 'Melhor sentimento'], ['abertos', 'Mais por tratar'], ['rating', 'Pior nota Google'], ['rating-desc', 'Melhor nota Google'], ['partilha', 'Menos avaliações por 10 mil vendas'], ['nps', 'NPS mais baixo'], ['nps-desc', 'NPS mais alto'], ['nome', 'Nome A–Z'], ['nome-desc', 'Nome Z–A']].map(function (o) { return opt(o[0], o[1], f.ordem); }).join('') + '</select>' +
       '<button type="button" class="link fbar-limpar" id="fbar-limpar"' + (!st.periodoEscolhido && !f.q && !f.via && !f.servico && !f.abertos ? ' hidden' : '') + '>Limpar filtros</button></div>';
     return '<div class="page-head"><div><h1>Lojas</h1><p class="meta" id="areas-meta">' + D.AREAS.length + ' lojas' + SEP + periodoTxt(j) + '</p></div></div>' + bar +
 
@@ -1563,9 +1580,10 @@
   }
   // To handle: open reviews as a link to them, and how many are overdue (waiting more than 3 days)
   function celulaTratar(l, j) {
-    if (!l.k.abertos) return '<span class="handle-none">Tudo tratado</span>';
-    var atr = filtrar(j.d0, j.d1, l.a).filter(porTratar).filter(function (x) { return diasAtras(x) > 3; }).length;
-    return '<button type="button" class="handle-n" data-tratar="' + esc(l.a) + '" aria-label="' + l.k.abertos + ' avaliações por tratar em ' + esc(l.a) + ', ver">' + l.k.abertos + (l.k.abertos === 1 ? ' aberta' : ' abertas') + '</button>' +
+    var n = l.pend.length;
+    if (!n) return '<span class="handle-none">Tudo tratado</span>';
+    var atr = l.pend.filter(function (x) { return diasAtras(x) > 3; }).length;
+    return '<button type="button" class="handle-n" data-tratar="' + esc(l.a) + '" aria-label="' + n + ' comentários por tratar em ' + esc(l.a) + ', ver">' + n + (n === 1 ? ' aberto' : ' abertos') + '</button>' +
       (atr ? '<span class="handle-age late" title="À espera de resposta há mais de 3 dias">' + atr + ' em atraso</span>' : '<span class="handle-age">dentro do prazo</span>');
   }
   function desenharAreas() {
@@ -1586,28 +1604,27 @@
       (poucas.length ? poucas.length + (poucas.length === 1 ? ' loja está' : ' lojas estão') + ' um quarto ou mais abaixo disso; é aí que um código QR na caixa ou no talão mais ajudaria.' : 'Nenhuma loja está muito abaixo disso.') + '</span></div>' +
       (poucas.length ? '<ul class="sh-list">' + poucas.slice(0, 5).map(function (l) { return '<li><button type="button" data-area="' + esc(l.a) + '"><span>' + esc(l.a) + '</span><b class="tnum">' + nf(l.sh.v, 1) + '</b></button></li>'; }).join('') + '</ul>' : '') + '</section>';
     h +=
-      '<section class="panel"><div class="lojas-wrap"><table class="tbl tbl-lojas"><thead><tr><th class="loja-th">Loja</th><th>Gestor</th><th class="num">Avaliações</th><th class="num">1–2★</th><th class="num">Nota Google</th><th class="num th-2l" title="Avaliações Google por cada 10 mil vendas da loja">Avaliações<br>por 10 mil vendas</th><th class="num" title="Survey VoC, promotores menos detratores">NPS</th><th class="num th-2l" title="Avaliações Google negativas e neutras com resposta da Colibri">Avaliações<br>respondidas</th><th class="num">Por tratar</th><th>Tema principal</th></tr></thead><tbody>' +
+      '<section class="panel"><div class="lojas-wrap"><table class="tbl tbl-lojas"><thead><tr><th class="loja-th">Loja</th><th>Gestor</th><th class="num th-2l" title="Sentimento líquido de todas as fontes: % de positivos menos % de negativos">Sentimento</th><th class="num">Nota Google</th><th class="num th-2l" title="Avaliações Google por cada 10 mil vendas da loja">Avaliações<br>por 10 mil vendas</th><th class="num" title="Survey VoC, promotores menos detratores">NPS</th><th class="num th-2l" title="Comentários negativos e neutros com resposta, de todas as fontes que se podem responder (o survey fica de fora)">Comentários<br>respondidos</th><th class="num">Por tratar</th><th>Tema principal</th></tr></thead><tbody>' +
       linhas.map(function (l) {
-        var d = delta(l.k.neg, l.kp.neg, false, 'abs');
+        var d = l.sent.v == null || l.sentP.v == null ? { cls: 'flat' } : delta(l.sent.v, l.sentP.v, true, 'abs');
         return '<tr class="row-link" data-area="' + esc(l.a) + '" tabindex="0"><td' + (fotoLoja(l.a) ? ' class="loja-td com-foto" style="--foto:url(\'' + new URL(fotoLoja(l.a).src, location.href).href + '\')"' : ' class="loja-td"') + '><span class="loja-cell"><span><span class="strong">' + esc(l.a) + '</span><span class="sub">' + l.info.via + SEP + l.info.km + SEP + l.info.sentido + '</span></span></span></td>' +
           '<td class="c-gestor"><span class="who-cell">' + avatar(l.info.gestor) + '<span>' + esc(l.info.gestor) + '</span></span></td>' +
-          '<td class="num" data-l="Avaliações"><span class="n">' + nf(l.k.total) + '</span></td>' +
-          '<td class="num" data-l="1–2★"><span class="n">' + nf(l.k.neg) + '</span>' + (d.cls === 'flat' ? '' : pilula(d)) + '</td>' +
+          '<td class="num" data-l="Sentimento">' + (l.sent.v == null ? '<span class="n muted" title="Menos de 10 registos">–</span>' : '<span class="n" title="' + nf(l.sent.n) + ' registos de todas as fontes">' + sinal(l.sent.v) + '</span>' + (d.cls === 'flat' ? '' : pilula(d))) + '</td>' +
           '<td class="num" data-l="Classificação">' + (l.k.rating == null ? '–' : '<span class="n">' + nf(l.k.rating, 1) + '</span><span class="rate-star" aria-hidden="true">★</span>') + '</td>' +
           '<td class="num" data-l="Avaliações / 10 mil vendas"><span class="n' + (l.sh.v < mediaSh * 0.75 ? ' poucas' : '') + '">' + nf(l.sh.v, 1) + '</span></td>' +
           '<td class="num" data-l="NPS">' + (l.nps.n < 10 ? '<span class="n muted" title="Menos de 10 respostas ao survey">–</span>' : '<span class="n" title="' + l.nps.n + ' respostas ao survey">' + sinal(l.nps.v) + '</span>') + '</td>' +
-          '<td class="num" data-l="Avaliações respondidas">' + (l.k.taxa == null ? '–' : '<span class="resp"><span class="resp-bar" aria-hidden="true"><i style="width:' + Math.round(l.k.taxa) + '%"></i></span><span class="n">' + nf(l.k.taxa) + '%</span></span>') + '</td>' +
+          '<td class="num" data-l="Comentários respondidos">' + (l.resp.taxa == null ? '–' : '<span class="resp"><span class="resp-bar" aria-hidden="true"><i style="width:' + Math.round(l.resp.taxa) + '%"></i></span><span class="n">' + nf(l.resp.taxa) + '%</span></span>') + '</td>' +
           '<td class="num c-handle" data-l="Por tratar">' + celulaTratar(l, j) + '</td>' +
-          '<td class="c-topic" data-l="Tema principal">' + (l.top && l.top[1] ? '<span class="topic">' + esc(l.top[0].nome) + '</span><span class="topic-n">' + l.top[1] + (l.top[1] === 1 ? ' avaliação' : ' avaliações') + '</span>' : '–') + '</td></tr>';
+          '<td class="c-topic" data-l="Tema principal">' + (l.top && l.top[1] ? '<span class="topic">' + esc(l.top[0].nome) + '</span><span class="topic-n">' + l.top[1] + (l.top[1] === 1 ? ' problema' : ' problemas') + '</span>' : '–') + '</td></tr>';
       }).join('') + '</tbody></table></div></section>';
 
     // Topics by store: a grid of counts, so a heatmap (one hue, darker = more)
     var areas = linhas.map(function (l) { return l.a; });
-    var neg = filtrar(j.d0, j.d1, '').filter(function (x) { return isNeg(x) && areas.indexOf(x.area) >= 0; });
+    var neg = filtrarF(j.d0, j.d1, '').filter(function (x) { return problema(x) && areas.indexOf(x.area) >= 0; });
     var top = D.TEMAS.map(function (t) { return { t: t, n: neg.filter(function (x) { return x.tema === t.nome; }).length }; }).filter(function (x) { return x.n; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 7);
     var vals = areas.map(function (a) { return top.map(function (x) { return neg.filter(function (y) { return y.area === a && y.tema === x.t.nome; }).length; }); });
     var vmax = Math.max.apply(null, [1].concat([].concat.apply([], vals)));
-    h += '<div class="sec-head"><h2>Avaliações de 1–2 estrelas por tema e loja</h2><span class="heat-key">menos<i></i>mais</span></div><section class="panel panel-body"><div class="tbl-wrap"><table class="heat"><colgroup><col class="first">' + top.map(function () { return '<col>'; }).join('') + '</colgroup><thead><tr><th></th>' +
+    h += '<div class="sec-head"><h2 title="Todas as fontes, gravidade 3 a 5">Comentários com problema por tema e loja</h2><span class="heat-key">menos<i></i>mais</span></div><section class="panel panel-body"><div class="tbl-wrap"><table class="heat"><colgroup><col class="first">' + top.map(function () { return '<col>'; }).join('') + '</colgroup><thead><tr><th></th>' +
       top.map(function (x) { return '<th title="' + esc(x.t.nome) + '">' + esc(x.t.curto) + '</th>'; }).join('') + '</tr></thead><tbody>' +
       areas.map(function (a, i) {
         return '<tr><td class="a">' + esc(a) + '</td>' + vals[i].map(function (v, k) {
@@ -1616,7 +1633,7 @@
         }).join('') + '</tr>';
       }).join('') + '</tbody></table></div></section>';
     el.innerHTML = h;
-    $$('[data-tratar]', el).forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); st.area = b.dataset.tratar; irFeedback({ fonte: 'google', agrupar: 'estado' }); }; });
+    $$('[data-tratar]', el).forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); st.area = b.dataset.tratar; irFeedback({ agrupar: 'estado' }); }; });
     $$('.sh-list [data-area]', el).forEach(function (b) { b.onclick = function () { irArea(b.dataset.area); }; });
     $$('tr[data-area]', el).forEach(function (tr) {
       tr.onclick = function () { irArea(tr.dataset.area); };
@@ -1887,7 +1904,8 @@
       return D.AREAS.map(function (a) { var x = indicadores(filtrar(d0, d1, a)); return { a: a, r: x.rating == null ? -1 : x.rating, n: x.nReviews }; })
         .sort(function (p, q) { return q.r - p.r || q.n - p.n; }).map(function (x) { return x.a; });
     }
-    var rk = ranking(j.d0, j.d1).indexOf(nome) + 1, rkp = semComparacao(j) ? 0 : ranking(j.p0, j.p1).indexOf(nome) + 1, rkd = rkp ? rkp - rk : null;
+    var rk = rankingSent(j.d0, j.d1).indexOf(nome) + 1, rkp = semComparacao(j) ? 0 : rankingSent(j.p0, j.p1).indexOf(nome) + 1, rkd = rkp ? rkp - rk : null;
+    var s360 = sentimentoDe(todasF), r360 = respostas(todasF);
     var rkTick = rkd == null ? '' : rkd === 0 ? '<sup class="tick flat">= 0</sup>' :
       '<sup class="tick ' + (rkd > 0 ? 'good' : 'bad') + ' tnum"><span aria-hidden="true">' + (rkd > 0 ? '↑' : '↓') + '</span><span class="sr">' + (rkd > 0 ? 'subiu ' : 'desceu ') + '</span>' + Math.abs(rkd) + '</sup>';
 
@@ -1910,10 +1928,10 @@
       }).join('') + '</ul></div>' +
       '<p class="scd-comp">' + (k.rating == null ? '' : 'Compara com ' + (rVia == null ? '' : '<b class="tnum">' + nf(rVia, 1) + '</b> na ' + info.via + ' e ') + '<b class="tnum">' + nf(rTodas, 1) + '</b> nas ' + D.AREAS.length + ' lojas') + '</p>' +
       '<ul class="scd-facts">' +
-      '<li title="Ordem das ' + D.AREAS.length + ' lojas pela nota Google no período: a 1.ª tem a melhor nota"><span>Posição</span><b class="tnum">#' + rk + '<i>/' + D.AREAS.length + '</i>' + rkTick + '</b><small>na nota Google</small></li>' +
-      '<li><span>Avaliações</span><b class="tnum">' + nf(k.total) + '</b><small>no período</small></li>' +
-      '<li><span>Respondidas</span><b class="tnum">' + (k.taxa == null ? '–' : nf(k.taxa) + '<i>%</i>') + '</b><small>' + (k.tempo == null ? 'das que pedem resposta' : 'resposta em ' + nf(k.tempo) + ' h') + '</small></li>' +
-      '<li class="' + (k.abertos ? 'tem' : '') + '"><span>Por tratar</span><b class="tnum">' + nf(k.abertos) + '</b>' + (k.abertos ? '<button type="button" class="link" id="a-tratar">Ver' + ic('seta') + '</button>' : '<small>tudo tratado</small>') + '</li></ul>' +
+      '<li title="Ordem das ' + D.AREAS.length + ' lojas pelo sentimento líquido de todas as fontes no período: a 1.ª tem o melhor"><span>Posição</span><b class="tnum">#' + rk + '<i>/' + D.AREAS.length + '</i>' + rkTick + '</b><small>no sentimento</small></li>' +
+      '<li title="% de positivos menos % de negativos, de todas as fontes"><span>Sentimento</span><b class="tnum">' + (s360.v == null ? '–' : sinal(s360.v)) + '</b><small>das 5 fontes</small></li>' +
+      '<li title="Comentários negativos e neutros com resposta, de todas as fontes que se podem responder"><span>Respondidos</span><b class="tnum">' + (r360.taxa == null ? '–' : nf(r360.taxa) + '<i>%</i>') + '</b><small>das 5 fontes</small></li>' +
+      '<li class="' + (pend.length ? 'tem' : '') + '"><span>Por tratar</span><b class="tnum">' + nf(pend.length) + '</b>' + (pend.length ? '<button type="button" class="link" id="a-tratar">Ver' + ic('seta') + '</button>' : '<small>tudo tratado</small>') + '</li></ul>' +
       '<div class="scd-actions"><button type="button" class="btn btn-primary" id="a-casos">Ver comentários da loja</button><a class="btn btn-outline" href="' + mapa + '" target="_blank" rel="noopener">Abrir no Google Maps' + ic('seta') + '</a></div>' +
       '</div></section>' +
       '<div class="profile"><aside class="profile-side">' +
@@ -1990,7 +2008,7 @@
       return '<li><button type="button" class="ci" data-abrir="' + x.id + '"><span class="ci-src"><img class="sf" src="' + LOGO.Google + '" alt="Google"></span><span class="ci-main"><b>' + esc(x.texto) + '</b><span class="ci-meta">' + estrelas(x.estrelas) + '<span>' + esc(x.autor) + '</span><span>' + esc(x.tema) + '</span>' + (x.original ? '<span>Traduzida do ' + LINGUA[x.lingua] + '</span>' : '') + '</span></span><span class="ci-lado"><span class="ci-data">' + quando(x) + '</span></span>' + ic('chevron') + '</button></li>';
     }).join('') + '</ul>' : '<p class="panel-body empty-line">Sem avaliações neste período.</p>') + '</section>';
 
-    snapLoja = { nome: nome, info: info, pv: pv, j: j, k: k, kp: kp, dist: dist, rk: rk, rkp: rkp, rTodas: rTodas, rVia: rVia, todasF: todasF, todasP: todasP, pend: pend,
+    snapLoja = { nome: nome, info: info, pv: pv, j: j, k: k, kp: kp, dist: dist, rk: rk, rkp: rkp, rTodas: rTodas, rVia: rVia, todasF: todasF, todasP: todasP, pend: pend, s360: s360, r360: r360,
       porF: porF.map(function (x) { return { f: x.f, n: x.n, m: medida(x) }; }), temas: temas, fortes: dadosFortes(todasF, 3), rec: rec, part: partilha([nome], j.d0, j.d1).v, partP: partilha([nome], j.p0, j.p1).v, queda: queda };
     return h + '</div></div>';
   }
@@ -2012,7 +2030,7 @@
     $$('[data-elogio]').forEach(function (b) { b.onclick = function () { st.area = nome; irFeedback({ tema: b.dataset.elogio, grav: '1' }); }; });
     if ($('a-prio')) $('a-prio').onclick = function () { st.area = nome; st.prio.nivel = 'local'; st.prio.aberto = null; };
     $$('[data-contacto]').forEach(function (b) { b.onclick = function () { toast((b.dataset.contacto === 'Email' ? 'Aqui abriria um email para ' : 'Aqui abriria uma conversa no Teams com ') + D.AREA_INFO[nome].gestor + '.'); }; });
-    if ($('a-tratar')) $('a-tratar').onclick = function () { st.area = nome; irFeedback({ fonte: 'google', agrupar: 'estado' }); };
+    if ($('a-tratar')) $('a-tratar').onclick = function () { st.area = nome; irFeedback({ agrupar: 'estado' }); };
     if ($('a-pend')) $('a-pend').onclick = function () { st.area = nome; irFeedback({ resp: 'nao' }); };
     $$('[data-abrir]').forEach(function (b) { b.onclick = function () { st.area = nome; irComentario(b.dataset.abrir, {}); }; });
     $$('.bar-row').forEach(function (b) { b.onclick = function () { st.area = nome; irFeedback({ fonte: 'google', tema: b.dataset.tema }); }; });
@@ -2301,20 +2319,22 @@
     var nps1 = npsDe(S.todasF), nps0 = npsDe(S.todasP);
     K.kpi(sl, 0.6, 'Classificação Google', k.rating == null ? '–' : nf(k.rating, 1), d(k.rating, kp.rating, true, 'dec'), ant(kp.rating == null ? '–' : nf(kp.rating, 1)));
     K.kpi(sl, 3.65, 'NPS do survey VoC', sinal(nps1.v), d(nps1.v, nps0.v, true, 'abs'), ant(sinal(nps0.v)));
-    K.kpi(sl, 6.7, 'Avaliações respondidas', k.taxa == null ? '–' : nf(k.taxa) + '%', d(k.taxa, kp.taxa, true, 'pp'), ant(kp.taxa == null ? '–' : nf(kp.taxa) + '%'));
+    var r0 = respostas(S.todasP);
+    K.kpi(sl, 6.7, 'Comentários respondidos', S.r360.taxa == null ? '–' : nf(S.r360.taxa) + '%', d(S.r360.taxa, r0.taxa, true, 'pp'), ant(r0.taxa == null ? '–' : nf(r0.taxa) + '%'));
     K.kpi(sl, 9.75, 'Por tratar', nf(S.pend.length), null, 'Comentários de todas as fontes');
     sl.addText('Avaliações Google por número de estrelas', { x: 0.6, y: 3.5, w: 6, h: 0.3, fontFace: F, fontSize: 14, bold: true, color: C.ink, margin: 0 });
     sl.addChart(pptx.ChartType.bar, [{ name: 'Avaliações', labels: S.dist.map(function (x) { return x.n + ' estrelas'; }), values: S.dist.map(function (x) { return x.c; }) }], Object.assign({}, K.EIXOS,
       { x: 0.6, y: 3.85, w: 6.4, h: 3.0, barDir: 'bar', chartColors: ['E3A21A'], showValue: true, dataLabelFontSize: 10, dataLabelColor: C.ink2, showLegend: false, valAxisHidden: true, valGridLine: { style: 'none' }, catAxisOrientation: 'maxMin', barGapWidthPct: 60 }));
     var comp = [
-      ['Posição na nota Google', '#' + S.rk + ' de ' + D.AREAS.length + ' lojas (1.ª é a melhor)' + (S.rkp && !semComp ? ' (era #' + S.rkp + ')' : '')],
+      ['Posição no sentimento', '#' + S.rk + ' de ' + D.AREAS.length + ' lojas (1.ª é a melhor)' + (S.rkp && !semComp ? ' (era #' + S.rkp + ')' : '')],
       ['Classificação na ' + info.via, S.rVia == null ? '–' : nf(S.rVia, 1) + ' nas outras lojas da ' + info.via],
       ['Classificação da rede', nf(S.rTodas, 1) + ' nas ' + D.AREAS.length + ' lojas'],
       ['Avaliações Google', nf(k.nReviews) + ' no período'],
       ['Avaliações por 10 mil vendas', nf(S.part, 1)],
+      ['Sentimento, todas as fontes', S.s360.v == null ? '–' : sinal(S.s360.v)],
       ['Opiniões, todas as fontes', nf(S.todasF.length)],
     ];
-    sl.addTable(comp.map(function (r) { return [{ text: r[0], options: { color: C.muted } }, { text: r[1], options: { bold: true } }]; }), Object.assign({}, TAB, { x: 7.4, y: 3.85, w: 5.3, colW: [2.4, 2.9], rowH: 0.46, border: { type: 'none' } }));
+    sl.addTable(comp.map(function (r) { return [{ text: r[0], options: { color: C.muted } }, { text: r[1], options: { bold: true } }]; }), Object.assign({}, TAB, { x: 7.4, y: 3.85, w: 5.3, colW: [2.4, 2.9], rowH: 0.39, fontSize: 11.5, border: { type: 'none' } }));
     if (S.queda) sl.addText('Alerta de descida da classificação: os últimos 30 dias têm média ' + nf(S.queda.para, 1) + ', contra ' + nf(S.queda.de, 1) + ' nos 90 dias anteriores.', { x: 7.4, y: 6.75, w: 5.3, h: 0.4, fontFace: F, fontSize: 11, color: C.bad, margin: 0 });
 
     // 3. Where to act at this store

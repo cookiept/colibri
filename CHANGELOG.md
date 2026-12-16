@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v5.02): Loja 360. Tabela das lojas com sentimento de todas as fontes (ordem por defeito: pior sentimento), comentários respondidos e por tratar de todas as fontes, tema principal pelos problemas de todas as fontes; nota Google, avaliações por 10 mil vendas e NPS ficam como colunas próprias. Na loja, posição pelo sentimento, sentimento, respondidos e por tratar das 5 fontes. Mapa de calor com problemas de todas as fontes. PowerPoint da loja igual.
 - v3 (v5.01): posição da loja mostra "#33/35, na nota Google" (com explicação ao passar o rato); no PowerPoint, "Posição na nota Google (1.ª é a melhor)".
 - v3 (v5.00): opções de "Ordenar por" nas Lojas dizem a medida (Pior nota Google, NPS mais baixo, Menos avaliações por 10 mil vendas, etc.); nova opção NPS mais alto.
 - v3 (v4.99): "transações" passa a "vendas" em todo o site; na tabela das lojas, "Avaliações por 10 mil vendas" e "Avaliações respondidas" (antes "Respondidos"); na página e no PowerPoint da loja, a taxa de resposta das avaliações Google passa a "Avaliações respondidas".
