@@ -159,7 +159,7 @@
     periodo: 36, area: '', datas: { de: '2026-11-23', ate: '2026-11-29' },
     fb: { q: '', fonte: '', grav: '', tema: '', resp: '', agrupar: 'grav' },
     prio: { nivel: 'global', jornada: '', aberto: null, mais: 0, motivo: '' },
-    ov: { vista: 'tempo', tema: '', media3: true, nivel: 'global', escala: 'pct', stema: '', sfonte: '', svista: 'total' },
+    ov: { vista: 'tempo', tema: '', media3: true, nivel: 'global', escala: 'pct', stema: '', scomp: [] },
     abertos: {}, mostrar: {}, drawer: null, original: false,
     areasF: { q: '', via: '', servico: '', abertos: '', ordem: 'rating' },
   };
@@ -307,7 +307,7 @@
   var NIVEL_GRAV = { 5: 'Crítica', 4: 'Alta', 3: 'Média', 2: 'Baixa', 1: 'Residual' };
   var REGRA = {}; D.REGRAS.forEach(function (r) { REGRA[r.id] = r; });
   var JORN = {}; D.JORNADA.forEach(function (jn) { JORN[jn.id] = jn; });
-  var COR = { redes: '#E06C9F', todas: '#6B6863', nps: '#00706B', google: '#E08A1E', neg: '#C9473F', neu: '#D9D5CF', pos: '#00706B', sent: '#4E5BA6' }; // checked for colour blindness (protan ΔE 19)
+  var COR = { redes: '#E06C9F', todas: '#3D3A36', nps: '#00706B', google: '#E08A1E', neg: '#C9473F', neu: '#D9D5CF', pos: '#00706B', sent: '#4E5BA6' }; // checked for colour blindness (protan ΔE 19)
 
   function marcaFonte(f, canal) {
     if (f === 'google') return '<img class="sf" src="' + LOGO.Google + '" alt="">';
@@ -864,8 +864,8 @@
       (V === 'tempo' ? '<div id="ch-conv" role="img" aria-label="NPS e saldo Google por mês"></div><p class="ov-read" id="ov-read"></p>' : dumbbell(rows)) + '</section>';
 
     // Sentiment over time: its own card, every source, not tied to NPS or Google
-    var sent = '<section class="panel ov-sent" aria-labelledby="t-sent"><div class="ov-head"><div><h2 id="t-sent">Sentimento ao longo do tempo</h2><p>Sentimento líquido: % de positivos menos % de negativos, ' + (st.ov.svista === 'fontes' ? 'uma linha por fonte' : st.ov.sfonte ? 'só de ' + esc(FONTE[st.ov.sfonte].nome) : 'de todas as fontes') + ', lido a partir da nota e do texto. Quanto mais alto, melhor, como no NPS. Cada ponto é a média de 3 meses; o período escolhido no topo aparece a cor cheia.</p></div>' + ctlSwitch('Vista', 'data-svista', st.ov.svista, [['total', 'Total'], ['fontes', 'Por fonte']]) + '</div>' +
-      '<div class="ov-tools">' + (st.ov.svista === 'fontes' ? '' : ctlFonte('sent-fonte', st.ov.sfonte)) + ctlTema('sent-tema', st.ov.stema) + (st.ov.svista === 'fontes' ? legSent() : '') + '</div>' +
+    var sent = '<section class="panel ov-sent" aria-labelledby="t-sent"><div class="ov-head"><div><h2 id="t-sent">Sentimento ao longo do tempo</h2><p>Sentimento líquido: % de positivos menos % de negativos, de todas as fontes, lido a partir da nota e do texto. Quanto mais alto, melhor, como no NPS. Junte uma fonte para a comparar com o total. Cada ponto é a média de 3 meses; o período escolhido no topo aparece a cor cheia.</p></div></div>' +
+      '<div class="ov-tools">' + ctlTema('sent-tema', st.ov.stema) + ctlComparar() + legSent() + '</div>' +
       '<div id="ch-sent" role="img" aria-label="Sentimento líquido por mês"></div><p class="ov-read" id="sent-read"></p></section>';
 
     var acts = '<section class="panel ov-act" aria-labelledby="t-act"><div class="ov-head"><div><h2 id="t-act">Onde atuar</h2><p>' +
@@ -887,20 +887,22 @@
       return '<button type="button" ' + attr + '="' + o[0] + '" aria-pressed="' + (atual === o[0]) + '">' + o[1] + '</button>';
     }).join('') + '</div></div>';
   }
-  // Complaints (Jira) and CRM contacts are negative by nature, so on their own they would draw a flat line at −100
-  var FONTES_SENT = ['google', 'voc', 'meta'];
-  function ctlFonte(id, atual) {
-    return '<div class="ctl"><label class="ctl-k" for="' + id + '">Fonte</label><select class="select mini campo" id="' + id + '"><option value="">Todas</option>' +
-      FONTES_SENT.map(function (f) { return '<option value="' + f + '"' + (atual === f ? ' selected' : '') + '>' + esc(FONTE[f].nome) + '</option>'; }).join('') + '</select></div>';
+  // Sources that can be added to the sentiment chart. Complaints (Jira) and CRM contacts are negative by nature,
+  // so on their own they would draw a flat line at −100; they stay in the total.
+  var FONTES_SENT = [{ id: 'google', nome: 'Google', cor: COR.google }, { id: 'voc', nome: 'Survey', cor: COR.nps }, { id: 'meta', nome: 'Redes sociais', cor: COR.redes }];
+  function ctlComparar() {
+    return '<div class="ctl"><span class="ctl-k" id="k-cmp">Comparar com</span><div class="cmp-grupo" role="group" aria-labelledby="k-cmp">' + FONTES_SENT.map(function (f) {
+      var on = st.ov.scomp.indexOf(f.id) >= 0;
+      return '<button type="button" class="cmp" data-scomp="' + f.id + '" aria-pressed="' + on + '" style="--c:' + f.cor + '"><i aria-hidden="true"></i>' + f.nome + '</button>';
+    }).join('') + '</div></div>';
   }
-  // Lines of the Por fonte view: the three sources that carry praise and complaints, and all sources as a dashed reference
+  // The total is always drawn; each source turned on adds its own line
   function linhasSent() {
-    return [{ id: 'google', nome: 'Google', cor: COR.google }, { id: 'voc', nome: 'Survey', cor: COR.nps }, { id: 'meta', nome: 'Redes sociais', cor: COR.redes }, { id: '', nome: 'Todas as fontes', cor: COR.todas, trac: true }];
+    return [{ id: '', nome: 'Todas as fontes', cor: COR.todas }].concat(FONTES_SENT.filter(function (f) { return st.ov.scomp.indexOf(f.id) >= 0; }));
   }
   function legSent() {
-    return '<span class="legend">' + linhasSent().map(function (l) { return '<span><i style="' + (l.trac ? 'background:none;border-top:2px dashed ' + l.cor + ';height:0' : 'background:' + l.cor + ';height:3px') + '"></i>' + l.nome + '</span>'; }).join('') + '</span>';
+    return '<span class="legend"><span><i style="background:' + COR.todas + ';height:3px"></i>Todas as fontes</span></span>';
   }
-  function fontesTxt(f) { return f ? 'só ' + FONTE[f].nome : 'todas as fontes'; }
   function ctlTema(id, atual) {
     return '<div class="ctl"><label class="ctl-k" for="' + id + '">Tema</label><select class="select mini campo" id="' + id + '"><option value="">Todos</option>' +
       D.TEMAS.map(function (t) { return '<option value="' + esc(t.nome) + '"' + (atual === t.nome ? ' selected' : '') + '>' + esc(t.nome) + '</option>'; }).join('') + '</select></div>';
@@ -963,7 +965,7 @@
     if (!novo) { render(); return; }
     charts = charts.filter(function (c) { if (velho.contains(c.getDom())) { c.dispose(); return false; } return true; });
     var foco = document.activeElement && velho.contains(document.activeElement) ? document.activeElement : null;
-    var chaveFoco = foco ? ['data-vista', 'data-suave', 'data-escala', 'data-nivel', 'data-svista'].filter(function (a) { return foco.hasAttribute(a); }).map(function (a) { return '[' + a + '="' + foco.getAttribute(a) + '"]'; })[0] : null;
+    var chaveFoco = foco ? ['data-vista', 'data-suave', 'data-escala', 'data-nivel', 'data-scomp'].filter(function (a) { return foco.hasAttribute(a); }).map(function (a) { return '[' + a + '="' + foco.getAttribute(a) + '"]'; })[0] : null;
     velho.replaceWith(novo);
     melhorarSelects(novo);
     ligarVisao(novo);
@@ -993,8 +995,14 @@
     $$('[data-escala]', root).forEach(function (b) { b.onclick = function () { st.ov.escala = b.dataset.escala; trocarCartao('.ov-sent'); }; });
     $$('.ov-act [data-nivel]', root).forEach(function (b) { b.onclick = function () { st.ov.nivel = b.dataset.nivel; trocarCartao('.ov-act'); }; });
     if (aqui('ov-tema')) $('ov-tema').onchange = function (e) { st.ov.tema = e.target.value; trocarCartao('.ov-chart'); };
-    $$('[data-svista]', root).forEach(function (b) { b.onclick = function () { st.ov.svista = b.dataset.svista; trocarCartao('.ov-sent'); }; });
-    if (aqui('sent-fonte')) $('sent-fonte').onchange = function (e) { st.ov.sfonte = e.target.value; trocarCartao('.ov-sent'); };
+    $$('[data-scomp]', root).forEach(function (b) {
+      b.onclick = function () {
+        var f = b.dataset.scomp, k = st.ov.scomp.indexOf(f);
+        if (k >= 0) st.ov.scomp.splice(k, 1); else st.ov.scomp.push(f);
+        st.ov.scomp.sort(function (a, c) { return FONTES_SENT.map(function (x) { return x.id; }).indexOf(a) - FONTES_SENT.map(function (x) { return x.id; }).indexOf(c); });
+        trocarCartao('.ov-sent');
+      };
+    });
     if (aqui('sent-tema')) $('sent-tema').onchange = function (e) { st.ov.stema = e.target.value; trocarCartao('.ov-sent'); };
     ligarPrioLinks(root); ligarElogios(root);
     if ($('a-elogios') && (root === document || root.contains($('a-elogios')))) $('a-elogios').onclick = function (e) { e.preventDefault(); irFeedback({ grav: '1' }); };
@@ -1038,10 +1046,10 @@
   }
   // Sentiment per month: one line, the share of feedback from every source that is negative
   function graficoSentimento() {
-    if (st.ov.svista === 'fontes') return graficoSentFontes();
+    if (st.ov.scomp.length) return graficoSentFontes();
     var j = janela(), meses = mesesVista(j), MIN = 10;
     var S = meses.map(function (m) {
-      var r = (POR_MES[m - 2] || []).concat(POR_MES[m - 1] || [], POR_MES[m] || []).filter(function (x) { return (!st.area || x.area === st.area) && (!st.ov.sfonte || x.fonte === st.ov.sfonte) && (!st.ov.stema || (x.tema === st.ov.stema && (x.fonte !== 'voc' || x.texto))); });
+      var r = (POR_MES[m - 2] || []).concat(POR_MES[m - 1] || [], POR_MES[m] || []).filter(function (x) { return (!st.area || x.area === st.area) && (!st.ov.stema || (x.tema === st.ov.stema && (x.fonte !== 'voc' || x.texto))); });
       var c = { negative: 0, neutral: 0, positive: 0 }; r.forEach(function (x) { c[x.sentimento]++; });
       return { n: r.length, c: c, net: r.length >= MIN ? +((c.positive - c.negative) / r.length * 100).toFixed(1) : null };
     });
@@ -1051,7 +1059,7 @@
     // The whole scale, −100 to 100, as asked: the place on the scale matters more than small moves
     var lo = -100, hi = 100, passo = 50;
     var iSel = meses.indexOf(j.desde);
-    var ser = linhaPeriodo('Sentimento líquido', v, COR.sent, iSel, function (p) { return sinal(p.value); });
+    var ser = linhaPeriodo('Todas as fontes', v, COR.todas, iSel, function (p) { return sinal(p.value); });
     if (lo < 0 && hi > 0) ser[ser.length - 1].markLine = { silent: true, symbol: 'none', label: { show: false }, lineStyle: { color: '#C9C6C0', type: 'solid', width: 1 }, data: [{ yAxis: 0 }] };
     if (iSel > 0) ser[0].markArea = { silent: true, itemStyle: { color: 'rgba(0,85,85,.05)' }, label: { show: true, position: 'top', distance: 6, color: '#5E7F7F', fontSize: 11, formatter: periodoTxt(j) }, data: [[{ xAxis: iSel }, { xAxis: meses.length - 1 }]] };
     // One sentence first, so the chart is sized to the space that is left
@@ -1089,14 +1097,14 @@
   function graficoSentFontes() {
     var j = janela(), meses = mesesVista(j), iSel = meses.indexOf(j.desde), L = linhasSent();
     var dados = L.map(function (l) { return meses.map(function (m) { return sentDe(m, l.id); }); });
-    snap.sent = { meses: meses, S: dados[3], fontes: L.map(function (l, i) { return { nome: l.nome, cor: l.cor, v: dados[i].map(function (p) { return p.net; }) }; }) };
+    snap.sent = { meses: meses, S: dados[0], fontes: L.map(function (l, i) { return { nome: l.nome, cor: l.cor, v: dados[i].map(function (p) { return p.net; }) }; }) };
     if (!dados.some(function (d) { return d.some(function (p) { return p.net != null; }); })) { $('ch-sent').innerHTML = '<p class="empty-line ov-empty">Poucas opiniões para esta loja e tema. Escolha todos os temas ou uma loja com mais movimento.</p>'; if ($('sent-read')) $('sent-read').innerHTML = ''; return; }
     var ser = [];
     L.forEach(function (l, i) {
       var linhas = linhaPeriodo(l.nome, dados[i].map(function (p) { return p.net; }), l.cor, iSel, function (p) { return sinal(p.value); });
       linhas.forEach(function (x) {
-        x.lineStyle.width = l.trac ? 2 : 2.5; if (l.trac) x.lineStyle.type = [5, 4];
-        x.z = l.trac ? 3 : 2;
+        x.lineStyle.width = l.id ? 2 : 2.5;
+        x.z = l.id ? 3 : 2;
         if (x.endLabel) x.endLabel.fontSize = 12;
         x.labelLayout = { moveOverlap: 'shiftY' };
       });
@@ -1104,17 +1112,21 @@
     });
     ser[ser.length - 1].markLine = { silent: true, symbol: 'none', label: { show: false }, lineStyle: { color: '#C9C6C0', type: 'solid', width: 1 }, data: [{ yAxis: 0 }] };
     if (iSel > 0) ser[0].markArea = { silent: true, itemStyle: { color: 'rgba(0,85,85,.05)' }, label: { show: true, position: 'top', distance: 6, color: '#5E7F7F', fontSize: 11, formatter: periodoTxt(j) }, data: [[{ xAxis: iSel }, { xAxis: meses.length - 1 }]] };
-    // One sentence: the best and the worst source in the last 3 months, and the gap between them
+    // One sentence: the total and each source in the last 3 months, and the gap between the best and worst source
     function noNa(n) { return n === 'Redes sociais' ? 'nas redes sociais' : 'no ' + n; }
-    var iZ = meses.length - 1, fim = L.slice(0, 3).map(function (l, i) { return { nome: l.nome, v: dados[i][iZ].net }; }).filter(function (x) { return x.v != null; }).sort(function (a, b) { return b.v - a.v; });
-    if ($('sent-read')) $('sent-read').innerHTML = fim.length < 2 ? '' : 'Nos 3 meses até ' + mesTxt(meses[iZ], meses.length > 12) + ', o sentimento mais alto foi ' + noNa(fim[0].nome) + ' (<b class="tnum">' + sinal(fim[0].v) + '</b>) e o mais baixo ' + noNa(fim[fim.length - 1].nome) + ' (<b class="tnum">' + sinal(fim[fim.length - 1].v) + '</b>), uma diferença de ' + nf(Math.round(fim[0].v) - Math.round(fim[fim.length - 1].v)) + ' pontos.';
+    var iZ = meses.length - 1, tot = dados[0][iZ].net;
+    var fim = L.slice(1).map(function (l, i) { return { nome: l.nome, v: dados[i + 1][iZ].net }; }).filter(function (x) { return x.v != null; }).sort(function (a, b) { return b.v - a.v; });
+    var frase = tot == null ? '' : 'Nos 3 meses até ' + mesTxt(meses[iZ], meses.length > 12) + ', o sentimento líquido foi <b class="tnum">' + sinal(tot) + '</b> no total' +
+      fim.map(function (x) { return ', <b class="tnum">' + sinal(x.v) + '</b> ' + noNa(x.nome); }).join('') + '.';
+    if (fim.length >= 2) frase += ' Diferença de ' + nf(Math.round(fim[0].v) - Math.round(fim[fim.length - 1].v)) + ' pontos entre a fonte mais alta e a mais baixa.';
+    if ($('sent-read')) $('sent-read').innerHTML = frase;
     var c = chart($('ch-sent'), {
       grid: { left: 44, right: 52, top: 30, bottom: 28 },
       tooltip: Object.assign({ trigger: 'axis', axisPointer: { type: 'line', lineStyle: { color: '#D9D5CF' } }, formatter: function (ps) {
         var iM = rotMeses(meses).indexOf(ps[0].axisValue);
         return '<div style="opacity:.7;margin-bottom:4px">' + mesTxt(meses[iM] - 2) + '–' + mesTxt(meses[iM], true) + '</div>' + L.map(function (l, i) {
           var p = dados[i][iM];
-          return '<span style="display:inline-block;width:10px;height:' + (l.trac ? 0 : 3) + 'px;' + (l.trac ? 'border-top:2px dashed ' + l.cor : 'background:' + l.cor) + ';margin-right:6px;vertical-align:middle"></span>' + l.nome + ' <b style="margin-left:6px">' + (p.net == null ? '–' : sinal(p.net)) + '</b> <span style="opacity:.6;margin-left:4px">' + nf(p.n) + '</span>';
+          return '<span style="display:inline-block;width:10px;height:3px;background:' + l.cor + ';margin-right:6px;vertical-align:middle"></span>' + l.nome + ' <b style="margin-left:6px">' + (p.net == null ? '–' : sinal(p.net)) + '</b> <span style="opacity:.6;margin-left:4px">' + nf(p.n) + '</span>';
         }).join('<br>');
       } }, TOOLTIP),
       xAxis: Object.assign({ type: 'category', boundaryGap: false, data: rotMeses(meses) }, EIXO),
@@ -2243,16 +2255,14 @@
     var SS = S.sent;
     if (SS) {
       var lS = SS.meses.map(function (m) { return mesTxt(m); });
-      var filtrosS = (st.ov.svista === 'fontes' ? 'uma linha por fonte' : fontesTxt(st.ov.sfonte)) + (st.ov.stema ? ', tema ' + st.ov.stema : '');
+      var nomesS = SS.fontes ? SS.fontes.slice(1).map(function (f) { return f.nome === 'Redes sociais' ? 'redes sociais' : f.nome; }) : [];
+      var filtrosS = 'todas as fontes' + (nomesS.length ? ', comparadas com ' + (nomesS.length > 1 ? nomesS.slice(0, -1).join(', ') + ' e ' + nomesS[nomesS.length - 1] : nomesS[0]) : '') + (st.ov.stema ? ', tema ' + st.ov.stema : '');
       sl.addText('Sentimento líquido (% de positivos menos % de negativos), ' + filtrosS + ', média de 3 meses. Quanto mais alto, melhor.', { x: 0.6, y: 1.5, w: 12, h: 0.35, fontFace: F, fontSize: 14, color: C.ink2, margin: 0 });
       var serS = SS.fontes ? SS.fontes.map(function (f) { return { name: f.nome, labels: lS, values: f.v.slice() }; })
-        : [{ name: 'Sentimento líquido', labels: lS, values: SS.S.map(function (p) { return p.net; }) }];
-      var corS = SS.fontes ? SS.fontes.map(function (f) { return f.cor.slice(1); }) : [COR.sent.slice(1)];
+        : [{ name: 'Todas as fontes', labels: lS, values: SS.S.map(function (p) { return p.net; }) }];
+      var corS = SS.fontes ? SS.fontes.map(function (f) { return f.cor.slice(1); }) : [COR.todas.slice(1)];
       var optS = Object.assign({}, EIXOS, { displayBlanksAs: 'span', x: 0.6, y: 2.0, w: 12.1, h: 4.6, lineSize: 2, lineDataSymbol: 'none', showLegend: !!SS.fontes, legendPos: 't', valAxisLabelFormatCode: '0', valAxisMinVal: -100, valAxisMaxVal: 100, valAxisMajorUnit: 50 });
-      // Per-source view: the three sources solid and all sources dashed, as on the page (a combo chart lets each part keep its own dash)
-      if (SS.fontes) sl.addChart([{ type: pptx.ChartType.line, data: serS.slice(0, 3), options: { chartColors: corS.slice(0, 3), lineSize: 2, lineDataSymbol: 'none' } },
-        { type: pptx.ChartType.line, data: serS.slice(3), options: { chartColors: corS.slice(3), lineSize: 2, lineDash: 'dash', lineDataSymbol: 'none' } }], optS);
-      else sl.addChart(pptx.ChartType.line, serS, Object.assign(optS, { chartColors: corS }));
+      sl.addChart(pptx.ChartType.line, serS, Object.assign(optS, { chartColors: corS }));
       var rs = $('sent-read') ? $('sent-read').textContent : '';
       if (rs) sl.addText(rs, { x: 0.6, y: 6.65, w: 12, h: 0.35, fontFace: F, fontSize: 11, color: C.muted, margin: 0 });
     }
