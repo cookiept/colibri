@@ -1162,7 +1162,7 @@
     }).join('') + '</select>';
     var h = '<div class="page-head"><div><h1>Prioridades</h1><p class="meta">' + esc(areaTxt()) + SEP + periodoTxt(j) + SEP + '<b class="tnum">' + nf(probs.length) + '</b> comentários com problema (gravidade 3 a 5) de todas as fontes</p></div></div>' +
       barraFiltros('', momento, globaisLimpos() && !p.jornada) +
-      '<div class="toolbar pr-toolbar"><p class="tb-count"><b class="tnum">' + nf(lista.length) + '</b> ' + (lista.length === 1 ? 'tema' : 'temas') + (p.jornada ? ' em ' + esc(JORN[p.jornada].nome.toLowerCase()) : '') + '</p>' +
+      '<div class="toolbar pr-toolbar">' +
       (st.area ? '<p class="pr-lvl-note">Temas em <b>' + esc(st.area) + '</b>, comparados com o mesmo tema em toda a Colibri</p>' :
         ctlSwitch('Ordenar', 'data-pnivel', local ? 'local' : 'global', [['global', 'Por tema'], ['local', 'Por tema e loja']])) +
       '<span class="spacer"></span><a class="link" href="#/method">Como é calculada a prioridade' + ic('seta') + '</a></div>';

@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.96): Prioridades sem a contagem de temas na barra.
 - v3 (v4.95): "Âmbito: Toda a rede | Por loja" passa a "Ordenar: Por tema | Por tema e loja" (Prioridades, Visão geral, Metodologia e PowerPoint), para não se confundir com o filtro Loja.
 - v3 (v4.94): Sentimento sem "Vista" nem filtro de fonte: a linha de todas as fontes está sempre lá e "Comparar com" junta Google, Survey ou redes sociais; o PowerPoint segue.
 - v3 (v4.93): os PowerPoints mostram o que os gráficos mostram: vista Evolução ou Tema do NPS × Google Reviews, âmbito escolhido primeiro em Onde atuar, O que os clientes elogiam, Sentimento com a vista, fonte e tema escolhidos (linha tracejada para todas as fontes), comentários e respostas por fonte; na loja, elogios e avaliações recentes.
