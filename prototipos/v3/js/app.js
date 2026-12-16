@@ -457,6 +457,45 @@
       .filter(function (r) { return r.v > 0 && txt[r.k]; }).sort(function (p, q) { return q.v - p.v; }).slice(0, max || 3)
       .map(function (r) { return txt[r.k]; });
   }
+  // "Since when?": the first month of the current run above the topic's usual level (3-month average, per 100,000 transactions)
+  function desdeQuando(it) {
+    var as = it.area ? [it.area] : D.AREAS, r = [];
+    for (var m = -12; m < 24; m++) {
+      var a = diaN(mesDe(m)), b = diaN(mesDe(m + 1)) - 1, tx = txPeriodo(as, a, b);
+      var n = D.FEEDBACK.filter(function (x) { if (x.tema !== it.tema || !problema(x) || (it.area && x.area !== it.area)) return false; var d = diaDe(x); return d >= a && d <= b; }).length;
+      r.push(tx ? n / tx * 1e5 : 0);
+    }
+    var s = r.map(function (v, i) { var w = r.slice(Math.max(0, i - 2), i + 1); return soma(w, function (x) { return x; }) / w.length; });
+    var base = s.slice(2, s.length - 6).slice().sort(function (p, q) { return p - q; }), med = base[Math.floor(base.length / 2)] || 0;
+    var limite = med * 1.25 + (it.area ? 0.5 : 0.05), fim = s.length - 1;
+    if (s[fim] <= limite) return s[fim] < med * 0.8 ? 'Abaixo do normal nos últimos meses' : 'Dentro do normal nos últimos meses';
+    var k = fim; while (k > 0 && s[k - 1] > limite) k--;
+    if (k <= 2) return 'Acima do normal em todo o histórico';
+    // the 3-month average lags, so the run starts at the first month whose own count was already high
+    while (k > 0 && r[k - 1] > limite) k--;
+    var d = mesDe(k - 12);
+    return 'Acima do normal desde ' + MES_LONGO[d.getMonth()] + ' de ' + d.getFullYear();
+  }
+  // What customers praise: topics with the most positive comments, so the page shows strengths as well as problems
+  function pontosFortes(rows, max) {
+    var pos = rows.filter(function (x) { return x.sentimento === 'positive' && x.texto; });
+    if (!pos.length) return '<p class="empty-line pr-empty">Sem elogios com comentário neste período.</p>';
+    var porT = {};
+    pos.forEach(function (x) { var t = porT[x.tema] = porT[x.tema] || { n: 0, mot: {} }; t.n++; t.mot[x.motivo] = (t.mot[x.motivo] || 0) + 1; });
+    var lista = Object.keys(porT).map(function (t) {
+      var todos = rows.filter(function (x) { return x.tema === t && x.texto; }).length;
+      var mot = Object.keys(porT[t].mot).sort(function (p, q) { return porT[t].mot[q] - porT[t].mot[p]; })[0];
+      return { t: t, n: porT[t].n, quota: porT[t].n / Math.max(1, todos) * 100, mot: mot };
+    }).sort(function (p, q) { return q.n - p.n; }).slice(0, max || 5);
+    return '<ol class="pr-list pf-list">' + lista.map(function (x) {
+      return '<li><button type="button" data-elogio="' + esc(x.t) + '">' + iconeTema(x.t) +
+        '<span class="pr-t"><span class="pr-top"><b>' + esc(curtoTema(x.t)) + '</b></span><span class="pr-why">' + nf(x.n) + (x.n === 1 ? ' elogio' : ' elogios') + SEP + 'mais citado: ' + esc(x.mot.toLowerCase()) + '</span></span>' +
+        '<span class="pf-q tnum"><b>' + nf(x.quota) + '%</b><small>positivos</small></span>' + AL_CHEV + '</button></li>';
+    }).join('') + '</ol>';
+  }
+  function ligarElogios(root) {
+    $$('[data-elogio]', root).forEach(function (b) { b.onclick = function () { irFeedback({ tema: b.dataset.elogio, grav: '1' }); }; });
+  }
   // Priority as signal bars and a word (Linear-style): no coloured pill, only "Alta" is red
   function nivelTag(n) {
     return '<span class="plv plv-' + n + '" title="Prioridade ' + NIVEIS[n].toLowerCase() + '"><svg class="prio-ic" viewBox="0 0 14 14" aria-hidden="true"><rect x="1" y="8.5" width="3" height="4.5" rx="1"/><rect x="5.5" y="5" width="3" height="8" rx="1"/><rect x="10" y="1.5" width="3" height="11.5" rx="1"/></svg>' + NIVEIS[n] + '</span>';
@@ -828,7 +867,9 @@
       listaPrio(st.area ? prioridades('local', j, st.area) : prioridades(st.ov.nivel, j), 5, true) +
       '<a class="link-u ov-all" href="#/priorities">Todas as prioridades e como são pontuadas</a></section>';
     snap = { j: j, semComp: semComp, antTxt: antTxt, n1: n1, n0: n0, g1: g1, g0: g0, r1: r1, r0: r0, total: rows.length, totalP: prev.length, porF: porF };
-    return h + k + '<div class="ov-row">' + graf + acts + '</div>' + sent;
+    var fortes = '<section class="panel ov-fortes" aria-labelledby="t-fortes"><div class="ov-head"><div><h2 id="t-fortes">O que os clientes elogiam</h2><p>Temas com mais comentários positivos' + (st.area ? ' em ' + esc(st.area) : '') + ', de todas as fontes.</p></div></div>' +
+      pontosFortes(rows, 5) + '<a class="link-u ov-all" href="#/feedback" id="a-elogios">Ver os elogios em Comentários</a></section>';
+    return h + k + '<div class="ov-row">' + graf + acts + '</div><div class="ov-row">' + sent + fortes + '</div>';
   }
 
   // A labelled control: "View [Trend | Topic]", "Topic [All]". Switches change how the data is shown; fields filter it.
@@ -927,7 +968,8 @@
     $$('.ov-act [data-nivel]', root).forEach(function (b) { b.onclick = function () { st.ov.nivel = b.dataset.nivel; trocarCartao('.ov-act'); }; });
     if (aqui('ov-tema')) $('ov-tema').onchange = function (e) { st.ov.tema = e.target.value; trocarCartao('.ov-chart'); };
     if (aqui('sent-tema')) $('sent-tema').onchange = function (e) { st.ov.stema = e.target.value; trocarCartao('.ov-sent'); };
-    ligarPrioLinks(root);
+    ligarPrioLinks(root); ligarElogios(root);
+    if ($('a-elogios') && (root === document || root.contains($('a-elogios')))) $('a-elogios').onclick = function (e) { e.preventDefault(); irFeedback({ grav: '1' }); };
     if (aqui('ch-sent')) graficoSentimento();
     if (!aqui('ch-conv')) return;
     var meses = mesesVista(j), s = serieConv(meses);
@@ -1098,6 +1140,7 @@
       }).join('') + '</ol></div>' +
       '<dl class="pr-path"><div><dt>Momento</dt><dd>' + esc(jn.nome) + '</dd></div><span aria-hidden="true">›</span><div><dt>Tema</dt><dd>' + esc(it.tema) + '</dd></div>' +
       (it.area ? '<span aria-hidden="true">›</span><div><dt>Loja</dt><dd>' + esc(it.area) + '</dd></div>' : '') + '</dl>' +
+      '<p class="pr-desde">' + ic('relogio') + '<span><b>Desde quando</b>' + desdeQuando(it) + '</span></p>' +
       '<h3>Motivos <small>' + it.n + ' comentários com problema</small></h3><ul class="pr-mot pr-mot-btn">' + mot.map(function (x) {
         var on = x.m === mSel;
         return '<li><button type="button" data-motivo="' + esc(x.m) + '" aria-pressed="' + on + '"' + (on ? ' class="on"' : '') + '><span class="l">' + esc(x.m) + '</span><span class="track"><span class="fill" style="width:' + (x.n / mx * 100).toFixed(1) + '%"></span></span><b class="tnum">' + x.n + '</b><span class="pc tnum">' + nf(x.n / it.n * 100) + '%</span></button></li>';
@@ -1834,10 +1877,11 @@
       var p = x.r.filter(function (y) { return y.sentimento === 'negative'; }).length;
       return x.n ? nf(p / x.n * 100) + '% negativos' : '';
     }
-    h += '<div class="two-col loja-360"><section class="panel"><div class="panel-head"><h2>Opiniões por fonte</h2><p>' + nf(todasF.length) + ' em ' + periodoTxt(j) + '</p></div><div class="panel-body"><ul class="src-rows src-rows-lg">' + porF.map(function (x) {
+    h += '<div class="two-col loja-360">' + '<section class="panel ov-act"><div class="panel-head"><h2>Onde atuar aqui</h2><a class="link" href="#/priorities" id="a-prio">Todas as prioridades</a></div>' + listaPrio(prioridades('local', j, nome), 3, false) + '</section>' +
+      '<section class="panel ov-fortes"><div class="panel-head"><h2>O que os clientes elogiam aqui</h2><p>Todas as fontes</p></div>' + pontosFortes(todasF, 3) + '</section></div>' +
+      '<section class="panel"><div class="panel-head"><h2>Opiniões por fonte</h2><p>' + nf(todasF.length) + ' em ' + periodoTxt(j) + '</p></div><div class="panel-body"><ul class="src-rows src-rows-lg">' + porF.map(function (x) {
       return '<li>' + marcaFonte(x.f) + '<span class="l">' + FONTE[x.f].nome + '</span><span class="track"><span class="fill" style="width:0" data-w="' + (x.n / mxF * 100).toFixed(1) + '%"></span></span><b class="tnum">' + nf(x.n) + '</b><span class="m tnum">' + medida(x) + '</span></li>';
-    }).join('') + '</ul></div></section>' +
-      '<section class="panel ov-act"><div class="panel-head"><h2>Onde atuar aqui</h2><a class="link" href="#/priorities" id="a-prio">Todas as prioridades</a></div>' + listaPrio(prioridades('local', j, nome), 3, false) + '</section></div>';
+    }).join('') + '</ul></div></section>';
 
     // Temas vs. média
     var todasNeg = filtrar(j.d0, j.d1, '').filter(isNeg);
@@ -1879,6 +1923,7 @@
     if (card) card.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-ir]'); if (t) location.hash = t.dataset.ir; });
     $('a-casos').onclick = function () { st.area = nome; irFeedback({}); };
     ligarPrioLinks(document.querySelector('.loja-360'));
+    $$('[data-elogio]').forEach(function (b) { b.onclick = function () { st.area = nome; irFeedback({ tema: b.dataset.elogio, grav: '1' }); }; });
     if ($('a-prio')) $('a-prio').onclick = function () { st.area = nome; st.prio.nivel = 'local'; st.prio.aberto = null; };
     $$('[data-contacto]').forEach(function (b) { b.onclick = function () { toast((b.dataset.contacto === 'Email' ? 'Aqui abriria um email para ' : 'Aqui abriria uma conversa no Teams com ') + D.AREA_INFO[nome].gestor + '.'); }; });
     if ($('a-tratar')) $('a-tratar').onclick = function () { st.area = nome; irFeedback({ fonte: 'google', agrupar: 'estado' }); };
