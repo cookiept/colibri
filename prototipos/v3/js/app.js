@@ -159,7 +159,7 @@
     periodo: 36, area: '', datas: { de: '2026-11-23', ate: '2026-11-29' },
     fb: { q: '', fonte: '', grav: '', tema: '', resp: '', agrupar: 'grav' },
     prio: { nivel: 'global', jornada: '', aberto: null, mais: 0, motivo: '' },
-    ov: { vista: 'tempo', tema: '', media3: true, nivel: 'global', escala: 'pct', stema: '' },
+    ov: { vista: 'tempo', tema: '', media3: true, nivel: 'global', escala: 'pct', stema: '', sfonte: '' },
     abertos: {}, mostrar: {}, drawer: null, original: false,
     areasF: { q: '', via: '', servico: '', abertos: '', ordem: 'rating' },
   };
@@ -861,8 +861,8 @@
       (V === 'tempo' ? '<div id="ch-conv" role="img" aria-label="NPS e saldo Google por mês"></div><p class="ov-read" id="ov-read"></p>' : dumbbell(rows)) + '</section>';
 
     // Sentiment over time: its own card, every source, not tied to NPS or Google
-    var sent = '<section class="panel ov-sent" aria-labelledby="t-sent"><div class="ov-head"><div><h2 id="t-sent">Sentimento ao longo do tempo</h2><p>Sentimento líquido: % de positivos menos % de negativos, de todas as fontes, lido a partir da nota e do texto. Quanto mais alto, melhor, como no NPS. Cada ponto é a média de 3 meses; o período escolhido no topo aparece a cor cheia.</p></div></div>' +
-      '<div class="ov-tools">' + ctlTema('sent-tema', st.ov.stema) + '</div>' +
+    var sent = '<section class="panel ov-sent" aria-labelledby="t-sent"><div class="ov-head"><div><h2 id="t-sent">Sentimento ao longo do tempo</h2><p>Sentimento líquido: % de positivos menos % de negativos, ' + (st.ov.sfonte ? 'só de ' + esc(FONTE[st.ov.sfonte].nome) : 'de todas as fontes') + ', lido a partir da nota e do texto. Quanto mais alto, melhor, como no NPS. Cada ponto é a média de 3 meses; o período escolhido no topo aparece a cor cheia.</p></div></div>' +
+      '<div class="ov-tools">' + ctlFonte('sent-fonte', st.ov.sfonte) + ctlTema('sent-tema', st.ov.stema) + '</div>' +
       '<div id="ch-sent" role="img" aria-label="Sentimento líquido por mês"></div><p class="ov-read" id="sent-read"></p></section>';
 
     var acts = '<section class="panel ov-act" aria-labelledby="t-act"><div class="ov-head"><div><h2 id="t-act">Onde atuar</h2><p>' +
@@ -882,6 +882,13 @@
       return '<button type="button" ' + attr + '="' + o[0] + '" aria-pressed="' + (atual === o[0]) + '">' + o[1] + '</button>';
     }).join('') + '</div></div>';
   }
+  // Complaints (Jira) and CRM contacts are negative by nature, so on their own they would draw a flat line at −100
+  var FONTES_SENT = ['google', 'voc', 'meta'];
+  function ctlFonte(id, atual) {
+    return '<div class="ctl"><label class="ctl-k" for="' + id + '">Fonte</label><select class="select mini campo" id="' + id + '"><option value="">Todas</option>' +
+      FONTES_SENT.map(function (f) { return '<option value="' + f + '"' + (atual === f ? ' selected' : '') + '>' + esc(FONTE[f].nome) + '</option>'; }).join('') + '</select></div>';
+  }
+  function fontesTxt(f) { return f ? 'só ' + FONTE[f].nome : 'todas as fontes'; }
   function ctlTema(id, atual) {
     return '<div class="ctl"><label class="ctl-k" for="' + id + '">Tema</label><select class="select mini campo" id="' + id + '"><option value="">Todos</option>' +
       D.TEMAS.map(function (t) { return '<option value="' + esc(t.nome) + '"' + (atual === t.nome ? ' selected' : '') + '>' + esc(t.nome) + '</option>'; }).join('') + '</select></div>';
@@ -971,6 +978,7 @@
     $$('[data-escala]', root).forEach(function (b) { b.onclick = function () { st.ov.escala = b.dataset.escala; trocarCartao('.ov-sent'); }; });
     $$('.ov-act [data-nivel]', root).forEach(function (b) { b.onclick = function () { st.ov.nivel = b.dataset.nivel; trocarCartao('.ov-act'); }; });
     if (aqui('ov-tema')) $('ov-tema').onchange = function (e) { st.ov.tema = e.target.value; trocarCartao('.ov-chart'); };
+    if (aqui('sent-fonte')) $('sent-fonte').onchange = function (e) { st.ov.sfonte = e.target.value; trocarCartao('.ov-sent'); };
     if (aqui('sent-tema')) $('sent-tema').onchange = function (e) { st.ov.stema = e.target.value; trocarCartao('.ov-sent'); };
     ligarPrioLinks(root); ligarElogios(root);
     if ($('a-elogios') && (root === document || root.contains($('a-elogios')))) $('a-elogios').onclick = function (e) { e.preventDefault(); irFeedback({ grav: '1' }); };
@@ -1016,7 +1024,7 @@
   function graficoSentimento() {
     var j = janela(), meses = mesesVista(j), MIN = 10;
     var S = meses.map(function (m) {
-      var r = (POR_MES[m - 2] || []).concat(POR_MES[m - 1] || [], POR_MES[m] || []).filter(function (x) { return (!st.area || x.area === st.area) && (!st.ov.stema || (x.tema === st.ov.stema && (x.fonte !== 'voc' || x.texto))); });
+      var r = (POR_MES[m - 2] || []).concat(POR_MES[m - 1] || [], POR_MES[m] || []).filter(function (x) { return (!st.area || x.area === st.area) && (!st.ov.sfonte || x.fonte === st.ov.sfonte) && (!st.ov.stema || (x.tema === st.ov.stema && (x.fonte !== 'voc' || x.texto))); });
       var c = { negative: 0, neutral: 0, positive: 0 }; r.forEach(function (x) { c[x.sentimento]++; });
       return { n: r.length, c: c, net: r.length >= MIN ? +((c.positive - c.negative) / r.length * 100).toFixed(1) : null };
     });
@@ -2136,8 +2144,8 @@
     // Sentiment per month, every source (share of the month)
     sl = pptx.addSlide(); cabecalho(sl, 'Sentimento ao longo do tempo', ++n);
     var mS = meses12(), lS = mS.map(function (m) { return mesTxt(m); });
-    var cS = mS.map(function (m) { var r = (POR_MES[m - 2] || []).concat(POR_MES[m - 1] || [], POR_MES[m] || []).filter(function (x) { return !st.area || x.area === st.area; }), c = { negative: 0, neutral: 0, positive: 0, n: r.length }; r.forEach(function (x) { c[x.sentimento]++; }); return c; });
-    sl.addText('Sentimento líquido (% de positivos menos % de negativos), todas as fontes, média de 3 meses. Quanto mais alto, melhor.', { x: 0.6, y: 1.5, w: 12, h: 0.35, fontFace: F, fontSize: 14, color: C.ink2, margin: 0 });
+    var cS = mS.map(function (m) { var r = (POR_MES[m - 2] || []).concat(POR_MES[m - 1] || [], POR_MES[m] || []).filter(function (x) { return (!st.area || x.area === st.area) && (!st.ov.sfonte || x.fonte === st.ov.sfonte); }), c = { negative: 0, neutral: 0, positive: 0, n: r.length }; r.forEach(function (x) { c[x.sentimento]++; }); return c; });
+    sl.addText('Sentimento líquido (% de positivos menos % de negativos), ' + fontesTxt(st.ov.sfonte) + ', média de 3 meses. Quanto mais alto, melhor.', { x: 0.6, y: 1.5, w: 12, h: 0.35, fontFace: F, fontSize: 14, color: C.ink2, margin: 0 });
     sl.addChart(pptx.ChartType.line, [{ name: 'Sentimento líquido', labels: lS, values: cS.map(function (c) { return c.n ? +((c.positive - c.negative) / c.n * 100).toFixed(1) : 0; }) }], Object.assign({}, EIXOS,
       { x: 0.6, y: 2.0, w: 12.1, h: 4.9, chartColors: [COR.sent.slice(1)], lineSize: 2, lineDataSymbol: 'none', showLegend: false, valAxisLabelFormatCode: '0', valAxisMinVal: -100, valAxisMaxVal: 100, valAxisMajorUnit: 50 }));
 

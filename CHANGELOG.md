@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.91): filtro de fonte no cartão Sentimento ao longo do tempo (Todas, Avaliações Google, Survey VoC, Facebook e Instagram); o PowerPoint segue a fonte escolhida.
 - v3 (v4.90): título do gráfico passa a "NPS × Google Reviews" (também no PowerPoint).
 - v3 (v4.89): na Visão geral, "Opiniões" passa a "Comentários" (só registos com texto, o mesmo número da página Comentários) e "Respondidos" passa a "Comentários respondidos", também na loja e nos PowerPoints.
 - v3 (v4.88): "Inquérito" passa a "Survey"; fontes separadas em Reclamações (Jira, Livro de Reclamações) e Contactos CRM (UCB, telefone e email), 5 fontes no total; na Visão geral, "Onde atuar" e "O que os clientes elogiam" lado a lado.
