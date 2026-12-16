@@ -140,6 +140,34 @@
   ];
   // A praise review's topic follows what the text says
   var TEMA_ELOGIO = { 0: 'Atendimento', 1: 'Comida e bebida', 2: 'Zona de refeições', 3: 'Comida e bebida' };
+  // Praise per topic, so every topic has good reviews as well as complaints: [english, portuguese, spanish, french, reason]
+  var ELOGIO_TEMA = {
+    'Casas de banho': [['The restrooms were spotless.', 'Casas de banho impecáveis.', 'Baños impecables.', 'Toilettes impeccables.', 'Limpeza'], ['Clean restrooms even at night.', 'Casas de banho limpas mesmo à noite.', null, null, 'Limpeza']],
+    'Atendimento': [ELOGIOS[0].concat('Simpatia'), ['The staff helped us with a smile.', 'Os funcionários ajudaram-nos com um sorriso.', 'El personal nos ayudó con una sonrisa.', null, 'Simpatia']],
+    'Comida e bebida': [ELOGIOS[1].concat('Bom café'), ELOGIOS[3].slice(0, 4).concat('Pastéis de nata')],
+    'Zona de refeições': [ELOGIOS[2].concat(null).slice(0, 4).concat('Obras'), ['Comfortable and quiet place to eat.', 'Sítio confortável e calmo para comer.', null, null, 'Conforto']],
+    'Preço': [['Fair prices for a motorway stop.', 'Preços justos para uma área de autoestrada.', 'Precios justos para un área de autopista.', null, 'Preço justo']],
+    'Caixa e pagamento': [['No queue at the till, very quick.', 'Sem fila na caixa, muito rápido.', null, null, 'Rapidez']],
+    'Chegada e estacionamento': [['Easy parking, even for caravans.', 'Fácil estacionar, mesmo para autocaravanas.', null, 'Stationnement facile, même pour les camping-cars.', 'Estacionamento fácil']],
+    'Máquinas de venda': [['The vending machines were full and working.', 'As máquinas estavam cheias e a funcionar.', null, null, 'Máquinas a funcionar']],
+    'Reembolsos e faturas': [['Got my invoice with my tax number straight away.', 'Recebi a fatura com NIF logo na hora.', null, null, 'Fatura na hora']],
+    'Serviço Colibri Express': [['Express is perfect when you are in a hurry.', 'O Express é perfeito para quem vai com pressa.', 'El Express es perfecto si tienes prisa.', null, 'Rapidez']],
+    'Zonas infantis': [['The kids loved the play area.', 'Os miúdos adoraram o parque infantil.', 'A los niños les encantó la zona de juegos.', 'Les enfants ont adoré l\'aire de jeux.', 'Parque infantil']],
+    'Produtos': [['Good selection of regional products.', 'Boa escolha de produtos regionais.', null, null, 'Produtos regionais']],
+  };
+  var PESO_ELOGIO = { 'Atendimento': 24, 'Comida e bebida': 26, 'Casas de banho': 14, 'Zona de refeições': 10, 'Chegada e estacionamento': 5, 'Caixa e pagamento': 4, 'Zonas infantis': 4, 'Serviço Colibri Express': 4, 'Produtos': 4, 'Preço': 2, 'Máquinas de venda': 2, 'Reembolsos e faturas': 1 };
+  // Own generator, so giving praise a topic does not change any other number
+  var seed4 = 99;
+  function rnd4() { seed4 = (seed4 * 1664525 + 1013904223) % 4294967296; return seed4 / 4294967296; }
+  function elogiar(x, comOriginal) {
+    var nomes = Object.keys(PESO_ELOGIO), tot = 0, r, i;
+    nomes.forEach(function (t) { tot += PESO_ELOGIO[t]; });
+    r = rnd4() * tot; for (i = 0; i < nomes.length; i++) { r -= PESO_ELOGIO[nomes[i]]; if (r < 0) break; }
+    var tema = nomes[Math.min(i, nomes.length - 1)], lista = ELOGIO_TEMA[tema], e = lista[Math.floor(rnd4() * lista.length)];
+    x.tema = tema; x.motivoElogio = e[4];
+    if (x.texto) x.texto = e[1];
+    if (comOriginal && x.lingua !== 'pt') { var o = x.lingua === 'en' ? e[0] : e[{ es: 2, fr: 3 }[x.lingua]]; if (o) x.original = o; else { x.lingua = 'pt'; x.original = null; } }
+  }
   var LINGUAS = ['pt', 'en', 'es', 'fr', 'de'];
   var LINGUA_PESOS = [72, 10, 10, 6, 2];
   var COL = { pt: 1, es: 2, fr: 3 };
@@ -274,7 +302,7 @@
   function enriquecer(x, idx) {
     var elogio = x.sentimento === 'positive';
     x.jornada = JORNADA_DE[x.tema];
-    x.motivo = elogio ? MOTIVO_ELOGIO[idx] || 'Elogio' : (MOTIVOS[x.tema] || [])[idx] || x.tema;
+    x.motivo = elogio ? x.motivoElogio || MOTIVO_ELOGIO[idx] || 'Elogio' : (MOTIVOS[x.tema] || [])[idx] || x.tema;
     x.sinais = elogio ? [] : ((SINAIS[x.tema] || [])[idx] || []);
     x.muitoMau = x.estrelas === 1 || (x.nps != null && x.nps <= 3) || x.fonte === 'crm';
     classificar(x);
@@ -282,6 +310,7 @@
 
   // Google: add journey, reason and severity to the reviews already generated
   MENCOES.forEach(function (x) {
+    if (x.sentimento === 'positive') elogiar(x, true);
     var lista = x.sentimento === 'positive' ? ELOGIOS : TEXTOS[x.tema];
     var idx = 0; for (var i = 0; i < lista.length; i++) if (lista[i][1] === x.texto) { idx = i; break; }
     enriquecer(x, idx);
@@ -343,6 +372,7 @@
         else { x.tema = surto ? 'Casas de banho' : temaDe(f); idx3 = Math.floor(r3() * TEXTOS[x.tema].length); x.texto = TEXTOS[x.tema][idx3][1]; x.original = null; }
         if (!x.comComentario) { x.texto = ''; x.original = null; }
         x.lingua = 'pt';
+        if (x.sentimento === 'positive') elogiar(x, false);
         x.id = { voc: 'VC-', crm: 'CR-', meta: 'SM-' }[f] + String(20000 + (nn++));
         x.autor = f === 'crm' ? 'Cliente ' + letra3() + '.' : f === 'voc' ? 'Inquirido' : letra3() + '. ' + letra3() + '.';
         // Replies: CRM always gets a written answer (legal deadline); Meta often; the VoC survey has no public reply

@@ -867,7 +867,7 @@
         var lo = Math.min(x.a.v, x.b.v), hi = Math.max(x.a.v, x.b.v), longe = Math.abs(x.gap) >= 25;
         return '<div class="db-row" style="--i:' + i + '" role="listitem" aria-label="' + esc(x.t.nome) + ': NPS ' + sinal(x.a.v) + ', Google ' + sinal(x.b.v) + '"><span class="db-l">' + iconeTema(x.t.nome) + esc(x.t.curto) + '</span>' +
           '<span class="db-track"><i class="db-zero"></i><i class="db-gap" style="left:' + px(lo) + ';width:' + (hi - lo) / 2 + '%"></i>' +
-          '<i class="db-dot nps" style="left:' + px(x.a.v) + '" data-tip="NPS ' + sinal(x.a.v) + ', ' + x.a.n + ' respostas"></i><i class="db-dot g" style="left:' + px(x.b.v) + '" data-tip="Google ' + sinal(x.b.v) + SEP + x.b.n + ' avaliações"></i></span>' +
+          '<i class="db-dot nps" style="left:' + px(x.a.v) + '" data-tip="NPS ' + sinal(x.a.v) + ', ' + x.a.n + ' respostas"></i><i class="db-dot g" style="left:' + px(x.b.v) + '" data-tip="Google ' + sinal(x.b.v) + ', ' + x.b.n + ' avaliações"></i></span>' +
           '<span class="db-v tnum' + (longe ? ' longe' : '') + '" data-n="' + nf(Math.abs(x.gap)) + '">' + nf(Math.abs(x.gap)) + ' pts</span></div>';
       }).join('') + '</div><p class="ov-read">Temas com comentários nas duas fontes. A diferença é a distância entre os dois pontos, em pontos. A partir de 25 pontos fica a negrito: as duas fontes contam histórias diferentes sobre o tema, por isso vale a pena ver.</p>';
   }

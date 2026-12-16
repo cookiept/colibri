@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.85): vista Tema do gráfico NPS e Google sem texto solto (uma dica de um ponto tinha o atributo partido); dados de exemplo com elogios em todos os temas, para o saldo Google por tema deixar de ficar preso em −100.
 - Limpeza para o repositório público: sem nomes de pessoas reais, sem referências a fornecedores ou propostas internas, README do v3 atualizado e capturas de teste removidas.
 - v3 (v4.83): página de cada loja com "Exportar para PowerPoint": relatório da loja em 7 diapositivos editáveis (números principais, onde atuar, notas baixas por tema e por mês contra a média, comentários por tratar, opiniões por fonte).
 - v3 (v4.82): sem pontos separadores em lado nenhum (site, títulos, PowerPoint, documentação). A informação separa-se por espaço, vírgula ou dois pontos.
