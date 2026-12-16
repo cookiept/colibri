@@ -851,8 +851,8 @@
     if (st.ov.vista !== 'temas') st.ov.vista = 'tempo';
     st.ov.media3 = true;
     var V = st.ov.vista, CAB = {
-      tempo: ['NPS e Google na mesma escala', 'Promotores menos detratores, de −100 a 100 (no Google, 5★ contam como promotores e 1–3★ como detratores). Cada ponto é a média de 3 meses. O período escolhido no topo aparece a cor cheia; os meses anteriores ficam mais claros, para comparar.'],
-      temas: ['NPS e Google por tema', 'Onde as duas fontes concordam e onde não concordam, em ' + periodoTxt(j) + '.'],
+      tempo: ['NPS × Google Reviews', 'Promotores menos detratores, de −100 a 100 (no Google, 5★ contam como promotores e 1–3★ como detratores). Cada ponto é a média de 3 meses. O período escolhido no topo aparece a cor cheia; os meses anteriores ficam mais claros, para comparar.'],
+      temas: ['NPS × Google Reviews por tema', 'Onde as duas fontes concordam e onde não concordam, em ' + periodoTxt(j) + '.'],
     }[V];
     var leg = '<span class="legend"><span><i style="background:' + COR.nps + ';height:3px"></i>NPS (VoC)</span><span><i style="background:' + COR.google + ';height:3px"></i>Saldo Google</span></span>';
     var graf = '<section class="panel ov-chart" aria-labelledby="t-conv"><div class="ov-head"><div><h2 id="t-conv">' + CAB[0] + '</h2><p>' + CAB[1] + '</p></div>' + ctlSwitch('Vista', 'data-vista', V, [['tempo', 'Evolução'], ['temas', 'Tema']]) + '</div>' +
@@ -2127,7 +2127,7 @@
     kpi(sl, 6.7, 'Comentários, todas as fontes', nf(S.total), delta(S.total, S.totalP, null, 'rel'), ant(nf(S.totalP)));
     kpi(sl, 9.75, 'Comentários respondidos', S.r1.taxa == null ? '–' : nf(S.r1.taxa) + '%', delta(S.r1.taxa, S.r0.taxa, true, 'pp'), ant(S.r0.taxa == null ? '–' : nf(S.r0.taxa) + '%'));
     if (S.conv) {
-      sl.addText('NPS e saldo Google na mesma escala (−100 a 100)' + (st.ov.tema ? ', ' + st.ov.tema : '') + (st.ov.media3 ? ', média de 3 meses' : ''), { x: 0.6, y: 3.45, w: 12, h: 0.3, fontFace: F, fontSize: 14, bold: true, color: C.ink, margin: 0 });
+      sl.addText('NPS × Google Reviews (−100 a 100)' + (st.ov.tema ? ', ' + st.ov.tema : '') + (st.ov.media3 ? ', média de 3 meses' : ''), { x: 0.6, y: 3.45, w: 12, h: 0.3, fontFace: F, fontSize: 14, bold: true, color: C.ink, margin: 0 });
       var lab = S.conv.meses.map(function (m) { return mesTxt(m); });
       sl.addChart(pptx.ChartType.line, [{ name: 'NPS (VoC)', labels: lab, values: S.conv.nps.map(function (v) { return v == null ? 0 : v; }) }, { name: 'Saldo Google', labels: lab, values: S.conv.net.map(function (v) { return v == null ? 0 : v; }) }], Object.assign({}, EIXOS,
         { x: 0.6, y: 3.8, w: 12.1, h: 3.1, chartColors: [C.nps, C.google], lineSize: 2, lineDataSymbol: 'none', showLegend: true, legendPos: 't', valAxisLabelFormatCode: '0', valAxisMinVal: -100, valAxisMaxVal: 100, valAxisMajorUnit: 50 }));
