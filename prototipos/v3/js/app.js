@@ -302,7 +302,7 @@
     meta: { nome: 'Facebook e Instagram', curto: 'Redes sociais' },
   };
   var ORDEM_FONTE = ['google', 'voc', 'crm', 'meta'];
-  var NIVEL_GRAV = { 5: 'Crítica', 4: 'Alta', 3: 'Média', 2: 'Baixa', 1: 'Nenhuma' };
+  var NIVEL_GRAV = { 5: 'Crítica', 4: 'Alta', 3: 'Média', 2: 'Baixa', 1: 'Residual' };
   var REGRA = {}; D.REGRAS.forEach(function (r) { REGRA[r.id] = r; });
   var JORN = {}; D.JORNADA.forEach(function (jn) { JORN[jn.id] = jn; });
   var COR = { nps: '#00706B', google: '#E08A1E', neg: '#C9473F', neu: '#D9D5CF', pos: '#00706B', sent: '#4E5BA6' }; // checked for colour blindness (protan ΔE 19)
@@ -1132,7 +1132,7 @@
   // ======================================================================
   // FEEDBACK: every comment from every source, with severity 1–5 set by rules (alerts are severity 4–5)
   // ======================================================================
-  var GRAVS = [['', 'Todas'], ['45', 'Alertas (4 e 5)'], ['3+', '3 a 5'], ['5', '5 Crítica'], ['4', '4 Alta'], ['3', '3 Média'], ['2', '2 Baixa'], ['1', '1 Nenhuma']];
+  var GRAVS = [['', 'Todas'], ['45', 'Alertas (4 e 5)'], ['3+', '3 a 5'], ['5', '5 Crítica'], ['4', '4 Alta'], ['3', '3 Média'], ['2', '2 Baixa'], ['1', '1 Residual']];
   function passaGrav(g, v) { return !v || (v === '45' ? g >= 4 : v === '3+' ? g >= 3 : g === +v); }
   // A comment clicked anywhere outside Comentários opens there, in its list, with its panel open
   function irComentario(id, f) {
