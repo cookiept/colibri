@@ -1554,10 +1554,10 @@
       '<label class="sr" for="a-via">Autoestrada</label><select class="select pill" id="a-via" data-pref="Autoestrada">' + opt('', 'Todas', f.via) + vias.map(function (v) { return opt(v, v, f.via); }).join('') + '</select>' +
       '<label class="sr" for="a-servico">Serviço</label><select class="select pill" id="a-servico" data-pref="Serviço">' + opt('', 'Todos', f.servico) + servs.map(function (v) { return opt(v, v, f.servico); }).join('') + '</select>' +
       '<label class="sr" for="a-abertos">Avaliações por tratar</label><select class="select pill" id="a-abertos" data-pref="Por tratar">' + opt('', 'Todas as lojas', f.abertos) + opt('1', 'Só com avaliações abertas', f.abertos) + '</select>' +
+      '<label class="sr" for="a-ordem">Ordenar por</label><select class="select pill" id="a-ordem" data-pref="Ordenar por" data-padrao="rating">' + [['rating-desc', 'Melhor classificação'], ['rating', 'Pior classificação'], ['nps', 'NPS mais baixo'], ['partilha', 'Menos avaliações por venda'], ['total', 'Mais avaliações'], ['abertos', 'Mais por tratar'], ['nome', 'Nome A–Z'], ['nome-desc', 'Nome Z–A']].map(function (o) { return opt(o[0], o[1], f.ordem); }).join('') + '</select>' +
       '<button type="button" class="link fbar-limpar" id="fbar-limpar"' + (!st.periodoEscolhido && !f.q && !f.via && !f.servico && !f.abertos ? ' hidden' : '') + '>Limpar filtros</button></div>';
     return '<div class="page-head"><div><h1>Lojas</h1><p class="meta" id="areas-meta">' + D.AREAS.length + ' lojas' + SEP + periodoTxt(j) + '</p></div></div>' + bar +
-      '<div class="toolbar areas-toolbar"><span class="spacer"></span>' +
-      '<span class="inline">Ordenar por <select class="select" id="a-ordem" data-label="Ordenar por">' + [['rating-desc', 'Melhor classificação'], ['rating', 'Pior classificação'], ['nps', 'NPS mais baixo'], ['partilha', 'Menos avaliações por venda'], ['total', 'Mais avaliações'], ['abertos', 'Mais por tratar'], ['nome', 'Nome A–Z'], ['nome-desc', 'Nome Z–A']].map(function (o) { return opt(o[0], o[1], f.ordem); }).join('') + '</select></span>' +
+
       '</div><div id="areas-corpo"></div>';
   }
   // To handle: open reviews as a link to them, and how many are overdue (waiting more than 3 days)
@@ -1580,9 +1580,11 @@
     // Ask for reviews: the network rate and the stores furthest below it
     var shAll = partilha(D.AREAS, j.d0, j.d1), mediaSh = shAll.v;
     var poucas = linhasAreas().slice().sort(function (p, q) { return p.sh.v - q.sh.v; }).filter(function (l) { return l.sh.v < mediaSh * 0.75; });
-    var h = '<section class="share-strip" aria-label="Avaliações por venda"><div class="sh-txt"><b>Pedir avaliações</b><span>A Colibri recebe <b class="tnum">' + nf(mediaSh, 1) + '</b> avaliações Google por 10 000 transações. ' +
+    // Shown only when a store is well below the network: with nothing to act on, the strip is just noise
+    var h = !poucas.length ? '' : '<section class="share-strip" aria-label="Lojas com poucas avaliações"><div class="sh-txt"><b>Lojas com poucas avaliações</b><span>A Colibri recebe <b class="tnum">' + nf(mediaSh, 1) + '</b> avaliações Google por 10 000 transações. ' +
       (poucas.length ? poucas.length + (poucas.length === 1 ? ' loja está' : ' lojas estão') + ' um quarto ou mais abaixo disso; é aí que um código QR na caixa ou no talão mais ajudaria.' : 'Nenhuma loja está muito abaixo disso.') + '</span></div>' +
-      (poucas.length ? '<ul class="sh-list">' + poucas.slice(0, 5).map(function (l) { return '<li><button type="button" data-area="' + esc(l.a) + '"><span>' + esc(l.a) + '</span><b class="tnum">' + nf(l.sh.v, 1) + '</b></button></li>'; }).join('') + '</ul>' : '') + '</section>' +
+      (poucas.length ? '<ul class="sh-list">' + poucas.slice(0, 5).map(function (l) { return '<li><button type="button" data-area="' + esc(l.a) + '"><span>' + esc(l.a) + '</span><b class="tnum">' + nf(l.sh.v, 1) + '</b></button></li>'; }).join('') + '</ul>' : '') + '</section>';
+    h +=
       '<section class="panel"><div class="lojas-wrap"><table class="tbl tbl-lojas"><thead><tr><th class="loja-th">Loja</th><th>Gestor</th><th class="num">Avaliações</th><th class="num">1–2★</th><th class="num">Nota Google</th><th class="num" title="Avaliações Google por 10 000 transações">Por 10 mil vendas</th><th class="num" title="Survey VoC, promotores menos detratores">NPS</th><th class="num">Respondidos</th><th class="num">Por tratar</th><th>Tema principal</th></tr></thead><tbody>' +
       linhas.map(function (l) {
         var d = delta(l.k.neg, l.kp.neg, false, 'abs');

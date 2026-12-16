@@ -2360,3 +2360,4 @@ button.pending-item:hover { border-color: var(--teal-300); box-shadow: 0 1px 3px
 .cmp[aria-pressed="true"] { border-color: var(--c); color: var(--ink, #1E1E1E); font-weight: 600; background: #FFFFFF; }
 .cmp[aria-pressed="true"] i { background: var(--c); }
 .cmp:focus-visible { outline: 2px solid var(--teal, #005555); outline-offset: 2px; }
+.dd:has(#a-ordem) .select.pill.dd-btn { max-width: 380px; }
