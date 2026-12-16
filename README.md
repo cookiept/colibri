@@ -1,58 +1,40 @@
-# Colibri – Feedback de Clientes
+# Colibri VoC 360
 
-Vista única das reclamações dos clientes da Colibri, com dados de três fontes:
+Protótipo de um painel que junta numa só vista o que os clientes dizem das 35 lojas Colibri, para perceber o que corrige primeiro e onde.
 
-| Fonte | O que traz | Como entra |
-| --- | --- | --- |
-| Google Reviews | Estrelas, texto, área de serviço, resposta | Export do Google Business Profile |
-| Reclamações (Jira) | Ticket, categoria, prioridade, estado, descrição | Export CSV de um filtro guardado |
-| Facebook e Instagram | Comentários e mensagens, resposta da marca | Export da Meta Business Suite |
+**Ver online:** [cookiept.github.io/colibri](https://cookiept.github.io/colibri/)
 
-A aplicação é estática (HTML, CSS e JavaScript, sem servidor). Os ficheiros são lidos no browser de quem os carrega e **os dados nunca saem do computador**, tal como no Stater.
+## O que mostra
 
-**Estado:** fase 1, até ao final de dezembro de 2026. Objetivo: mostrar como ficariam os dados, com ficheiros de exemplo fictícios. As ligações diretas às fontes ficam para uma fase seguinte.
+- **Visão geral:** NPS, classificação Google, volume de opiniões e taxa de resposta, com a evolução ao longo do tempo.
+- **Prioridades:** temas ordenados por gravidade, incidência, amplitude, tendência e consistência entre fontes, para a rede e por loja.
+- **Lojas:** ficha de cada loja, com mapa, comentários por tratar e relatório para PowerPoint.
+- **Comentários:** todas as opiniões, com filtros, gravidade e estado.
+- **Metodologia:** de onde vêm os números e como são calculados.
+
+Fontes previstas: avaliações Google, inquérito VoC (Qualtrics), reclamações (CRM) e Facebook e Instagram.
+
+## Estado
+
+Fase de demonstração. **Todos os dados são fictícios**, gerados para mostrar como o painel ficaria. As ligações às fontes reais ficam para a fase seguinte.
+
+## Tecnologia
+
+Site estático em HTML, CSS e JavaScript, sem servidor nem instalação. Gráficos com ECharts e exportação com PptxGenJS. Publicado com GitHub Pages.
+
+Para abrir localmente: `prototipos/v3/index.html` no browser.
 
 ## Estrutura
 
-```
-.
-├── app/                    Aplicação (o que é publicado)
-│   ├── index.html
-│   ├── css/                tokens.css (cores e tipografia do DS), base.css
-│   ├── js/
-│   │   ├── importadores/   Um ficheiro por fonte: lê o export e converte para o modelo comum
-│   │   ├── modelo/         Modelo comum de menção e taxonomia de temas
-│   │   ├── calculos/       KPIs e agregações
-│   │   └── visualizacoes/  Gráficos e tabelas do ecrã
-│   └── assets/             Logótipos, ícones, imagens
-├── dados/
-│   └── exemplos/           Ficheiros fictícios, um por fonte, para testar e demonstrar
-├── docs/                   Documentação funcional e técnica
-│   ├── decisoes/           Registo de decisões (ADR)
-│   └── design/             Regras visuais e checklist de qualidade
-├── prototipos/             Drafts visuais para discussão (não são a app)
-└── testes/                 Testes e ficheiros de teste
-```
+| Pasta | Conteúdo |
+| --- | --- |
+| `prototipos/v3` | Painel VoC 360 (versão atual) |
+| `docs` | Âmbito, fontes de dados, modelo de dados, taxonomia e indicadores |
+| `dados/exemplos` | Ficheiros de exemplo, só com dados fictícios |
+| `CHANGELOG.md` | Histórico de versões |
 
-## Como correr
+## Nota
 
-Abrir `app/index.html` no browser, ou servir a pasta `app/` com qualquer servidor estático:
+Repositório público: não contém dados reais de clientes.
 
-```
-npx serve app
-```
-
-## Regras do repositório
-
-- **Este repositório é público.** Nunca fazer commit de exports reais, nomes, emails ou telefones de clientes. A pasta `dados/` só aceita ficheiros fictícios (ver [dados/README.md](dados/README.md)).
-- Alterações entram por pull request para `main`, com o template em `.github/`.
-- Documentação e interface em português de Portugal.
-- Antes de pedir revisão de um ecrã, passar a [checklist de qualidade visual](docs/design/checklist-qualidade.md).
-
-## Documentação
-
-Começar por [docs/README.md](docs/README.md).
-
-## Equipa
-
-Equipa de CX, Brisa. Contacto: Gonçalo.
+Customer Experience, Grupo Brisa.
