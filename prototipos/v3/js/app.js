@@ -838,7 +838,7 @@
       '<article class="kpi"><h2>NPS<span class="kpi-src">' + marcaFonte('voc') + 'Survey VoC</span></h2><div class="kpi-num"><b>' + sinal(n1.v) + '</b>' + pilula(delta(n1.v, n0.v, true, 'abs')) + '</div>' +
       '<p class="kpi-sub tnum">' + antes(sinal(n0.v)) + '</p>' + barra(n1, ['Detratores', 'Passivos', 'Promotores']) + '<p class="kpi-foot tnum">' + nf(n1.n) + ' respostas ao survey, de 0 a 10</p></article>' +
       '<article class="kpi"><h2>Classificação Google<span class="kpi-src">' + marcaFonte('google') + 'Google</span></h2><div class="kpi-num"><b>' + (g1.rating == null ? '–' : nf(g1.rating, 1)) + '<i class="kpi-star" aria-hidden="true">★</i></b>' + pilula(delta(g1.rating, g0.rating, true, 'dec')) + '</div>' +
-      '<p class="kpi-sub tnum">' + antes(g0.rating == null ? '–' : nf(g0.rating, 1)) + '</p>' + barra(g1, ['1–3★', '4★', '5★']) + '<p class="kpi-foot tnum">' + nf(g1.n) + ' avaliações' + SEP + '<b>' + nf(partilha(st.area ? [st.area] : D.AREAS, j.d0, j.d1).v, 1) + '</b> por 10 000 transações</p></article>' +
+      '<p class="kpi-sub tnum">' + antes(g0.rating == null ? '–' : nf(g0.rating, 1)) + '</p>' + barra(g1, ['1–3★', '4★', '5★']) + '<p class="kpi-foot tnum">' + nf(g1.n) + ' avaliações' + SEP + '<b>' + nf(partilha(st.area ? [st.area] : D.AREAS, j.d0, j.d1).v, 1) + '</b> por 10 mil vendas</p></article>' +
       '<article class="kpi"><h2>Comentários<span class="kpi-src">Todas as fontes</span></h2><div class="kpi-num"><b>' + nf(comT.length) + '</b>' + pilula(delta(comT.length, comTP.length, null, 'rel')) + '</div>' +
       '<p class="kpi-sub tnum">' + antes(nf(comTP.length)) + '</p><ul class="src-rows">' + porF.map(function (p) {
         return '<li>' + marcaFonte(p.f) + '<span class="l">' + FONTE[p.f].curto + '</span><span class="track"><span class="fill" style="width:0" data-w="' + (p.n / maxF * 100).toFixed(1) + '%"></span></span><b class="tnum">' + nf(p.n) + '</b></li>';
@@ -1184,7 +1184,7 @@
       if (aberto) h += '<tr class="pr-det"><td colspan="' + nc + '">' + detalhePrio(it) + '</td></tr>';
     });
     h += '</tbody></table></div>' + (lista.length > vis ? '<div class="pr-more"><button type="button" class="link" id="pr-mais">Ver mais ' + Math.min(15, lista.length - vis) + ' (faltam ' + (lista.length - vis) + ')</button></div>' : '') + '</section>' +
-      '<p class="pr-foot">' + (local ? 'Um tema entra no ranking de uma loja quando tem 3 ou mais comentários com problema nessa loja. ' : '') + 'A incidência é por 100 000 transações, para as lojas com mais movimento não serem penalizadas.</p>';
+      '<p class="pr-foot">' + (local ? 'Um tema entra no ranking de uma loja quando tem 3 ou mais comentários com problema nessa loja. ' : '') + 'A incidência é por 100 mil vendas, para as lojas com mais movimento não serem penalizadas.</p>';
     return h;
   }
   // Journey moment › topic
@@ -1581,11 +1581,11 @@
     var shAll = partilha(D.AREAS, j.d0, j.d1), mediaSh = shAll.v;
     var poucas = linhasAreas().slice().sort(function (p, q) { return p.sh.v - q.sh.v; }).filter(function (l) { return l.sh.v < mediaSh * 0.75; });
     // Shown only when a store is well below the network: with nothing to act on, the strip is just noise
-    var h = !poucas.length ? '' : '<section class="share-strip" aria-label="Lojas com poucas avaliações"><div class="sh-txt"><b>Lojas com poucas avaliações</b><span>A Colibri recebe <b class="tnum">' + nf(mediaSh, 1) + '</b> avaliações Google por 10 000 transações. ' +
+    var h = !poucas.length ? '' : '<section class="share-strip" aria-label="Lojas com poucas avaliações"><div class="sh-txt"><b>Lojas com poucas avaliações</b><span>A Colibri recebe <b class="tnum">' + nf(mediaSh, 1) + '</b> avaliações Google por 10 mil vendas. ' +
       (poucas.length ? poucas.length + (poucas.length === 1 ? ' loja está' : ' lojas estão') + ' um quarto ou mais abaixo disso; é aí que um código QR na caixa ou no talão mais ajudaria.' : 'Nenhuma loja está muito abaixo disso.') + '</span></div>' +
       (poucas.length ? '<ul class="sh-list">' + poucas.slice(0, 5).map(function (l) { return '<li><button type="button" data-area="' + esc(l.a) + '"><span>' + esc(l.a) + '</span><b class="tnum">' + nf(l.sh.v, 1) + '</b></button></li>'; }).join('') + '</ul>' : '') + '</section>';
     h +=
-      '<section class="panel"><div class="lojas-wrap"><table class="tbl tbl-lojas"><thead><tr><th class="loja-th">Loja</th><th>Gestor</th><th class="num">Avaliações</th><th class="num">1–2★</th><th class="num">Nota Google</th><th class="num" title="Avaliações Google por 10 000 transações">Por 10 mil vendas</th><th class="num" title="Survey VoC, promotores menos detratores">NPS</th><th class="num">Respondidos</th><th class="num">Por tratar</th><th>Tema principal</th></tr></thead><tbody>' +
+      '<section class="panel"><div class="lojas-wrap"><table class="tbl tbl-lojas"><thead><tr><th class="loja-th">Loja</th><th>Gestor</th><th class="num">Avaliações</th><th class="num">1–2★</th><th class="num">Nota Google</th><th class="num th-2l" title="Avaliações Google por cada 10 mil vendas da loja">Avaliações<br>por 10 mil vendas</th><th class="num" title="Survey VoC, promotores menos detratores">NPS</th><th class="num th-2l" title="Avaliações Google negativas e neutras com resposta da Colibri">Avaliações<br>respondidas</th><th class="num">Por tratar</th><th>Tema principal</th></tr></thead><tbody>' +
       linhas.map(function (l) {
         var d = delta(l.k.neg, l.kp.neg, false, 'abs');
         return '<tr class="row-link" data-area="' + esc(l.a) + '" tabindex="0"><td' + (fotoLoja(l.a) ? ' class="loja-td com-foto" style="--foto:url(\'' + new URL(fotoLoja(l.a).src, location.href).href + '\')"' : ' class="loja-td"') + '><span class="loja-cell"><span><span class="strong">' + esc(l.a) + '</span><span class="sub">' + l.info.via + SEP + l.info.km + SEP + l.info.sentido + '</span></span></span></td>' +
@@ -1595,7 +1595,7 @@
           '<td class="num" data-l="Classificação">' + (l.k.rating == null ? '–' : '<span class="n">' + nf(l.k.rating, 1) + '</span><span class="rate-star" aria-hidden="true">★</span>') + '</td>' +
           '<td class="num" data-l="Avaliações / 10 mil vendas"><span class="n' + (l.sh.v < mediaSh * 0.75 ? ' poucas' : '') + '">' + nf(l.sh.v, 1) + '</span></td>' +
           '<td class="num" data-l="NPS">' + (l.nps.n < 10 ? '<span class="n muted" title="Menos de 10 respostas ao survey">–</span>' : '<span class="n" title="' + l.nps.n + ' respostas ao survey">' + sinal(l.nps.v) + '</span>') + '</td>' +
-          '<td class="num" data-l="Respondidos">' + (l.k.taxa == null ? '–' : '<span class="resp"><span class="resp-bar" aria-hidden="true"><i style="width:' + Math.round(l.k.taxa) + '%"></i></span><span class="n">' + nf(l.k.taxa) + '%</span></span>') + '</td>' +
+          '<td class="num" data-l="Avaliações respondidas">' + (l.k.taxa == null ? '–' : '<span class="resp"><span class="resp-bar" aria-hidden="true"><i style="width:' + Math.round(l.k.taxa) + '%"></i></span><span class="n">' + nf(l.k.taxa) + '%</span></span>') + '</td>' +
           '<td class="num c-handle" data-l="Por tratar">' + celulaTratar(l, j) + '</td>' +
           '<td class="c-topic" data-l="Tema principal">' + (l.top && l.top[1] ? '<span class="topic">' + esc(l.top[0].nome) + '</span><span class="topic-n">' + l.top[1] + (l.top[1] === 1 ? ' avaliação' : ' avaliações') + '</span>' : '–') + '</td></tr>';
       }).join('') + '</tbody></table></div></section>';
@@ -1911,7 +1911,7 @@
       '<ul class="scd-facts">' +
       '<li><span>Posição</span><b class="tnum">#' + rk + rkTick + '</b><small>de ' + D.AREAS.length + ' lojas</small></li>' +
       '<li><span>Avaliações</span><b class="tnum">' + nf(k.total) + '</b><small>no período</small></li>' +
-      '<li><span>Respondidos</span><b class="tnum">' + (k.taxa == null ? '–' : nf(k.taxa) + '<i>%</i>') + '</b><small>' + (k.tempo == null ? 'das que pedem resposta' : 'resposta em ' + nf(k.tempo) + ' h') + '</small></li>' +
+      '<li><span>Respondidas</span><b class="tnum">' + (k.taxa == null ? '–' : nf(k.taxa) + '<i>%</i>') + '</b><small>' + (k.tempo == null ? 'das que pedem resposta' : 'resposta em ' + nf(k.tempo) + ' h') + '</small></li>' +
       '<li class="' + (k.abertos ? 'tem' : '') + '"><span>Por tratar</span><b class="tnum">' + nf(k.abertos) + '</b>' + (k.abertos ? '<button type="button" class="link" id="a-tratar">Ver' + ic('seta') + '</button>' : '<small>tudo tratado</small>') + '</li></ul>' +
       '<div class="scd-actions"><button type="button" class="btn btn-primary" id="a-casos">Ver comentários da loja</button><a class="btn btn-outline" href="' + mapa + '" target="_blank" rel="noopener">Abrir no Google Maps' + ic('seta') + '</a></div>' +
       '</div></section>' +
@@ -1948,7 +1948,7 @@
       stat('Avaliações', nf(k.total), '', delta(k.total, kp.total, null, 'rel')) +
       stat('Avaliações de 1–2 estrelas', nf(k.neg), '', delta(k.neg, kp.neg, false, 'rel')) +
       stat('Classificação Google', k.rating == null ? '–' : nf(k.rating, 1), k.rating == null ? '' : 'em 5', delta(k.rating, kp.rating, true, 'dec')) +
-      stat('Comentários respondidos', k.taxa == null ? '–' : nf(k.taxa), k.taxa == null ? '' : '%', delta(k.taxa, kp.taxa, true, 'pp')) +
+      stat('Avaliações respondidas', k.taxa == null ? '–' : nf(k.taxa), k.taxa == null ? '' : '%', delta(k.taxa, kp.taxa, true, 'pp')) +
       stat('Avaliações por 10 mil vendas', nf(partilha([nome], j.d0, j.d1).v, 1), '', delta(partilha([nome], j.d0, j.d1).v, partilha([nome], j.p0, j.p1).v, true, 'dec')) +
       stat('NPS', sinal(npsDe(todasF).v), '', delta(npsDe(todasF).v, npsDe(todasP).v, true, 'abs')) +
       '</div></section>';
@@ -2052,7 +2052,7 @@
         return '<tr><td><span class="src-cell">' + marcaFonte(x.f.id) + '<span><b>' + esc(x.f.nome) + '</b><span class="sub">' + esc(x.f.canais.join(', ')) + '</span></span></span></td><td>' + esc(x.f.metrica) + '</td>' +
           '<td class="num tnum">' + nf(x.n) + '</td><td class="num tnum">' + nf(x.com) + '</td><td class="num tnum">' + x.lojas + ' de ' + D.AREAS.length + '</td>' +
           '<td>' + (x.f.publico ? 'Sim' : 'Não') + '</td><td>' + esc(x.f.perfil) + '</td><td><span class="badge ' + (x.f.fase === 'Piloto' ? 'ok' : 'dashed') + '">' + (x.f.fase === 'Piloto' ? 'No piloto' : 'A seguir') + '</span></td></tr>';
-      }).join('') + '</tbody></table></div><p class="mt-note">Os dados de exemplo vão de dezembro de 2023 a novembro de 2026. Em produção, cada fonte é lida todas as noites às 02:00 e associada à loja pelo código da loja. As transações por loja vêm da BU, para os problemas poderem ser contados por 100 000 transações.</p>');
+      }).join('') + '</tbody></table></div><p class="mt-note">Os dados de exemplo vão de dezembro de 2023 a novembro de 2026. Em produção, cada fonte é lida todas as noites às 02:00 e associada à loja pelo código da loja. As vendas por loja vêm da BU, para os problemas poderem ser contados por 100 mil vendas.</p>');
 
     // 2. Who gives feedback
     var v = rows.filter(function (x) { return x.fonte === 'voc'; });
@@ -2083,9 +2083,9 @@
     // 4. Priority score
     var expl = {
       sev: ['Gravidade média dos comentários com problema (níveis 3 a 5)', 'Média de 4 ou mais'],
-      inc: ['Comentários com problema por 100 000 transações, face ao tema médio (Colibri) ou ao mesmo tema em toda a Colibri (loja)', 'O dobro da referência ou mais'],
+      inc: ['Comentários com problema por 100 mil vendas, face ao tema médio (Colibri) ou ao mesmo tema em toda a Colibri (loja)', 'O dobro da referência ou mais'],
       amp: ['Número de lojas com pelo menos um comentário com problema sobre o tema', 'Metade das lojas (18) ou mais'],
-      ten: ['Variação face ao período anterior com a mesma duração, por transação', 'Subida de 50% ou mais'],
+      ten: ['Variação face ao período anterior com a mesma duração, por venda', 'Subida de 50% ou mais'],
       con: ['Fontes que assinalam o tema: numa loja, qualquer comentário; em toda a Colibri, pelo menos a sua parte justa (1 em 12) dos problemas dessa fonte', 'As 5 fontes'],
     };
     var nomes = { sev: 'Gravidade', inc: 'Incidência', amp: 'Amplitude', ten: 'Tendência', con: 'Consistência' };
@@ -2300,7 +2300,7 @@
     var nps1 = npsDe(S.todasF), nps0 = npsDe(S.todasP);
     K.kpi(sl, 0.6, 'Classificação Google', k.rating == null ? '–' : nf(k.rating, 1), d(k.rating, kp.rating, true, 'dec'), ant(kp.rating == null ? '–' : nf(kp.rating, 1)));
     K.kpi(sl, 3.65, 'NPS do survey VoC', sinal(nps1.v), d(nps1.v, nps0.v, true, 'abs'), ant(sinal(nps0.v)));
-    K.kpi(sl, 6.7, 'Comentários respondidos', k.taxa == null ? '–' : nf(k.taxa) + '%', d(k.taxa, kp.taxa, true, 'pp'), ant(kp.taxa == null ? '–' : nf(kp.taxa) + '%'));
+    K.kpi(sl, 6.7, 'Avaliações respondidas', k.taxa == null ? '–' : nf(k.taxa) + '%', d(k.taxa, kp.taxa, true, 'pp'), ant(kp.taxa == null ? '–' : nf(kp.taxa) + '%'));
     K.kpi(sl, 9.75, 'Por tratar', nf(S.pend.length), null, 'Comentários de todas as fontes');
     sl.addText('Avaliações Google por número de estrelas', { x: 0.6, y: 3.5, w: 6, h: 0.3, fontFace: F, fontSize: 14, bold: true, color: C.ink, margin: 0 });
     sl.addChart(pptx.ChartType.bar, [{ name: 'Avaliações', labels: S.dist.map(function (x) { return x.n + ' estrelas'; }), values: S.dist.map(function (x) { return x.c; }) }], Object.assign({}, K.EIXOS,

@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.99): "transações" passa a "vendas" em todo o site; na tabela das lojas, "Avaliações por 10 mil vendas" e "Avaliações respondidas" (antes "Respondidos"); na página e no PowerPoint da loja, a taxa de resposta das avaliações Google passa a "Avaliações respondidas".
 - v3 (v4.97): Lojas: "Ordenar por" passa para a barra de filtros; a faixa "Pedir avaliações" chama-se "Lojas com poucas avaliações" e só aparece quando há lojas bem abaixo da média.
 - v3 (v4.96): Prioridades sem a contagem de temas na barra.
 - v3 (v4.95): "Âmbito: Toda a rede | Por loja" passa a "Ordenar: Por tema | Por tema e loja" (Prioridades, Visão geral, Metodologia e PowerPoint), para não se confundir com o filtro Loja.
