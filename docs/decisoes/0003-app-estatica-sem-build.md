@@ -5,7 +5,7 @@
 
 ## Contexto
 
-A equipa mantém o Stater com HTML, CSS e JavaScript simples e publica no GitHub Pages. Um passo de build (npm, bundler) exige ferramentas instaladas em todos os computadores.
+A equipa mantém a ferramenta de VoC atual com HTML, CSS e JavaScript simples e publica no GitHub Pages. Um passo de build (npm, bundler) exige ferramentas instaladas em todos os computadores.
 
 ## Decisão
 

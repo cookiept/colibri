@@ -369,7 +369,7 @@
     }
     return t;
   }
-  // Sharing: Google reviews per 10,000 transactions. Joana's goal is more reviews, so stores with few are flagged.
+  // Sharing: Google reviews per 10,000 transactions. The goal is more reviews, so stores with few are flagged.
   function partilha(areas, d0, d1) {
     var n = D.MENCOES.filter(function (x) { var d = diaDe(x); return d >= d0 && d <= d1 && areas.indexOf(x.area) >= 0; }).length, t = txPeriodo(areas, d0, d1);
     return { n: n, t: t, v: t ? n / t * 1e4 : null };
@@ -1350,7 +1350,7 @@
       '<dt>Gravidade</dt><dd>' + selo(x.grav) + '</dd>' +
       '</dl>' +
       '<div class="rule-box"><p class="ai-h">' + ic('etiqueta') + 'Porquê gravidade ' + x.grav + '<a class="link" href="#/method">Todas as regras</a></p><p><b>' + r.id + ' ' + esc(r.nome) + '.</b> ' + esc(r.quando) + '</p><p class="ai-note">A primeira regra que se aplica define o nível, como num modelo de temas do Text iQ.</p></div>' +
-      '<div class="ai-box"><p class="ai-h">' + ic('etiqueta') + 'Lido pela IA<span>Azure OpenAI, região UE</span></p><dl>' +
+      '<div class="ai-box"><p class="ai-h">' + ic('etiqueta') + 'Lido pela IA<span>Processado na UE</span></p><dl>' +
       '<div><dt>Jornada</dt><dd>' + esc(JORN[x.jornada].nome) + '</dd></div>' +
       '<div><dt>Tema</dt><dd>' + esc(x.tema) + '</dd></div>' +
       '<div><dt>Motivo</dt><dd>' + esc(x.motivo) + '</dd></div>' +

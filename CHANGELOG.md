@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- Limpeza para o repositório público: sem nomes de pessoas reais, sem referências a fornecedores ou propostas internas, README do v3 atualizado e capturas de teste removidas.
 - v3 (v4.83): página de cada loja com "Exportar para PowerPoint": relatório da loja em 7 diapositivos editáveis (números principais, onde atuar, notas baixas por tema e por mês contra a média, comentários por tratar, opiniões por fonte).
 - v3 (v4.82): sem pontos separadores em lado nenhum (site, títulos, PowerPoint, documentação). A informação separa-se por espaço, vírgula ou dois pontos.
 - v3 (v4.81): página da loja: comentários de "Por tratar" e "Avaliações recentes" clicáveis por inteiro (abrem em Comentários), sem pontos entre a informação, gravidade e data alinhadas à direita; Resumo em 2 filas de 3.
@@ -84,7 +85,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 - v3 (v4.4): o "km x" das lojas passa a marco quilométrico, como na estrada: autoestrada em azul em cima e km em branco por baixo (lista de lojas e página da loja).
 - v3 (v4.3): visual de alta fidelidade. Fundo quase branco com cartões brancos de filete fino; escala tipográfica fechada (Noto Sans e Noto Sans Display, do DS Grupo Brisa) com títulos de bloco iguais; número de 1–2 estrelas em destaque; gráficos com grelhas e eixos mais leves e tooltips brancos; placa azul da autoestrada nas lojas; "Synced today, 02:14" no topo; estados vazios com ação (limpar filtros) e aviso quando os gráficos não carregam. A versão anterior fica no ramo `versao-4.1`.
 - v3: Arrange sai do meio dos filtros e passa a um botão de ícone depois de Export; ao organizar aparece uma barra própria com Reset order e Done.
-- v3 (v4.0): o protótipo passa a ser a vista do MVP no Azure, só com avaliações Google das 35 lojas. Cases passa a Reviews (`#/reviews`) e Service areas a Stores (`#/stores`); os endereços antigos continuam a funcionar. "Complaints" passa a "1–2 star reviews". Jira, Facebook e Instagram ficam em Sources como "Later phase".
+- v3 (v4.0): o protótipo passa a ser a vista do MVP, só com avaliações Google das 35 lojas. Cases passa a Reviews (`#/reviews`) e Service areas a Stores (`#/stores`); os endereços antigos continuam a funcionar. "Complaints" passa a "1–2 star reviews". Jira, Facebook e Instagram ficam em Sources como "Later phase".
 - v3: dados de exemplo com 35 lojas, três anos de histórico (dez 2023 a nov 2026), autor em iniciais e avaliações em várias línguas.
 
 ### Adicionado

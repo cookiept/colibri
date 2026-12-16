@@ -5,7 +5,7 @@
 
 ## Contexto
 
-As reclamações contêm texto livre escrito por clientes e podem incluir dados pessoais. O Stater já trabalha assim e a equipa conhece o modelo.
+As reclamações contêm texto livre escrito por clientes e podem incluir dados pessoais. A ferramenta de VoC atual já trabalha assim e a equipa conhece o modelo.
 
 ## Decisão
 

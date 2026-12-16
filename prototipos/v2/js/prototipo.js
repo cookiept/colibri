@@ -122,7 +122,7 @@
     var p = $('painel-ficheiros');
     if (!p.hidden && !p.contains(e.target) && !$('btn-ficheiros').contains(e.target)) { p.hidden = true; $('btn-ficheiros').setAttribute('aria-expanded', 'false'); }
   });
-  $('btn-exportar').addEventListener('click', function () { toast('No produto final: exportação para PDF e PowerPoint, como no Stater.'); });
+  $('btn-exportar').addEventListener('click', function () { toast('No produto final: exportação para PDF e PowerPoint.'); });
 
   function setVista(v) {
     st.vista = v;

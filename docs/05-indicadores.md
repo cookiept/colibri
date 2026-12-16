@@ -10,4 +10,4 @@ Todos os indicadores se calculam sobre o período e os filtros escolhidos e comp
 | Tempo até à 1.ª resposta | Média de horas entre a menção e a primeira resposta | desce |
 | Graves sem resposta | N.º de menções de gravidade alta ainda sem resposta | desce |
 
-Por tema mostra-se também o NPS do driver correspondente no VoC, lido do Stater.
+Por tema mostra-se também o NPS do driver correspondente no VoC, lido da ferramenta de VoC atual.
