@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.92): vista "Por fonte" no Sentimento ao longo do tempo: Google, Survey e redes sociais no mesmo gráfico, com todas as fontes a tracejado como referência.
 - v3 (v4.91): filtro de fonte no cartão Sentimento ao longo do tempo (Todas, Avaliações Google, Survey VoC, Facebook e Instagram); o PowerPoint segue a fonte escolhida.
 - v3 (v4.90): título do gráfico passa a "NPS × Google Reviews" (também no PowerPoint).
 - v3 (v4.89): na Visão geral, "Opiniões" passa a "Comentários" (só registos com texto, o mesmo número da página Comentários) e "Respondidos" passa a "Comentários respondidos", também na loja e nos PowerPoints.

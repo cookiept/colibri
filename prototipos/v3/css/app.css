@@ -2350,3 +2350,4 @@ button.pending-item:hover { border-color: var(--teal-300); box-shadow: 0 1px 3px
 .ov-par > .ov-fortes { align-self: stretch; }
 @media (max-width: 900px) { .ov-row.ov-par { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 680px) { .pf-list button { grid-template-columns: 30px minmax(0, 1fr) auto; } }
+.ov-sent .legend span { white-space: nowrap; }
