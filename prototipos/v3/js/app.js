@@ -870,7 +870,7 @@
 
     var acts = '<section class="panel ov-act" aria-labelledby="t-act"><div class="ov-head"><div><h2 id="t-act">Onde atuar</h2><p>' +
       (st.area ? 'Temas em ' + esc(st.area) + ', por pontuação de prioridade.' : st.ov.nivel === 'global' ? 'Cada tema somando as 35 lojas, por pontuação de prioridade.' : 'Cada tema em cada loja, como as casas de banho numa loja, por pontuação de prioridade.') + '</p></div>' +
-      (st.area ? '' : ctlSwitch('Âmbito', 'data-nivel', st.ov.nivel, [['global', 'Toda a rede'], ['local', 'Por loja']])) + '</div>' +
+      (st.area ? '' : ctlSwitch('Ordenar', 'data-nivel', st.ov.nivel, [['global', 'Por tema'], ['local', 'Por tema e loja']])) + '</div>' +
       listaPrio(st.area ? prioridades('local', j, st.area) : prioridades(st.ov.nivel, j), 5, true) +
       '<a class="link-u ov-all" href="#/priorities">Todas as prioridades e como são pontuadas</a></section>';
     snap = { j: j, semComp: semComp, antTxt: antTxt, n1: n1, n0: n0, g1: g1, g0: g0, r1: r1, r0: r0, total: comT.length, totalP: comTP.length, porF: porF,
@@ -1164,7 +1164,7 @@
       barraFiltros('', momento, globaisLimpos() && !p.jornada) +
       '<div class="toolbar pr-toolbar"><p class="tb-count"><b class="tnum">' + nf(lista.length) + '</b> ' + (lista.length === 1 ? 'tema' : 'temas') + (p.jornada ? ' em ' + esc(JORN[p.jornada].nome.toLowerCase()) : '') + '</p>' +
       (st.area ? '<p class="pr-lvl-note">Temas em <b>' + esc(st.area) + '</b>, comparados com o mesmo tema em toda a Colibri</p>' :
-        ctlSwitch('Âmbito', 'data-pnivel', local ? 'local' : 'global', [['global', 'Toda a rede'], ['local', 'Por loja']])) +
+        ctlSwitch('Ordenar', 'data-pnivel', local ? 'local' : 'global', [['global', 'Por tema'], ['local', 'Por tema e loja']])) +
       '<span class="spacer"></span><a class="link" href="#/method">Como é calculada a prioridade' + ic('seta') + '</a></div>';
     var cols = (local ? PESOS.local : PESOS.global);
     var vis = Math.max(15, p.mais || 0);
@@ -2103,7 +2103,7 @@
       '<dt>Todo o histórico</dt><dd>O valor por defeito em todas as páginas: sem filtro de período, todo o histórico (dez 2023 a nov 2026), por isso os números não têm com que comparar. Escolha um período no topo para o restringir. Em Prioridades, a tendência compara então os últimos 3 meses com os 3 anteriores, para não perder esse critério.</dd>' +
       '<dt>Datas à escolha</dt><dd>Qualquer intervalo, ao dia, comparado com o mesmo número de dias imediatamente antes.</dd>' +
       '<dt>Gráficos ao longo do tempo</dt><dd>Mostram sempre pelo menos os últimos 12 meses, para haver histórico com que comparar. O período escolhido no topo é a parte a cor cheia. Cada ponto junta três meses de respostas, para um mês calmo não fazer oscilar a linha.</dd>' +
-      '<dt>Toda a rede ou por loja</dt><dd>Toda a rede ordena cada tema somando as 35 lojas. Por loja ordena cada tema em cada loja, como as casas de banho em Aveiras Norte.</dd>' +
+      '<dt>Por tema ou por tema e loja</dt><dd>Por tema ordena cada tema somando as 35 lojas, como as casas de banho em toda a Colibri. Por tema e loja ordena cada tema em cada loja, como as casas de banho em Aveiras Norte. O filtro Loja é outra coisa: escolhe que comentários entram.</dd>' +
       '<dt>Loja</dt><dd>Todas as páginas seguem a loja escolhida no topo. As prioridades de uma loja comparam a loja com o mesmo tema em toda a Colibri.</dd>' +
       '</dl></div>');
     return h;
@@ -2244,8 +2244,8 @@
 
     // 4 and 5. Where to act (the scope chosen on the page first) and what customers praise
     function tabelaPrio(titulo, lista, comLoja) { sl = pptx.addSlide(); cabecalho(sl, titulo, ++n); K.tabelaPrio(sl, lista, comLoja); }
-    var glob = function () { tabelaPrio('Onde atuar: toda a rede', prioridades('global', j), false); };
-    var loc = function () { tabelaPrio(st.area ? 'Onde atuar: ' + st.area : 'Onde atuar: por loja', prioridades('local', j, st.area || null), !st.area); };
+    var glob = function () { tabelaPrio('Onde atuar: por tema', prioridades('global', j), false); };
+    var loc = function () { tabelaPrio(st.area ? 'Onde atuar: ' + st.area : 'Onde atuar: por tema e loja', prioridades('local', j, st.area || null), !st.area); };
     if (st.area) loc(); else if (st.ov.nivel === 'local') { loc(); glob(); } else { glob(); loc(); }
     sl = pptx.addSlide(); cabecalho(sl, 'O que os clientes elogiam', ++n);
     tabelaFortes(K, sl, S.fortes, 'Temas com mais comentários positivos' + (st.area ? ' em ' + st.area : '') + ', de todas as fontes.');
