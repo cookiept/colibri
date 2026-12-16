@@ -52,6 +52,7 @@
     copiar: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
     relogio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     inquerito: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 11l2 2 4-4M9 17h6"/>',
+    auscultador: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><path d="M19 20a3 3 0 0 1-3 2h-3"/>',
     livro: '<path d="M6 3h11a2 2 0 0 1 2 2v15H8a2 2 0 0 1-2-2V3z"/><path d="M6 18a2 2 0 0 1 2-2h11M10 7h5M10 10h5"/>',
   };
   function ic(nome) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (P[nome] || '') + '</svg>'; }
@@ -297,11 +298,12 @@
   // ======================================================================
   var FONTE = {
     google: { nome: 'Avaliações Google', curto: 'Google' },
-    voc: { nome: 'Inquérito VoC', curto: 'Inquérito VoC' },
-    crm: { nome: 'Reclamações', curto: 'Reclamações' },
+    voc: { nome: 'Survey VoC', curto: 'Survey VoC' },
+    jira: { nome: 'Reclamações (Jira)', curto: 'Reclamações' },
+    crm: { nome: 'Contactos CRM (UCB)', curto: 'CRM' },
     meta: { nome: 'Facebook e Instagram', curto: 'Redes sociais' },
   };
-  var ORDEM_FONTE = ['google', 'voc', 'crm', 'meta'];
+  var ORDEM_FONTE = ['google', 'voc', 'jira', 'crm', 'meta'];
   var NIVEL_GRAV = { 5: 'Crítica', 4: 'Alta', 3: 'Média', 2: 'Baixa', 1: 'Residual' };
   var REGRA = {}; D.REGRAS.forEach(function (r) { REGRA[r.id] = r; });
   var JORN = {}; D.JORNADA.forEach(function (jn) { JORN[jn.id] = jn; });
@@ -311,10 +313,11 @@
     if (f === 'google') return '<img class="sf" src="' + LOGO.Google + '" alt="">';
     if (f === 'meta') return canal ? '<img class="sf" src="' + (canal === 'Instagram' ? LOGO.Instagram : LOGO.Facebook) + '" alt="">' :
       '<span class="sf-par"><img class="sf" src="' + LOGO.Facebook + '" alt=""><img class="sf" src="' + LOGO.Instagram + '" alt=""></span>';
-    return '<span class="sf sf-' + f + '" aria-hidden="true">' + ic(f === 'voc' ? 'inquerito' : 'livro') + '</span>';
+    if (f === 'jira') return '<img class="sf" src="' + LOGO.Jira + '" alt="">';
+    return '<span class="sf sf-' + f + '" aria-hidden="true">' + ic(f === 'voc' ? 'inquerito' : 'auscultador') + '</span>';
   }
   function canalTxt(x) {
-    return x.fonte === 'google' ? 'Avaliação Google' : x.fonte === 'voc' ? 'Resposta ao inquérito VoC' : x.fonte === 'crm' ? (x.canal === 'Livro de Reclamações' ? 'Livro de Reclamações' : 'Reclamação por email ou telefone') : 'Comentário no ' + x.canal;
+    return x.fonte === 'google' ? 'Avaliação Google' : x.fonte === 'voc' ? 'Resposta ao survey VoC' : x.fonte === 'jira' ? x.canal : x.fonte === 'crm' ? 'Contacto por ' + x.canal.toLowerCase() + ' (UCB)' : 'Comentário no ' + x.canal;
   }
   // The customer's score: stars on Google, 0–10 on the survey, nothing for complaints and social comments
   function nota(x) {
@@ -418,7 +421,7 @@
         return porF[f] >= 2 && porF[f] / Math.max(1, tf) >= 1 / temas.length;
       });
       var lojas = area ? null : D.AREAS.filter(function (a) { return c.some(function (x) { return x.area === a; }); }).length;
-      var pts = { sev: c01(sev - 3), inc: c01(ratio - 1), ten: ten == null ? 0 : c01(ten / 0.5), con: c01((fontes.length - 1) / 3) };
+      var pts = { sev: c01(sev - 3), inc: c01(ratio - 1), ten: ten == null ? 0 : c01(ten / 0.5), con: c01((fontes.length - 1) / (ORDEM_FONTE.length - 1)) };
       if (!area) pts.amp = c01(lojas / D.AREAS.length / 0.5);
       var score = 0; PESOS[area ? 'local' : 'global'].forEach(function (w) { score += w[2] * pts[w[0]]; });
       score = Math.round(score);
@@ -451,7 +454,7 @@
       inc: nf(it.ratio, 1) + '× ' + (it.area ? 'a taxa da Colibri' : 'a taxa média'),
       amp: 'em ' + it.lojas + ' lojas',
       ten: it.ten == null ? '' : 'subiu ' + nf(it.ten * 100) + '%',
-      con: 'em ' + it.fontes.length + ' de 4 fontes',
+      con: 'em ' + it.fontes.length + ' de ' + ORDEM_FONTE.length + ' fontes',
     };
     return PESOS[it.area ? 'local' : 'global'].map(function (w) { return { k: w[0], v: w[2] * it.pts[w[0]] }; })
       .filter(function (r) { return r.v > 0 && txt[r.k]; }).sort(function (p, q) { return q.v - p.v; }).slice(0, max || 3)
@@ -816,7 +819,7 @@
     var porF = ORDEM_FONTE.map(function (f) { return { f: f, n: rows.filter(function (x) { return x.fonte === f; }).length }; });
     var maxF = Math.max.apply(null, [1].concat(porF.map(function (p) { return p.n; })));
     var capa = 'assets/lojas/capa-overview.jpg?v=1';
-    var h = '<div class="page-head hero cover cover-slim" style="' + fotoVar(capa) + '"><div class="cover-txt"><h1>Visão geral</h1><p class="meta">' + esc(areaTxt()) + SEP + periodoTxt(j) + SEP + 'Google, inquérito VoC, reclamações e redes sociais</p></div>' +
+    var h = '<div class="page-head hero cover cover-slim" style="' + fotoVar(capa) + '"><div class="cover-txt"><h1>Visão geral</h1><p class="meta">' + esc(areaTxt()) + SEP + periodoTxt(j) + SEP + 'Google, survey VoC, reclamações, CRM e redes sociais</p></div>' +
       filtros({ area: true, exportar: true }) + '</div>';
 
     // Promoters, passives and detractors as one bar, the same for NPS and Google, so the two read alike
@@ -828,19 +831,19 @@
         '<p class="mix-k"><span><i class="de"></i>' + rot[0] + ' <b class="tnum">' + nf(x.de) + '%</b></span><span><i class="pr"></i>' + rot[2] + ' <b class="tnum">' + nf(x.pr) + '%</b></span></p>';
     }
     var k = '<div class="kpi-grid v360">' +
-      '<article class="kpi"><h2>NPS<span class="kpi-src">' + marcaFonte('voc') + 'Inquérito VoC</span></h2><div class="kpi-num"><b>' + sinal(n1.v) + '</b>' + pilula(delta(n1.v, n0.v, true, 'abs')) + '</div>' +
-      '<p class="kpi-sub tnum">' + antes(sinal(n0.v)) + '</p>' + barra(n1, ['Detratores', 'Passivos', 'Promotores']) + '<p class="kpi-foot tnum">' + nf(n1.n) + ' respostas ao inquérito, de 0 a 10</p></article>' +
+      '<article class="kpi"><h2>NPS<span class="kpi-src">' + marcaFonte('voc') + 'Survey VoC</span></h2><div class="kpi-num"><b>' + sinal(n1.v) + '</b>' + pilula(delta(n1.v, n0.v, true, 'abs')) + '</div>' +
+      '<p class="kpi-sub tnum">' + antes(sinal(n0.v)) + '</p>' + barra(n1, ['Detratores', 'Passivos', 'Promotores']) + '<p class="kpi-foot tnum">' + nf(n1.n) + ' respostas ao survey, de 0 a 10</p></article>' +
       '<article class="kpi"><h2>Classificação Google<span class="kpi-src">' + marcaFonte('google') + 'Google</span></h2><div class="kpi-num"><b>' + (g1.rating == null ? '–' : nf(g1.rating, 1)) + '<i class="kpi-star" aria-hidden="true">★</i></b>' + pilula(delta(g1.rating, g0.rating, true, 'dec')) + '</div>' +
       '<p class="kpi-sub tnum">' + antes(g0.rating == null ? '–' : nf(g0.rating, 1)) + '</p>' + barra(g1, ['1–3★', '4★', '5★']) + '<p class="kpi-foot tnum">' + nf(g1.n) + ' avaliações' + SEP + '<b>' + nf(partilha(st.area ? [st.area] : D.AREAS, j.d0, j.d1).v, 1) + '</b> por 10 000 transações</p></article>' +
       '<article class="kpi"><h2>Opiniões<span class="kpi-src">Todas as fontes</span></h2><div class="kpi-num"><b>' + nf(rows.length) + '</b>' + pilula(delta(rows.length, prev.length, null, 'rel')) + '</div>' +
       '<p class="kpi-sub tnum">' + antes(nf(prev.length)) + '</p><ul class="src-rows">' + porF.map(function (p) {
         return '<li>' + marcaFonte(p.f) + '<span class="l">' + FONTE[p.f].curto + '</span><span class="track"><span class="fill" style="width:0" data-w="' + (p.n / maxF * 100).toFixed(1) + '%"></span></span><b class="tnum">' + nf(p.n) + '</b></li>';
       }).join('') + '</ul></article>' +
-      '<article class="kpi"><h2>Respondidos<span class="kpi-src">Google, CRM, redes</span></h2><div class="kpi-num"><b>' + (r1.taxa == null ? '–' : nf(r1.taxa) + '<small>%</small>') + '</b>' + pilula(delta(r1.taxa, r0.taxa, true, 'pp')) + '</div>' +
-      '<p class="kpi-sub tnum">' + antes(r0.taxa == null ? '–' : nf(r0.taxa) + '%') + '</p><ul class="src-rows">' + ['google', 'crm', 'meta'].map(function (f) {
+      '<article class="kpi"><h2>Respondidos<span class="kpi-src">Sem o survey</span></h2><div class="kpi-num"><b>' + (r1.taxa == null ? '–' : nf(r1.taxa) + '<small>%</small>') + '</b>' + pilula(delta(r1.taxa, r0.taxa, true, 'pp')) + '</div>' +
+      '<p class="kpi-sub tnum">' + antes(r0.taxa == null ? '–' : nf(r0.taxa) + '%') + '</p><ul class="src-rows">' + ['google', 'jira', 'crm', 'meta'].map(function (f) {
         var x = respostas(rows.filter(function (y) { return y.fonte === f; }));
         return '<li>' + marcaFonte(f) + '<span class="l">' + FONTE[f].curto + '</span><span class="track"><span class="fill" style="width:0" data-w="' + (x.taxa || 0).toFixed(1) + '%"></span></span><b class="tnum">' + (x.taxa == null ? '–' : nf(x.taxa) + '%') + '</b></li>';
-      }).join('') + '</ul><p class="kpi-foot tnum">' + (r1.tempo == null ? 'As respostas ao inquérito não têm resposta pública' : 'Primeira resposta em ' + nf(r1.tempo) + ' h, em média') + '</p></article></div>';
+      }).join('') + '</ul><p class="kpi-foot tnum">' + (r1.tempo == null ? 'As respostas ao survey não têm resposta pública' : 'Primeira resposta em ' + nf(r1.tempo) + ' h, em média') + '</p></article></div>';
 
     // NPS × Google, and where to act
     // NPS × Google card, two views: over time and by topic
@@ -869,7 +872,7 @@
     snap = { j: j, semComp: semComp, antTxt: antTxt, n1: n1, n0: n0, g1: g1, g0: g0, r1: r1, r0: r0, total: rows.length, totalP: prev.length, porF: porF };
     var fortes = '<section class="panel ov-fortes" aria-labelledby="t-fortes"><div class="ov-head"><div><h2 id="t-fortes">O que os clientes elogiam</h2><p>Temas com mais comentários positivos' + (st.area ? ' em ' + esc(st.area) : '') + ', de todas as fontes.</p></div></div>' +
       pontosFortes(rows, 5) + '<a class="link-u ov-all" href="#/feedback" id="a-elogios">Ver os elogios em Comentários</a></section>';
-    return h + k + '<div class="ov-row">' + graf + acts + '</div><div class="ov-row">' + sent + fortes + '</div>';
+    return h + k + graf + '<div class="ov-row ov-par">' + acts + fortes + '</div>' + sent;
   }
 
   // A labelled control: "View [Trend | Topic]", "Topic [All]". Switches change how the data is shown; fields filter it.
@@ -1196,8 +1199,8 @@
     var base = filtrarF(j.d0, j.d1, undefined, temTexto);
     var semTexto = filtrarF(j.d0, j.d1, undefined, function (x) { return !x.texto; }).length;
     function opt(v, l, sel) { return '<option value="' + esc(v) + '"' + (v === sel ? ' selected' : '') + '>' + esc(l) + '</option>'; }
-    return '<div class="page-head"><div><h1>Comentários</h1><p class="meta">' + esc(areaTxt()) + SEP + periodoTxt(j) + SEP + '<b class="tnum">' + nf(base.length) + '</b> comentários de 4 fontes' +
-      (semTexto ? '<span class="meta-sub">' + SEP + 'mais ' + nf(semTexto) + ' notas do inquérito sem comentário, contadas no NPS</span>' : '') + '</p></div></div>' +
+    return '<div class="page-head"><div><h1>Comentários</h1><p class="meta">' + esc(areaTxt()) + SEP + periodoTxt(j) + SEP + '<b class="tnum">' + nf(base.length) + '</b> comentários de ' + ORDEM_FONTE.length + ' fontes' +
+      (semTexto ? '<span class="meta-sub">' + SEP + 'mais ' + nf(semTexto) + ' notas do survey sem comentário, contadas no NPS</span>' : '') + '</p></div></div>' +
       barraFiltros('<div class="input-wrap pill">' + ic('lupa') + '<label class="sr" for="f-q">Procurar</label><input class="input" id="f-q" type="search" placeholder="Procurar texto, ID ou loja" value="' + esc(c.q) + '" autocomplete="off"></div>',
         '<label class="sr" for="f-fonte">Fonte</label><select class="select pill" id="f-fonte" data-pref="Fonte">' + opt('', 'Todas', c.fonte) + ORDEM_FONTE.map(function (f) { return opt(f, FONTE[f].nome, c.fonte); }).join('') + '</select>' +
         '<label class="sr" for="f-grav">Gravidade</label><select class="select pill" id="f-grav" data-pref="Gravidade">' + GRAVS.map(function (g) { return opt(g[0], g[1], c.grav); }).join('') + '</select>' +
@@ -1254,7 +1257,7 @@
         html += '<tr class="row-link' + (st.drawer === x.id ? ' is-open' : '') + '" data-id="' + x.id + '" data-grupo-de="' + esc(chave) + '" tabindex="0" style="--g:' + g.cor + '">' +
           '<td class="id">' + x.id + '</td>' +
           '<td class="txt" title="' + esc(x.texto) + '">' + esc(x.texto) + (x.lingua && x.lingua !== 'pt' && x.fonte === 'google' && x.original ? '<span class="lang" title="Traduzido do ' + LINGUA[x.lingua] + '">' + x.lingua.toUpperCase() + '</span>' : '') + '</td>' +
-          '<td class="ell"><span class="src-cell">' + marcaFonte(x.fonte, x.canal) + '<span>' + esc(x.fonte === 'meta' ? x.canal : x.fonte === 'voc' ? 'Inquérito' : x.fonte === 'crm' ? 'Reclamação' : FONTE[x.fonte].curto) + '</span></span></td>' +
+          '<td class="ell"><span class="src-cell">' + marcaFonte(x.fonte, x.canal) + '<span>' + esc(x.fonte === 'meta' ? x.canal : x.fonte === 'voc' ? 'Survey' : x.fonte === 'jira' ? 'Reclamação' : x.fonte === 'crm' ? 'CRM' : FONTE[x.fonte].curto) + '</span></span></td>' +
           '<td>' + nota(x) + '</td>' +
           '<td class="ell">' + esc(x.area) + '</td>' +
           '<td class="ell" title="' + esc(x.tema + (x.motivo ? ': ' + x.motivo : '')) + '">' + esc(curtoTema(x.tema)) + '</td>' +
@@ -1358,7 +1361,7 @@
     if (focoAntes && document.body.contains(focoAntes)) focoAntes.focus();
   }
 
-  function destino(x) { return x.fonte === 'crm' ? 'no CRM' : x.fonte === 'meta' ? 'no ' + x.canal : 'no Perfil da Empresa no Google'; }
+  function destino(x) { return x.fonte === 'jira' ? 'no Jira' : x.fonte === 'crm' ? 'no CRM' : x.fonte === 'meta' ? 'no ' + x.canal : 'no Perfil da Empresa no Google'; }
   var POR_ID = {}; D.FEEDBACK.forEach(function (x) { POR_ID[x.id] = x; });
 
   function desenharGaveta() {
@@ -1366,21 +1369,21 @@
     if (!x) { fecharGaveta(); return; }
     var e = estadoDe(x), resp = isResp(x), pede = x.fonte !== 'voc' && x.sentimento !== 'positive' || x.fonte === 'google';
     var recolha = new Date(dataDe(x).getTime() + DIA), r = REGRA[x.regra];
-    var origem = { google: 'Publicado no Google', voc: 'Respondeu ao inquérito VoC', crm: x.canal === 'Livro de Reclamações' ? 'Registado no Livro de Reclamações' : 'Reclamação por email ou telefone', meta: 'Publicado no ' + x.canal }[x.fonte];
+    var origem = { google: 'Publicado no Google', voc: 'Respondeu ao survey VoC', jira: 'Registado no ' + x.canal + ' e aberto no Jira', crm: 'Contacto por ' + x.canal.toLowerCase() + ' para a UCB', meta: 'Publicado no ' + x.canal }[x.fonte];
     var passos = [
       { ok: true, ic: 'entrada', t: origem, s: dataLonga(x) + ', recolhido às 02:00 de ' + recolha.getDate() + ' ' + MES[recolha.getMonth()] },
       { ok: true, ic: 'etiqueta', t: 'Lido pela IA', s: caminho(x.jornada, x.tema).concat(x.motivo).join(' › ') },
       { ok: true, ic: 'pessoaSeta', t: 'Atribuído a ' + x.responsavel, s: 'Gestor de ' + x.area },
     ];
     if (x.grav >= 4) passos.push({ ok: true, ic: 'raio', t: 'Alerta enviado', s: 'Gravidade ' + x.grav + ': email para ' + x.responsavel + ', mensagem no Teams para as Operações' });
-    if (x.fonte === 'voc') passos.push({ ok: true, ic: 'conversa', t: 'Sem resposta pública', s: 'As respostas ao inquérito são acompanhadas pela equipa de CX, sem resposta pública' });
+    if (x.fonte === 'voc') passos.push({ ok: true, ic: 'conversa', t: 'Sem resposta pública', s: 'As respostas ao survey são acompanhadas pela equipa de CX, sem resposta pública' });
     else passos.push(resp ? { ok: true, ic: 'conversa', t: 'Respondido', s: respondidoAgora[x.id] ? 'Agora mesmo, nesta sessão' : nf(x.horas) + ' h depois de chegar' }
         : { ok: false, ic: 'relogio', t: 'Resposta ainda não enviada', s: 'À espera há ' + diasAtras(x) + (diasAtras(x) === 1 ? ' dia' : ' dias') });
     if (e === 'Fechado') passos.push({ ok: true, ic: 'certo', t: 'Fechado', s: resp ? 'Caso fechado' : 'Fechado sem resposta' });
 
     var el = $('drawer');
     var orig = x.original && st.original, temOrig = !!x.original && x.lingua !== 'en';
-    var quem = x.fonte === 'google' ? 'Avaliação Google de ' + esc(x.autor) : x.fonte === 'voc' ? 'Resposta ao inquérito, ' + esc(x.perfil.idade) + ' anos, viagem: ' + esc(x.perfil.viagem.toLowerCase()) + ', ' + esc(x.perfil.freq.toLowerCase()) : esc(x.recomenda != null ? 'Recomendação no Facebook' : canalTxt(x)) + ', ' + esc(x.autor);
+    var quem = x.fonte === 'google' ? 'Avaliação Google de ' + esc(x.autor) : x.fonte === 'voc' ? 'Resposta ao survey, ' + esc(x.perfil.idade) + ' anos, viagem: ' + esc(x.perfil.viagem.toLowerCase()) + ', ' + esc(x.perfil.freq.toLowerCase()) : esc(x.recomenda != null ? 'Recomendação no Facebook' : canalTxt(x)) + ', ' + esc(x.autor);
     var podeResp = x.fonte !== 'voc' && !resp;
     el.innerHTML = '<div class="dr-head">' + marcaFonte(x.fonte, x.canal) + '<span class="id">' + x.id + '</span><span class="sp"></span><button type="button" class="icon-btn" id="dr-fechar" aria-label="Fechar">' + ic('fechar') + '</button></div>' +
       '<div class="dr-body"><h2 id="drawer-title"' + (orig ? ' lang="' + x.lingua + '"' : '') + '>' + esc(orig ? x.original : x.texto) + '</h2>' +
@@ -1500,7 +1503,7 @@
     var h = '<section class="share-strip" aria-label="Avaliações por venda"><div class="sh-txt"><b>Pedir avaliações</b><span>A Colibri recebe <b class="tnum">' + nf(mediaSh, 1) + '</b> avaliações Google por 10 000 transações. ' +
       (poucas.length ? poucas.length + (poucas.length === 1 ? ' loja está' : ' lojas estão') + ' um quarto ou mais abaixo disso; é aí que um código QR na caixa ou no talão mais ajudaria.' : 'Nenhuma loja está muito abaixo disso.') + '</span></div>' +
       (poucas.length ? '<ul class="sh-list">' + poucas.slice(0, 5).map(function (l) { return '<li><button type="button" data-area="' + esc(l.a) + '"><span>' + esc(l.a) + '</span><b class="tnum">' + nf(l.sh.v, 1) + '</b></button></li>'; }).join('') + '</ul>' : '') + '</section>' +
-      '<section class="panel"><div class="lojas-wrap"><table class="tbl tbl-lojas"><thead><tr><th class="loja-th">Loja</th><th>Gestor</th><th class="num">Avaliações</th><th class="num">1–2★</th><th class="num">Nota Google</th><th class="num" title="Avaliações Google por 10 000 transações">Por 10 mil vendas</th><th class="num" title="Inquérito VoC, promotores menos detratores">NPS</th><th class="num">Respondidos</th><th class="num">Por tratar</th><th>Tema principal</th></tr></thead><tbody>' +
+      '<section class="panel"><div class="lojas-wrap"><table class="tbl tbl-lojas"><thead><tr><th class="loja-th">Loja</th><th>Gestor</th><th class="num">Avaliações</th><th class="num">1–2★</th><th class="num">Nota Google</th><th class="num" title="Avaliações Google por 10 000 transações">Por 10 mil vendas</th><th class="num" title="Survey VoC, promotores menos detratores">NPS</th><th class="num">Respondidos</th><th class="num">Por tratar</th><th>Tema principal</th></tr></thead><tbody>' +
       linhas.map(function (l) {
         var d = delta(l.k.neg, l.kp.neg, false, 'abs');
         return '<tr class="row-link" data-area="' + esc(l.a) + '" tabindex="0"><td' + (fotoLoja(l.a) ? ' class="loja-td com-foto" style="--foto:url(\'' + new URL(fotoLoja(l.a).src, location.href).href + '\')"' : ' class="loja-td"') + '><span class="loja-cell"><span><span class="strong">' + esc(l.a) + '</span><span class="sub">' + l.info.via + SEP + l.info.km + SEP + l.info.sentido + '</span></span></span></td>' +
@@ -1509,7 +1512,7 @@
           '<td class="num" data-l="1–2★"><span class="n">' + nf(l.k.neg) + '</span>' + (d.cls === 'flat' ? '' : pilula(d)) + '</td>' +
           '<td class="num" data-l="Classificação">' + (l.k.rating == null ? '–' : '<span class="n">' + nf(l.k.rating, 1) + '</span><span class="rate-star" aria-hidden="true">★</span>') + '</td>' +
           '<td class="num" data-l="Avaliações / 10 mil vendas"><span class="n' + (l.sh.v < mediaSh * 0.75 ? ' poucas' : '') + '">' + nf(l.sh.v, 1) + '</span></td>' +
-          '<td class="num" data-l="NPS">' + (l.nps.n < 10 ? '<span class="n muted" title="Menos de 10 respostas ao inquérito">–</span>' : '<span class="n" title="' + l.nps.n + ' respostas ao inquérito">' + sinal(l.nps.v) + '</span>') + '</td>' +
+          '<td class="num" data-l="NPS">' + (l.nps.n < 10 ? '<span class="n muted" title="Menos de 10 respostas ao survey">–</span>' : '<span class="n" title="' + l.nps.n + ' respostas ao survey">' + sinal(l.nps.v) + '</span>') + '</td>' +
           '<td class="num" data-l="Respondidos">' + (l.k.taxa == null ? '–' : '<span class="resp"><span class="resp-bar" aria-hidden="true"><i style="width:' + Math.round(l.k.taxa) + '%"></i></span><span class="n">' + nf(l.k.taxa) + '%</span></span>') + '</td>' +
           '<td class="num c-handle" data-l="Por tratar">' + celulaTratar(l, j) + '</td>' +
           '<td class="c-topic" data-l="Tema principal">' + (l.top && l.top[1] ? '<span class="topic">' + esc(l.top[0].nome) + '</span><span class="topic-n">' + l.top[1] + (l.top[1] === 1 ? ' avaliação' : ' avaliações') + '</span>' : '–') + '</td></tr>';
@@ -1978,13 +1981,13 @@
     var g = rows.filter(function (x) { return x.fonte === 'google'; }), lingC = {};
     g.forEach(function (x) { lingC[x.lingua] = (lingC[x.lingua] || 0) + 1; });
     var lings = Object.keys(lingC).sort(function (p, q) { return lingC[q] - lingC[p]; });
-    h += sec('perfil', 'Quem dá opinião', 'Só o inquérito VoC pergunta pelo cliente. O Google e as redes sociais mostram um nome público; as reclamações têm dados pessoais que ficam no CRM.',
+    h += sec('perfil', 'Quem dá opinião', 'Só o survey VoC pergunta pelo cliente. O Google e as redes sociais mostram um nome público; as reclamações e os contactos têm dados pessoais que ficam no Jira e no CRM.',
       '<div class="panel-body mt-perfis">' +
       grupo('Idade (VoC)', ['18–29', '30–44', '45–64', '65+'], function (x) { return x.perfil.idade; }) +
       grupo('Motivo da viagem (VoC)', ['Trabalho', 'Férias', 'Visita à família', 'Outro'], function (x) { return x.perfil.viagem; }) +
       grupo('Frequência de paragem (VoC)', ['Primeira vez', 'Algumas vezes por ano', 'Todos os meses', 'Todas as semanas'], function (x) { return x.perfil.freq; }) +
       '<div class="mt-perfil"><h3>Língua do texto (Google)</h3><ul class="pr-mot">' + lings.map(function (l) { return '<li><span class="l">' + LINGUA[l] + '</span><span class="track"><span class="fill" style="width:' + (lingC[l] / Math.max(1, g.length) * 100).toFixed(1) + '%"></span></span><b class="tnum">' + nf(lingC[l] / Math.max(1, g.length) * 100) + '%</b></li>'; }).join('') + '</ul></div>' +
-      '</div><p class="mt-note">' + nf(v.length) + ' respostas ao inquérito e ' + nf(g.length) + ' avaliações Google neste período. O Google só dá o nome público do autor; a língua é lida no texto pela IA. Quem escreve uma avaliação não é uma amostra aleatória: os clientes insatisfeitos e os muito satisfeitos escrevem mais, e é por isso que o NPS do inquérito fica acima do saldo Google.</p>');
+      '</div><p class="mt-note">' + nf(v.length) + ' respostas ao survey e ' + nf(g.length) + ' avaliações Google neste período. O Google só dá o nome público do autor; a língua é lida no texto pela IA. Quem escreve uma avaliação não é uma amostra aleatória: os clientes insatisfeitos e os muito satisfeitos escrevem mais, e é por isso que o NPS do survey fica acima do saldo Google.</p>');
 
     // 3. Severity rules
     var com = rows.filter(temTexto), totC = Math.max(1, com.length);
@@ -2001,7 +2004,7 @@
       inc: ['Comentários com problema por 100 000 transações, face ao tema médio (Colibri) ou ao mesmo tema em toda a Colibri (loja)', 'O dobro da referência ou mais'],
       amp: ['Número de lojas com pelo menos um comentário com problema sobre o tema', 'Metade das lojas (18) ou mais'],
       ten: ['Variação face ao período anterior com a mesma duração, por transação', 'Subida de 50% ou mais'],
-      con: ['Fontes que assinalam o tema: numa loja, qualquer comentário; em toda a Colibri, pelo menos a sua parte justa (1 em 12) dos problemas dessa fonte', 'As 4 fontes'],
+      con: ['Fontes que assinalam o tema: numa loja, qualquer comentário; em toda a Colibri, pelo menos a sua parte justa (1 em 12) dos problemas dessa fonte', 'As 5 fontes'],
     };
     var nomes = { sev: 'Gravidade', inc: 'Incidência', amp: 'Amplitude', ten: 'Tendência', con: 'Consistência' };
     function pesoDe(nv, k) { var w = PESOS[nv].filter(function (x) { return x[0] === k; })[0]; return w ? w[2] : '–'; }
@@ -2114,11 +2117,11 @@
     var n = 1;
 
     // 1. Cover
-    K.capa('VoC 360', 'Visão geral: ' + sub, 'Avaliações Google, inquérito VoC, reclamações e redes sociais das 35 lojas Colibri. Exportado a ' + dataLonga({ m: 23, dia: HOJE.getDate() }));
+    K.capa('VoC 360', 'Visão geral: ' + sub, 'Avaliações Google, survey VoC, reclamações, contactos CRM e redes sociais das 35 lojas Colibri. Exportado a ' + dataLonga({ m: 23, dia: HOJE.getDate() }));
     var sl;
     // 2. Four numbers and the two scores over time
     sl = pptx.addSlide(); cabecalho(sl, 'Números principais', ++n);
-    kpi(sl, 0.6, 'NPS do inquérito VoC', sinal(S.n1.v), delta(S.n1.v, S.n0.v, true, 'abs'), ant(sinal(S.n0.v)));
+    kpi(sl, 0.6, 'NPS do survey VoC', sinal(S.n1.v), delta(S.n1.v, S.n0.v, true, 'abs'), ant(sinal(S.n0.v)));
     kpi(sl, 3.65, 'Classificação Google', S.g1.rating == null ? '–' : nf(S.g1.rating, 1), delta(S.g1.rating, S.g0.rating, true, 'dec'), ant(S.g0.rating == null ? '–' : nf(S.g0.rating, 1)));
     kpi(sl, 6.7, 'Opiniões, todas as fontes', nf(S.total), delta(S.total, S.totalP, null, 'rel'), ant(nf(S.totalP)));
     kpi(sl, 9.75, 'Respondidos', S.r1.taxa == null ? '–' : nf(S.r1.taxa) + '%', delta(S.r1.taxa, S.r0.taxa, true, 'pp'), ant(S.r0.taxa == null ? '–' : nf(S.r0.taxa) + '%'));
@@ -2166,13 +2169,13 @@
 
     // 1. Cover
     K.capa(nome, 'Relatório da loja: ' + periodoTxt(j) + '\nÁrea de serviço de ' + info.area + ', ' + info.sentido.toLowerCase() + (S.pv ? ', em direção a ' + S.pv.destino : '') + '. Gestor: ' + info.gestor,
-      'Avaliações Google, inquérito VoC, reclamações e redes sociais desta loja. Exportado a ' + dataLonga({ m: 23, dia: HOJE.getDate() }));
+      'Avaliações Google, survey VoC, reclamações, contactos CRM e redes sociais desta loja. Exportado a ' + dataLonga({ m: 23, dia: HOJE.getDate() }));
 
     // 2. Main numbers, star breakdown and how the store compares
     sl = pptx.addSlide(); K.cabecalho(sl, 'Números principais', ++n);
     var nps1 = npsDe(S.todasF), nps0 = npsDe(S.todasP);
     K.kpi(sl, 0.6, 'Classificação Google', k.rating == null ? '–' : nf(k.rating, 1), d(k.rating, kp.rating, true, 'dec'), ant(kp.rating == null ? '–' : nf(kp.rating, 1)));
-    K.kpi(sl, 3.65, 'NPS do inquérito VoC', sinal(nps1.v), d(nps1.v, nps0.v, true, 'abs'), ant(sinal(nps0.v)));
+    K.kpi(sl, 3.65, 'NPS do survey VoC', sinal(nps1.v), d(nps1.v, nps0.v, true, 'abs'), ant(sinal(nps0.v)));
     K.kpi(sl, 6.7, 'Respondidos', k.taxa == null ? '–' : nf(k.taxa) + '%', d(k.taxa, kp.taxa, true, 'pp'), ant(kp.taxa == null ? '–' : nf(kp.taxa) + '%'));
     K.kpi(sl, 9.75, 'Por tratar', nf(S.pend.length), null, 'Comentários de todas as fontes');
     sl.addText('Avaliações Google por número de estrelas', { x: 0.6, y: 3.5, w: 6, h: 0.3, fontFace: F, fontSize: 14, bold: true, color: C.ink, margin: 0 });

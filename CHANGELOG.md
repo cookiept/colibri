@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v4.88): "Inquérito" passa a "Survey"; fontes separadas em Reclamações (Jira, Livro de Reclamações) e Contactos CRM (UCB, telefone e email), 5 fontes no total; na Visão geral, "Onde atuar" e "O que os clientes elogiam" lado a lado.
 - v3 (v4.87): "Desde quando" no detalhe de cada tema (primeiro mês acima do normal); bloco "O que os clientes elogiam" na Visão geral e na página da loja, com ligação aos elogios em Comentários.
 - v3 (v4.86): gravidade 1 passa a "Residual", como no plano VoC 360.
 - v3 (v4.85): vista Tema do gráfico NPS e Google sem texto solto (uma dica de um ponto tinha o atributo partido); dados de exemplo com elogios em todos os temas, para o saldo Google por tema deixar de ficar preso em −100.

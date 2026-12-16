@@ -1,6 +1,6 @@
 /* Sample data for the prototype.
    Google reviews of 35 Colibri stores (one Google profile per store), Dec 2023 to Nov 2026, plus the other
-   voices for the VoC 360 view: VoC survey (Qualtrics, NPS), complaints (CRM) and Facebook/Instagram comments,
+   voices for the VoC 360 view: VoC survey (Qualtrics, NPS), complaints (Jira), customer contacts (CRM) and Facebook/Instagram comments,
    all in one shape (source, date, score, store, journey, reason, sentiment, severity, comment).
    Generated deterministically: the numbers are the same on every reload.
    Store names follow service areas on the motorways, but the reviews, ratings and managers are invented
@@ -304,7 +304,7 @@
     x.jornada = JORNADA_DE[x.tema];
     x.motivo = elogio ? x.motivoElogio || MOTIVO_ELOGIO[idx] || 'Elogio' : (MOTIVOS[x.tema] || [])[idx] || x.tema;
     x.sinais = elogio ? [] : ((SINAIS[x.tema] || [])[idx] || []);
-    x.muitoMau = x.estrelas === 1 || (x.nps != null && x.nps <= 3) || x.fonte === 'crm';
+    x.muitoMau = x.estrelas === 1 || (x.nps != null && x.nps <= 3) || x.fonte === 'crm' || x.fonte === 'jira';
     classificar(x);
   }
 
@@ -329,8 +329,9 @@
   // The other sources, in the same shape as the Google reviews
   var FONTES_360 = [
     { id: 'google', nome: 'Avaliações Google', curto: 'Google', canais: ['Google'], metrica: 'Estrelas 1–5', publico: true, perfil: 'Só o nome público', fase: 'Piloto' },
-    { id: 'voc', nome: 'Inquérito VoC (Qualtrics)', curto: 'VoC', canais: ['Inquérito VoC'], metrica: 'NPS 0–10', publico: false, perfil: 'Faixa etária, motivo da viagem e frequência', fase: 'Piloto' },
-    { id: 'crm', nome: 'Reclamações (CRM)', curto: 'CRM', canais: ['Livro de Reclamações', 'Email e telefone'], metrica: '–', publico: false, perfil: 'Nome e contacto (dados pessoais, não mostrados)', fase: 'A seguir' },
+    { id: 'voc', nome: 'Survey VoC (Qualtrics)', curto: 'VoC', canais: ['Survey VoC'], metrica: 'NPS 0–10', publico: false, perfil: 'Faixa etária, motivo da viagem e frequência', fase: 'Piloto' },
+    { id: 'jira', nome: 'Reclamações (Jira)', curto: 'Jira', canais: ['Livro de Reclamações', 'Livro de Reclamações Eletrónico'], metrica: '–', publico: false, perfil: 'Nome e contacto (dados pessoais, não mostrados)', fase: 'A seguir' },
+    { id: 'crm', nome: 'Contactos CRM (UCB)', curto: 'CRM', canais: ['Telefone', 'Email'], metrica: '–', publico: false, perfil: 'Nome e contacto (dados pessoais, não mostrados)', fase: 'A seguir' },
     { id: 'meta', nome: 'Facebook e Instagram', curto: 'Redes sociais', canais: ['Facebook', 'Instagram'], metrica: 'Facebook: recomenda sim ou não. Instagram: só comentário', publico: true, perfil: 'Só o nome do perfil público', fase: 'A seguir' },
   ];
   // Topic weights differ by source, so the sources agree on some topics and not on others
@@ -353,7 +354,7 @@
           // NPS slowly improves; Aveiras North restrooms show up here too, so the sources agree
           var s = pick3([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [3, 1, 2, 3, 3, 5, 7 - prog * 2, 11, 14, 22 + prog * 4, 29 + prog * 6]);
           if (surto) s = pick3([0, 2, 4, 6], [3, 3, 2, 2]);
-          x.nps = s; x.canal = 'Inquérito VoC';
+          x.nps = s; x.canal = 'Survey VoC';
           x.sentimento = s <= 6 ? 'negative' : s <= 8 ? 'neutral' : 'positive';
           x.perfil = { idade: pick3(IDADES, [18, 34, 36, 12]), viagem: pick3(VIAGENS, [38, 30, 22, 10]), freq: pick3(FREQ, [14, 46, 26, 14]) };
           x.comComentario = r3() < 0.62;
@@ -374,7 +375,7 @@
         x.lingua = 'pt';
         if (x.sentimento === 'positive') elogiar(x, false);
         x.id = { voc: 'VC-', crm: 'CR-', meta: 'SM-' }[f] + String(20000 + (nn++));
-        x.autor = f === 'crm' ? 'Cliente ' + letra3() + '.' : f === 'voc' ? 'Inquirido' : letra3() + '. ' + letra3() + '.';
+        x.autor = f === 'crm' ? 'Cliente ' + letra3() + '.' : f === 'voc' ? 'Respondente' : letra3() + '. ' + letra3() + '.';
         // Replies: CRM always gets a written answer (legal deadline); Meta often; the VoC survey has no public reply
         var dias3 = Math.round((HOJE - new Date(2024, 11 + m3, x.dia)) / 864e5);
         if (f === 'voc') { x.respondido = false; x.semResposta = true; }
@@ -389,6 +390,16 @@
     });
   }
   function letra3() { return LETRAS.charAt(Math.floor(r3() * LETRAS.length)); }
+  // Complaint books are handled as Jira tickets; phone and email contacts live in the customer unit's CRM.
+  // Split after generation, without drawing new random numbers, so the other figures stay the same.
+  var njr = 0;
+  OUTRAS.forEach(function (x) {
+    if (x.fonte !== 'crm') return;
+    if (x.canal === 'Livro de Reclamações') {
+      x.fonte = 'jira'; x.canal = njr % 3 ? 'Livro de Reclamações Eletrónico' : 'Livro de Reclamações';
+      x.id = 'RCL-' + String(4100 + (njr++));
+    } else x.canal = Number(x.id.slice(3)) % 5 < 3 ? 'Telefone' : 'Email';
+  });
   var FEEDBACK = MENCOES.concat(OUTRAS);
 
   window.COLIBRI_DADOS = { FONTES: FONTES, AREAS: AREAS, AREA_INFO: AREA_INFO, TEMAS: TEMAS, MENCOES: MENCOES, HOJE: HOJE, LINGUAS: LINGUAS,

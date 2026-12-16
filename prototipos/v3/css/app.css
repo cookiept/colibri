@@ -2344,4 +2344,9 @@ button.pending-item:hover { border-color: var(--teal-300); box-shadow: 0 1px 3px
 .pf-q small { font-size: 11.5px; color: var(--muted); }
 .pf-list button { grid-template-columns: 36px minmax(0, 1fr) auto 16px; }
 .ov-row > .ov-fortes { align-self: start; }
+/* v4.88: weaknesses (Onde atuar) and strengths (O que os clientes elogiam) side by side */
+.ov-chart { border-radius: var(--r-card); border-color: var(--card-line); box-shadow: var(--card-shadow); display: flex; flex-direction: column; }
+.ov-row.ov-par { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 20px; }
+.ov-par > .ov-fortes { align-self: stretch; }
+@media (max-width: 900px) { .ov-row.ov-par { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 680px) { .pf-list button { grid-template-columns: 30px minmax(0, 1fr) auto; } }
