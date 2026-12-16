@@ -816,7 +816,8 @@
     var antTxt = j.datas ? (j.n === 1 ? 'no dia anterior' : 'nos ' + j.n + ' dias anteriores') : st.periodo === 1 ? 'em outubro' : 'em ' + mesTxt(j.pDesde) + '–' + mesTxt(j.pAte);
     function antes(v) { return semComp ? 'Desde dez 2023, sem comparação' : v + ' ' + antTxt; }
     var n1 = npsDe(rows), n0 = npsDe(prev), g1 = netGoogle(rows), g0 = netGoogle(prev), r1 = respostas(rows), r0 = respostas(prev);
-    var porF = ORDEM_FONTE.map(function (f) { return { f: f, n: rows.filter(function (x) { return x.fonte === f; }).length }; });
+    var comT = rows.filter(temTexto), comTP = prev.filter(temTexto);
+    var porF = ORDEM_FONTE.map(function (f) { return { f: f, n: comT.filter(function (x) { return x.fonte === f; }).length }; });
     var maxF = Math.max.apply(null, [1].concat(porF.map(function (p) { return p.n; })));
     var capa = 'assets/lojas/capa-overview.jpg?v=1';
     var h = '<div class="page-head hero cover cover-slim" style="' + fotoVar(capa) + '"><div class="cover-txt"><h1>Visão geral</h1><p class="meta">' + esc(areaTxt()) + SEP + periodoTxt(j) + SEP + 'Google, survey VoC, reclamações, CRM e redes sociais</p></div>' +
@@ -835,11 +836,11 @@
       '<p class="kpi-sub tnum">' + antes(sinal(n0.v)) + '</p>' + barra(n1, ['Detratores', 'Passivos', 'Promotores']) + '<p class="kpi-foot tnum">' + nf(n1.n) + ' respostas ao survey, de 0 a 10</p></article>' +
       '<article class="kpi"><h2>Classificação Google<span class="kpi-src">' + marcaFonte('google') + 'Google</span></h2><div class="kpi-num"><b>' + (g1.rating == null ? '–' : nf(g1.rating, 1)) + '<i class="kpi-star" aria-hidden="true">★</i></b>' + pilula(delta(g1.rating, g0.rating, true, 'dec')) + '</div>' +
       '<p class="kpi-sub tnum">' + antes(g0.rating == null ? '–' : nf(g0.rating, 1)) + '</p>' + barra(g1, ['1–3★', '4★', '5★']) + '<p class="kpi-foot tnum">' + nf(g1.n) + ' avaliações' + SEP + '<b>' + nf(partilha(st.area ? [st.area] : D.AREAS, j.d0, j.d1).v, 1) + '</b> por 10 000 transações</p></article>' +
-      '<article class="kpi"><h2>Opiniões<span class="kpi-src">Todas as fontes</span></h2><div class="kpi-num"><b>' + nf(rows.length) + '</b>' + pilula(delta(rows.length, prev.length, null, 'rel')) + '</div>' +
-      '<p class="kpi-sub tnum">' + antes(nf(prev.length)) + '</p><ul class="src-rows">' + porF.map(function (p) {
+      '<article class="kpi"><h2>Comentários<span class="kpi-src">Todas as fontes</span></h2><div class="kpi-num"><b>' + nf(comT.length) + '</b>' + pilula(delta(comT.length, comTP.length, null, 'rel')) + '</div>' +
+      '<p class="kpi-sub tnum">' + antes(nf(comTP.length)) + '</p><ul class="src-rows">' + porF.map(function (p) {
         return '<li>' + marcaFonte(p.f) + '<span class="l">' + FONTE[p.f].curto + '</span><span class="track"><span class="fill" style="width:0" data-w="' + (p.n / maxF * 100).toFixed(1) + '%"></span></span><b class="tnum">' + nf(p.n) + '</b></li>';
       }).join('') + '</ul></article>' +
-      '<article class="kpi"><h2>Respondidos<span class="kpi-src">Sem o survey</span></h2><div class="kpi-num"><b>' + (r1.taxa == null ? '–' : nf(r1.taxa) + '<small>%</small>') + '</b>' + pilula(delta(r1.taxa, r0.taxa, true, 'pp')) + '</div>' +
+      '<article class="kpi"><h2>Comentários respondidos</h2><div class="kpi-num"><b>' + (r1.taxa == null ? '–' : nf(r1.taxa) + '<small>%</small>') + '</b>' + pilula(delta(r1.taxa, r0.taxa, true, 'pp')) + '</div>' +
       '<p class="kpi-sub tnum">' + antes(r0.taxa == null ? '–' : nf(r0.taxa) + '%') + '</p><ul class="src-rows">' + ['google', 'jira', 'crm', 'meta'].map(function (f) {
         var x = respostas(rows.filter(function (y) { return y.fonte === f; }));
         return '<li>' + marcaFonte(f) + '<span class="l">' + FONTE[f].curto + '</span><span class="track"><span class="fill" style="width:0" data-w="' + (x.taxa || 0).toFixed(1) + '%"></span></span><b class="tnum">' + (x.taxa == null ? '–' : nf(x.taxa) + '%') + '</b></li>';
@@ -869,7 +870,7 @@
       (st.area ? '' : ctlSwitch('Âmbito', 'data-nivel', st.ov.nivel, [['global', 'Toda a rede'], ['local', 'Por loja']])) + '</div>' +
       listaPrio(st.area ? prioridades('local', j, st.area) : prioridades(st.ov.nivel, j), 5, true) +
       '<a class="link-u ov-all" href="#/priorities">Todas as prioridades e como são pontuadas</a></section>';
-    snap = { j: j, semComp: semComp, antTxt: antTxt, n1: n1, n0: n0, g1: g1, g0: g0, r1: r1, r0: r0, total: rows.length, totalP: prev.length, porF: porF };
+    snap = { j: j, semComp: semComp, antTxt: antTxt, n1: n1, n0: n0, g1: g1, g0: g0, r1: r1, r0: r0, total: comT.length, totalP: comTP.length, porF: porF };
     var fortes = '<section class="panel ov-fortes" aria-labelledby="t-fortes"><div class="ov-head"><div><h2 id="t-fortes">O que os clientes elogiam</h2><p>Temas com mais comentários positivos' + (st.area ? ' em ' + esc(st.area) : '') + ', de todas as fontes.</p></div></div>' +
       pontosFortes(rows, 5) + '<a class="link-u ov-all" href="#/feedback" id="a-elogios">Ver os elogios em Comentários</a></section>';
     return h + k + graf + '<div class="ov-row ov-par">' + acts + fortes + '</div>' + sent;
@@ -1866,7 +1867,7 @@
       stat('Avaliações', nf(k.total), '', delta(k.total, kp.total, null, 'rel')) +
       stat('Avaliações de 1–2 estrelas', nf(k.neg), '', delta(k.neg, kp.neg, false, 'rel')) +
       stat('Classificação Google', k.rating == null ? '–' : nf(k.rating, 1), k.rating == null ? '' : 'em 5', delta(k.rating, kp.rating, true, 'dec')) +
-      stat('Respondidos', k.taxa == null ? '–' : nf(k.taxa), k.taxa == null ? '' : '%', delta(k.taxa, kp.taxa, true, 'pp')) +
+      stat('Comentários respondidos', k.taxa == null ? '–' : nf(k.taxa), k.taxa == null ? '' : '%', delta(k.taxa, kp.taxa, true, 'pp')) +
       stat('Avaliações por 10 mil vendas', nf(partilha([nome], j.d0, j.d1).v, 1), '', delta(partilha([nome], j.d0, j.d1).v, partilha([nome], j.p0, j.p1).v, true, 'dec')) +
       stat('NPS', sinal(npsDe(todasF).v), '', delta(npsDe(todasF).v, npsDe(todasP).v, true, 'abs')) +
       '</div></section>';
@@ -2123,8 +2124,8 @@
     sl = pptx.addSlide(); cabecalho(sl, 'Números principais', ++n);
     kpi(sl, 0.6, 'NPS do survey VoC', sinal(S.n1.v), delta(S.n1.v, S.n0.v, true, 'abs'), ant(sinal(S.n0.v)));
     kpi(sl, 3.65, 'Classificação Google', S.g1.rating == null ? '–' : nf(S.g1.rating, 1), delta(S.g1.rating, S.g0.rating, true, 'dec'), ant(S.g0.rating == null ? '–' : nf(S.g0.rating, 1)));
-    kpi(sl, 6.7, 'Opiniões, todas as fontes', nf(S.total), delta(S.total, S.totalP, null, 'rel'), ant(nf(S.totalP)));
-    kpi(sl, 9.75, 'Respondidos', S.r1.taxa == null ? '–' : nf(S.r1.taxa) + '%', delta(S.r1.taxa, S.r0.taxa, true, 'pp'), ant(S.r0.taxa == null ? '–' : nf(S.r0.taxa) + '%'));
+    kpi(sl, 6.7, 'Comentários, todas as fontes', nf(S.total), delta(S.total, S.totalP, null, 'rel'), ant(nf(S.totalP)));
+    kpi(sl, 9.75, 'Comentários respondidos', S.r1.taxa == null ? '–' : nf(S.r1.taxa) + '%', delta(S.r1.taxa, S.r0.taxa, true, 'pp'), ant(S.r0.taxa == null ? '–' : nf(S.r0.taxa) + '%'));
     if (S.conv) {
       sl.addText('NPS e saldo Google na mesma escala (−100 a 100)' + (st.ov.tema ? ', ' + st.ov.tema : '') + (st.ov.media3 ? ', média de 3 meses' : ''), { x: 0.6, y: 3.45, w: 12, h: 0.3, fontFace: F, fontSize: 14, bold: true, color: C.ink, margin: 0 });
       var lab = S.conv.meses.map(function (m) { return mesTxt(m); });
@@ -2176,7 +2177,7 @@
     var nps1 = npsDe(S.todasF), nps0 = npsDe(S.todasP);
     K.kpi(sl, 0.6, 'Classificação Google', k.rating == null ? '–' : nf(k.rating, 1), d(k.rating, kp.rating, true, 'dec'), ant(kp.rating == null ? '–' : nf(kp.rating, 1)));
     K.kpi(sl, 3.65, 'NPS do survey VoC', sinal(nps1.v), d(nps1.v, nps0.v, true, 'abs'), ant(sinal(nps0.v)));
-    K.kpi(sl, 6.7, 'Respondidos', k.taxa == null ? '–' : nf(k.taxa) + '%', d(k.taxa, kp.taxa, true, 'pp'), ant(kp.taxa == null ? '–' : nf(kp.taxa) + '%'));
+    K.kpi(sl, 6.7, 'Comentários respondidos', k.taxa == null ? '–' : nf(k.taxa) + '%', d(k.taxa, kp.taxa, true, 'pp'), ant(kp.taxa == null ? '–' : nf(kp.taxa) + '%'));
     K.kpi(sl, 9.75, 'Por tratar', nf(S.pend.length), null, 'Comentários de todas as fontes');
     sl.addText('Avaliações Google por número de estrelas', { x: 0.6, y: 3.5, w: 6, h: 0.3, fontFace: F, fontSize: 14, bold: true, color: C.ink, margin: 0 });
     sl.addChart(pptx.ChartType.bar, [{ name: 'Avaliações', labels: S.dist.map(function (x) { return x.n + ' estrelas'; }), values: S.dist.map(function (x) { return x.c; }) }], Object.assign({}, K.EIXOS,
