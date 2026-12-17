@@ -192,7 +192,7 @@
   var st = {
     periodo: 36, area: '', datas: { de: '2026-11-23', ate: '2026-11-29' },
     fb: { q: '', fonte: '', grav: '', tema: '', resp: '', agrupar: 'grav' },
-    prio: { nivel: 'global', jornada: '', aberto: null, mais: 0, motivo: '' },
+    prio: { nivel: 'global', jornada: '', fonte: '', nivelF: '', aberto: null, mais: 0, motivo: '' },
     ov: { vista: 'tempo', tema: '', media3: true, nivel: 'global', escala: 'pct', stema: '', scomp: [] },
     abertos: {}, mostrar: {}, drawer: null, original: false,
     areasF: { q: '', via: '', servico: '', abertos: '', ordem: 'sent' },
@@ -341,17 +341,17 @@
   var NIVEL_GRAV = { 5: 'Crítica', 4: 'Alta', 3: 'Média', 2: 'Baixa', 1: 'Residual' };
   var REGRA = {}; D.REGRAS.forEach(function (r) { REGRA[r.id] = r; });
   var JORN = {}; D.JORNADA.forEach(function (jn) { JORN[jn.id] = jn; });
-  var COR = { redes: '#E06C9F', todas: '#3D3A36', nps: '#00706B', google: '#E08A1E', neg: '#C9473F', neu: '#D9D5CF', pos: '#00706B', sent: '#4E5BA6' }; // checked for colour blindness (protan ΔE 19)
+  var COR = { crm: '#2F6FD0', redes: '#E06C9F', todas: '#3D3A36', nps: '#00706B', google: '#E08A1E', neg: '#C9473F', neu: '#D9D5CF', pos: '#00706B', sent: '#4E5BA6' }; // checked for colour blindness (protan ΔE 19)
 
   function marcaFonte(f, canal) {
     if (f === 'google') return '<img class="sf" src="' + LOGO.Google + '" alt="">';
     if (f === 'meta') return canal ? '<img class="sf" src="' + (canal === 'Instagram' ? LOGO.Instagram : LOGO.Facebook) + '" alt="">' :
       '<span class="sf-par"><img class="sf" src="' + LOGO.Facebook + '" alt=""><img class="sf" src="' + LOGO.Instagram + '" alt=""></span>';
     if (f === 'jira') return '<img class="sf" src="' + LOGO.Jira + '" alt="">';
-    return '<span class="sf sf-' + f + '" aria-hidden="true">' + ic(f === 'voc' ? 'inquerito' : 'auscultador') + '</span>';
+    return '<span class="sf sf-' + f + '" aria-hidden="true">' + ic(f === 'voc' ? 'inquerito' : 'email') + '</span>';
   }
   function canalTxt(x) {
-    return x.fonte === 'google' ? 'Avaliação Google' : x.fonte === 'voc' ? 'Resposta ao survey VoC' : x.fonte === 'jira' ? x.canal : x.fonte === 'crm' ? 'Contacto por ' + x.canal.toLowerCase() + ' (UCB)' : 'Comentário no ' + x.canal;
+    return x.fonte === 'google' ? 'Avaliação Google' : x.fonte === 'voc' ? 'Resposta ao survey VoC' : x.fonte === 'jira' ? x.canal : x.fonte === 'crm' ? (x.tipo || 'Contacto') + (x.canal === 'Email' ? ' por email' : ' pelo formulário do site') + ' (UCB)' : 'Comentário no ' + x.canal;
   }
   // The customer's score: stars on Google, 0–10 on the survey, nothing for complaints and social comments
   function nota(x) {
@@ -429,13 +429,15 @@
     global: [['sev', 'Gravidade', 25], ['inc', 'Incidência', 25], ['amp', 'Amplitude', 15], ['ten', 'Tendência', 20], ['con', 'Consistência', 15]],
     local: [['sev', 'Gravidade', 30], ['inc', 'Incidência', 30], ['ten', 'Tendência', 25], ['con', 'Consistência', 15]],
   };
+  function pesosDe(area, fonte) { return PESOS[area ? 'local' : 'global'].filter(function (w) { return !fonte || w[0] !== 'con'; }); }
   var SUAVE = 2; // small numbers are pulled towards the reference: 2 comments added on both sides
   var NIVEIS = { act: 'Alta', watch: 'Média', ok: 'Baixa' }; // priority, as in Jira or ServiceNow: 70 or more, 45 to 69, under 45
   var cachePrio = {};
-  function prioridades(nivel, j, soLoja) {
-    var chave = nivel + '|' + j.d0 + '|' + j.d1 + '|' + (soLoja || '');
+  function prioridades(nivel, j, soLoja, fonte) {
+    var chave = nivel + '|' + j.d0 + '|' + j.d1 + '|' + (soLoja || '') + '|' + (fonte || '');
     if (cachePrio[chave]) return cachePrio[chave];
-    var cur = filtrarF(j.d0, j.d1, '', problema), prev = filtrarF(j.p0, j.p1, '', problema);
+    var soF = function (x) { return problema(x) && (!fonte || x.fonte === fonte); };
+    var cur = filtrarF(j.d0, j.d1, '', soF), prev = filtrarF(j.p0, j.p1, '', soF);
     var semAntes = semComparacao(j) || !prev.length;
     // With no period chosen there is nothing before to compare with, so the trend always reads the last 3 months against the 3 before
     var tj = null;
@@ -470,9 +472,10 @@
       var lojas = area ? null : D.AREAS.filter(function (a) { return c.some(function (x) { return x.area === a; }); }).length;
       var pts = { sev: c01(sev - 3), inc: c01(ratio - 1), ten: ten == null ? 0 : c01(ten / 0.5), con: c01((fontes.length - 1) / (ORDEM_FONTE.length - 1)) };
       if (!area) pts.amp = c01(lojas / D.AREAS.length / 0.5);
-      var score = 0; PESOS[area ? 'local' : 'global'].forEach(function (w) { score += w[2] * pts[w[0]]; });
-      score = Math.round(score);
-      return { id: (area ? area + '|' : '|') + t, tema: t, area: area, n: n, sev: sev, inc: inc, ratio: ratio, ten: ten, fontes: fontes, lojas: lojas, pts: pts, score: score,
+      // With one source there is nothing to agree with: consistency drops out and the rest is scaled back to 100
+      var ws = pesosDe(area, fonte), tot = 0, score = 0; ws.forEach(function (w) { tot += w[2]; score += w[2] * pts[w[0]]; });
+      score = Math.round(score / tot * 100);
+      return { id: (area ? area + '|' : '|') + t, tema: t, area: area, n: n, sev: sev, inc: inc, ratio: ratio, ten: ten, tenRef: tj ? 'aos 3 meses anteriores' : 'ao período anterior', fontes: fontes, lojas: lojas, pts: pts, score: score, fonte: fonte || '',
         nivel: score >= 70 ? 'act' : score >= 45 ? 'watch' : 'ok', itens: c };
     }
     if (nivel === 'global') {
@@ -500,10 +503,10 @@
       sev: 'gravidade ' + nf(it.sev, 1),
       inc: nf(it.ratio, 1) + '× ' + (it.area ? 'a taxa da Colibri' : 'a taxa média'),
       amp: 'em ' + it.lojas + ' lojas',
-      ten: it.ten == null ? '' : 'subiu ' + nf(it.ten * 100) + '%',
+      ten: it.ten == null ? '' : 'queixas +' + nf(it.ten * 100) + '% face ' + it.tenRef,
       con: 'em ' + it.fontes.length + ' de ' + ORDEM_FONTE.length + ' fontes',
     };
-    return PESOS[it.area ? 'local' : 'global'].map(function (w) { return { k: w[0], v: w[2] * it.pts[w[0]] }; })
+    return pesosDe(it.area, it.fonte).map(function (w) { return { k: w[0], v: w[2] * it.pts[w[0]] }; })
       .filter(function (r) { return r.v > 0 && txt[r.k]; }).sort(function (p, q) { return q.v - p.v; }).slice(0, max || 3)
       .map(function (r) { return txt[r.k]; });
   }
@@ -552,6 +555,10 @@
   // Priority as signal bars and a word (Linear-style): no coloured pill, only "Alta" is red
   function nivelTag(n) {
     return '<span class="plv plv-' + n + '" title="Prioridade ' + NIVEIS[n].toLowerCase() + '"><svg class="prio-ic" viewBox="0 0 14 14" aria-hidden="true"><rect x="1" y="8.5" width="3" height="4.5" rx="1"/><rect x="5.5" y="5" width="3" height="8" rx="1"/><rect x="10" y="1.5" width="3" height="11.5" rx="1"/></svg>' + NIVEIS[n] + '</span>';
+  }
+  // Priority and score together: the number in the level's colour, the bars and the word, so colour is never alone
+  function prioTag(it) {
+    return '<span class="plv plv-' + it.nivel + ' plv-sc" aria-label="Prioridade ' + NIVEIS[it.nivel].toLowerCase() + ', ' + it.score + ' em 100"><svg class="prio-ic" viewBox="0 0 14 14" aria-hidden="true"><rect x="1" y="8.5" width="3" height="4.5" rx="1"/><rect x="5.5" y="5" width="3" height="8" rx="1"/><rect x="10" y="1.5" width="3" height="11.5" rx="1"/></svg><b class="tnum">' + it.score + '</b><small>' + NIVEIS[it.nivel] + '</small></span>';
   }
   function iconeTema(nome) { var t = tema(nome); return '<span class="ic-circle t-' + (t ? t.icone : 'estrela') + '" aria-hidden="true">' + ic(t ? t.icone : 'estrela') + '</span>'; }
   function curtoTema(nome) { var t = tema(nome); return t ? t.curto : nome; }
@@ -936,7 +943,7 @@
   }
   // Sources that can be added to the sentiment chart. Complaints (Jira) and CRM contacts are negative by nature,
   // so on their own they would draw a flat line at −100; they stay in the total.
-  var FONTES_SENT = [{ id: 'google', nome: 'Google', cor: COR.google }, { id: 'voc', nome: 'Survey', cor: COR.nps }, { id: 'meta', nome: 'Redes sociais', cor: COR.redes }];
+  var FONTES_SENT = [{ id: 'google', nome: 'Google', cor: COR.google }, { id: 'voc', nome: 'Survey', cor: COR.nps }, { id: 'crm', nome: 'CRM', cor: COR.crm }, { id: 'meta', nome: 'Redes sociais', cor: COR.redes }];
   function ctlComparar() {
     return '<div class="ctl"><span class="ctl-k" id="k-cmp">Comparar com</span><div class="cmp-grupo" role="group" aria-labelledby="k-cmp">' + FONTES_SENT.map(function (f) {
       var on = st.ov.scomp.indexOf(f.id) >= 0;
@@ -960,7 +967,7 @@
     return '<ol class="pr-list">' + lista.slice(0, max).map(function (it, i) {
       return '<li><button type="button" data-prio="' + esc(it.id) + '"><span class="pr-rank tnum">' + (i + 1) + '</span>' + iconeTema(it.tema) +
         '<span class="pr-t"><span class="pr-top"><b>' + esc(curtoTema(it.tema)) + '</b>' + (comLoja && it.area ? '<span class="pr-where">' + esc(it.area) + '</span>' : '') + '</span>' +
-        '<span class="pr-why">' + razoes(it, 2).join(SEP) + '</span></span>' + nivelTag(it.nivel) + '<span class="pr-score tnum" aria-label="Pontuação ' + it.score + ' em 100">' + it.score + '</span>' + AL_CHEV + '</button></li>';
+        '<span class="pr-why">' + razoes(it, 2).join(SEP) + '</span></span>' + prioTag(it) + AL_CHEV + '</button></li>';
     }).join('') + '</ol>';
   }
   var AL_CHEV = '<svg class="al-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg>';
@@ -1187,7 +1194,7 @@
     $$('[data-prio]', root).forEach(function (b) {
       b.onclick = function () {
         var id = b.dataset.prio, local = id.charAt(0) !== '|';
-        st.prio.nivel = local ? 'local' : 'global'; st.prio.aberto = id; st.prio.jornada = ''; st.prio.mais = 0;
+        st.prio.nivel = local ? 'local' : 'global'; st.prio.aberto = id; st.prio.jornada = ''; st.prio.fonte = ''; st.prio.nivelF = ''; st.prio.mais = 0;
         if (location.hash === '#/priorities') render(); else location.hash = '#/priorities';
       };
     });
@@ -1199,34 +1206,52 @@
   function pgPrio() {
     var j = janela(), p = st.prio;
     var local = !!st.area || p.nivel === 'local';
-    var todos = local ? prioridades('local', j, st.area || null) : prioridades('global', j);
-    var lista = todos.filter(function (it) { return !p.jornada || D.MOTIVOS[it.tema] && JORNADA_DE(it.tema) === p.jornada; });
+    var todos = local ? prioridades('local', j, st.area || null, p.fonte) : prioridades('global', j, null, p.fonte);
+    var porJ = todos.filter(function (it) { return !p.jornada || D.MOTIVOS[it.tema] && JORNADA_DE(it.tema) === p.jornada; });
+    var lista = porJ.filter(function (it) { return !p.nivelF || it.nivel === p.nivelF; });
+    // NPS and Google rating of each topic (every comment about it, praise included), for the same period and store
+    var todosRows = filtrarF(j.d0, j.d1, ''), mt = {};
+    todosRows.forEach(function (x) {
+      if (x.fonte !== 'voc' && x.fonte !== 'google') return;
+      [x.tema + '|', x.tema + '|' + x.area].forEach(function (k) { var o = mt[k] = mt[k] || { v: [], g: [] }; (x.fonte === 'voc' ? o.v : o.g).push(x); });
+    });
+    function metr(it) { var o = mt[it.tema + '|' + (it.area || '')] || { v: [], g: [] }; return { nps: o.v.length >= 10 ? npsDe(o.v).v : null, nv: o.v.length, g: o.g.length >= 10 ? mediaEstrelas(o.g) : null, ng: o.g.length }; }
     var probs = filtrarF(j.d0, j.d1, undefined, problema);
     // The moment of the stop is a filter like the others; each option says how many problem comments it holds
     var momento = '<label class="sr" for="pf-momento">Momento da paragem</label><select class="select pill" id="pf-momento" data-pref="Momento"><option value="">Todos</option>' + D.JORNADA.map(function (jn) {
       var n = probs.filter(function (x) { return x.jornada === jn.id; }).length;
       return '<option value="' + jn.id + '"' + (p.jornada === jn.id ? ' selected' : '') + '>' + esc(jn.nome) + ' (' + nf(n) + ')</option>';
-    }).join('') + '</select>';
-    var h = '<div class="page-head"><div><h1>Prioridades</h1><p class="meta">' + esc(areaTxt()) + SEP + periodoTxt(j) + SEP + '<b class="tnum">' + nf(probs.length) + '</b> comentários com problema (gravidade 3 a 5) de todas as fontes</p></div></div>' +
-      barraFiltros('', momento, globaisLimpos() && !p.jornada) +
+    }).join('') + '</select>' +
+      '<label class="sr" for="pf-pfonte">Fonte</label><select class="select pill" id="pf-pfonte" data-pref="Fonte"><option value="">Todas</option>' + ORDEM_FONTE.map(function (f) {
+        return '<option value="' + f + '"' + (p.fonte === f ? ' selected' : '') + '>' + esc(FONTE[f].nome) + '</option>';
+      }).join('') + '</select>' +
+      '<label class="sr" for="pf-pnivel">Prioridade</label><select class="select pill" id="pf-pnivel" data-pref="Prioridade"><option value="">Todas</option>' + ['act', 'watch', 'ok'].map(function (n) {
+        var c = porJ.filter(function (it) { return it.nivel === n; }).length;
+        return '<option value="' + n + '"' + (p.nivelF === n ? ' selected' : '') + '>' + NIVEIS[n] + ' (' + nf(c) + ')</option>';
+      }).join('') + '</select>';
+    var h = '<div class="page-head"><div><h1>Prioridades</h1><p class="meta">' + esc(areaTxt()) + SEP + periodoTxt(j) + SEP + '<b class="tnum">' + nf(p.fonte ? probs.filter(function (x) { return x.fonte === p.fonte; }).length : probs.length) + '</b> comentários com problema (gravidade 3 a 5) ' + (p.fonte ? 'de ' + esc(FONTE[p.fonte].nome) : 'de todas as fontes') + '</p></div></div>' +
+      barraFiltros('', momento, globaisLimpos() && !p.jornada && !p.fonte && !p.nivelF) +
       '<div class="toolbar pr-toolbar">' +
       (st.area ? '<p class="pr-lvl-note">Temas em <b>' + esc(st.area) + '</b>, comparados com o mesmo tema em toda a Colibri</p>' :
         ctlSwitch('Ordenar', 'data-pnivel', local ? 'local' : 'global', [['global', 'Por tema'], ['local', 'Por tema e loja']])) +
       '<span class="spacer"></span><a class="link" href="#/method">Como é calculada a prioridade' + ic('seta') + '</a></div>';
-    var cols = (local ? PESOS.local : PESOS.global);
+    var cols = pesosDe(local, p.fonte);
     var vis = Math.max(15, p.mais || 0);
     var iAberto = -1; lista.forEach(function (it, i) { if (it.id === p.aberto) iAberto = i; });
     if (iAberto >= vis) vis = iAberto + 1;
-    h += '<section class="panel"><div class="tbl-wrap"><table class="tbl prio"><thead><tr><th class="num">#</th><th>Tema</th>' + (local && !st.area ? '<th>Loja</th>' : '') + '<th title="Alta: 70 ou mais. Média: 45 a 69. Baixa: menos de 45.">Prioridade</th><th class="num">Pontuação</th>' +
-      cols.map(function (c) { return '<th class="cr-h" title="' + c[2] + ' pontos">' + c[1] + '<small>' + c[2] + ' pts</small></th>'; }).join('') + '<th aria-label="Abrir"></th></tr></thead><tbody>';
-    var nc = 5 + cols.length + (local && !st.area ? 1 : 0);
+    h += '<section class="panel"><div class="tbl-wrap"><table class="tbl prio"><thead><tr><th class="num">#</th><th>Tema</th>' + (local && !st.area ? '<th>Loja</th>' : '') + '<th><span class="nw">Prioridade' + itip('Pontuação de 0 a 100: a soma dos pontos dos critérios à direita. Alta: 70 ou mais. Média: 45 a 69. Baixa: menos de 45.' + (p.fonte ? ' Com uma só fonte a consistência não conta, e a pontuação é recalculada para 100.' : '')) + '</span></th>' +
+      '<th class="num"><span class="nw">Comentários' + itip('Comentários com problema (gravidade 3 a 5) sobre este tema no período' + (p.fonte ? ', de ' + FONTE[p.fonte].nome : ', de todas as fontes') + '. São estes que entram nas contas da prioridade.') + '</span></th>' +
+      '<th class="num"><span class="nw">NPS' + itip('NPS do Survey VoC nas respostas que falam deste tema, elogios incluídos: % de promotores (9 a 10) menos % de detratores (0 a 6). Aparece com 10 respostas ou mais.') + '</span></th>' +
+      '<th class="num"><span class="nw">Google' + itip('Média de estrelas das avaliações Google que falam deste tema, elogios incluídos. Aparece com 10 avaliações ou mais.') + '</span></th>' +
+      cols.map(function (c) { return '<th class="cr-h">' + c[1] + '<small>' + c[2] + ' pts' + itip(EXPL_CRIT[c[0]]) + '</small></th>'; }).join('') + '<th aria-label="Abrir"></th></tr></thead><tbody>';
+    var nc = 7 + cols.length + (local && !st.area ? 1 : 0);
     if (!lista.length) h += '<tr><td colspan="' + nc + '">' + vazio('Nada para ordenar', 'Nenhum tema tem três ou mais comentários com problema ' + (st.area ? 'em ' + esc(st.area) + ' ' : '') + 'em ' + periodoTxt(j) + '. Escolha um período mais longo.', '') + '</td></tr>';
     lista.slice(0, vis).forEach(function (it, i) {
       var aberto = it.id === p.aberto;
       h += '<tr class="row-link pr-row' + (aberto ? ' is-open' : '') + '" data-pid="' + esc(it.id) + '" tabindex="0" aria-expanded="' + aberto + '">' +
-        '<td class="num tnum pr-n">' + (i + 1) + '</td><td><span class="tt-name">' + iconeTema(it.tema) + '<span><b>' + esc(it.tema) + '</b><span>' + esc(JORN[JORNADA_DE(it.tema)].nome) + SEP + it.n + (it.n === 1 ? ' problema' : ' problemas') + '</span></span></span></td>' +
-        (local && !st.area ? '<td class="ell">' + esc(it.area) + '</td>' : '') + '<td>' + nivelTag(it.nivel) + '</td>' +
-        '<td class="num"><span class="pr-sc tnum">' + it.score + '</span></td>' +
+        '<td class="num tnum pr-n">' + (i + 1) + '</td><td><span class="tt-name">' + iconeTema(it.tema) + '<span><b>' + esc(it.tema) + '</b><span>' + esc(JORN[JORNADA_DE(it.tema)].nome) + '</span></span></span></td>' +
+        (local && !st.area ? '<td class="ell">' + esc(it.area) + '</td>' : '') + '<td>' + prioTag(it) + '</td>' +
+        (function () { var m = metr(it); return '<td class="num tnum pr-m">' + nf(it.n) + '</td><td class="num tnum pr-m">' + (m.nps == null ? '<span class="nd">–</span>' : sinal(m.nps)) + '</td><td class="num tnum pr-m">' + (m.g == null ? '<span class="nd">–</span>' : nf(m.g, 1) + '<span class="pr-st">★</span>') + '</td>'; })() +
         cols.map(function (c) { return '<td>' + criterio(it, c[0]) + '</td>'; }).join('') + '<td class="pr-chev">' + ic('baixo') + '</td></tr>';
       if (aberto) h += '<tr class="pr-det"><td colspan="' + nc + '">' + detalhePrio(it) + '</td></tr>';
     });
@@ -1238,6 +1263,13 @@
   function caminho(jid, t) { var n = JORN[jid].nome; return n === t ? [t] : [n, t]; }
   function JORNADA_DE(t) { for (var i = 0; i < D.JORNADA.length; i++) if (D.JORNADA[i].temas.indexOf(t) >= 0) return D.JORNADA[i].id; return null; }
 
+  var EXPL_CRIT = {
+    sev: 'Média da gravidade (1 a 5) dos comentários com problema. Média 3 dá 0 pontos; 4 ou mais dá os pontos todos.',
+    inc: 'Comentários com problema por 100 mil vendas, e quantas vezes isso é a taxa de um tema normal (numa loja, a do mesmo tema em toda a Colibri). 1× dá 0 pontos; 2× ou mais dá os pontos todos.',
+    amp: 'Em quantas das 35 lojas aparece o tema. Metade das lojas ou mais dá os pontos todos.',
+    ten: 'Quanto subiram os comentários com problema, por vendas, face ao período anterior. Sem período escolhido, compara os últimos 3 meses com os 3 anteriores. Estável dá 0 pontos; +50% ou mais dá os pontos todos.',
+    con: 'Quantas das 5 fontes assinalam o tema (ícones a cor). Uma fonte dá 0 pontos; as 5 dão os pontos todos.',
+  };
   // One criterion: the measured value and a bar for the points it earns (0 to 1)
   function criterio(it, k) {
     var v = {
@@ -1275,7 +1307,7 @@
         var on = x.m === mSel;
         return '<li><button type="button" data-motivo="' + esc(x.m) + '" aria-pressed="' + on + '"' + (on ? ' class="on"' : '') + '><span class="l">' + esc(x.m) + '</span><span class="track"><span class="fill" style="width:' + (x.n / mx * 100).toFixed(1) + '%"></span></span><b class="tnum">' + x.n + '</b><span class="pc tnum">' + nf(x.n / it.n * 100) + '%</span></button></li>';
       }).join('') + '</ul><p class="pr-hint">Escolha um motivo para ler os comentários.</p><p class="pr-srcline">' + porF.map(function (x) { return '<span>' + marcaFonte(x.f) + FONTE[x.f].curto + ' <b class="tnum">' + x.n + '</b></span>'; }).join('') + '</p>' +
-      '<p class="pr-pts">Pontuação ' + it.score + ': ' + PESOS[it.area ? 'local' : 'global'].map(function (w) { return w[1].toLowerCase() + ' ' + nf(w[2] * it.pts[w[0]]) + '/' + w[2]; }).join(', ') + '.</p></div>' +
+      '<p class="pr-pts">Prioridade ' + it.score + ' em 100: ' + pesosDe(it.area, it.fonte).map(function (w) { return w[1].toLowerCase() + ' ' + nf(w[2] * it.pts[w[0]]) + '/' + w[2]; }).join(', ') + '.</p></div>' +
       '<div class="pr-com-col"><h3>O que escreveram <small>' + (mSel ? esc(mSel) + SEP + nComs + (nComs === 1 ? ' comentário' : ' comentários') + SEP + '<button type="button" class="link" data-motivo="">Todos os motivos</button>' : 'Os mais graves primeiro') + '</small></h3><ul class="pr-com">' + coms.map(function (x) {
         return '<li><button type="button" data-abrir="' + x.id + '">' + marcaFonte(x.fonte, x.canal) + '<span class="t"><span class="mot">' + esc(x.motivo) + '</span><span class="q">“' + esc(x.texto) + '”</span><span class="m">' + selo(x.grav) + '<span>' + esc(x.area) + SEP + quando(x) + '</span></span></span></button></li>';
       }).join('') + '</ul><button type="button" class="btn btn-outline" data-verfb="' + esc(it.id) + '">Ver os ' + it.n + ' em Comentários' + ic('seta') + '</button></div></div>';
@@ -1284,7 +1316,9 @@
   function ligarPrio() {
     var p = st.prio;
     if ($('pf-momento')) $('pf-momento').onchange = function (e) { p.jornada = e.target.value; p.aberto = null; p.mais = 0; render(); };
-    if ($('fbar-limpar')) $('fbar-limpar').onclick = function () { limparGlobais(); p.jornada = ''; p.aberto = null; render(); };
+    if ($('fbar-limpar')) $('fbar-limpar').onclick = function () { limparGlobais(); p.jornada = ''; p.fonte = ''; p.nivelF = ''; p.aberto = null; render(); };
+    if ($('pf-pfonte')) $('pf-pfonte').onchange = function (e) { p.fonte = e.target.value; p.aberto = null; p.mais = 0; render(); };
+    if ($('pf-pnivel')) $('pf-pnivel').onchange = function (e) { p.nivelF = e.target.value; p.aberto = null; p.mais = 0; render(); };
     $$('[data-pnivel]').forEach(function (b) { b.onclick = function () { p.nivel = b.dataset.pnivel; p.aberto = null; p.mais = 0; render(); }; });
     if ($('pr-mais')) $('pr-mais').onclick = function () { p.mais = Math.max(15, p.mais || 0) + 15; render(); };
     $$('tr[data-pid]').forEach(function (tr) {
@@ -1496,7 +1530,7 @@
     if (!x) { fecharGaveta(); return; }
     var e = estadoDe(x), resp = isResp(x), pede = x.fonte !== 'voc' && x.sentimento !== 'positive' || x.fonte === 'google';
     var recolha = new Date(dataDe(x).getTime() + DIA), r = REGRA[x.regra];
-    var origem = { google: 'Publicado no Google', voc: 'Respondeu ao survey VoC', jira: 'Registado no ' + x.canal + ' e aberto no Jira', crm: 'Contacto por ' + x.canal.toLowerCase() + ' para a UCB', meta: 'Publicado no ' + x.canal }[x.fonte];
+    var origem = { google: 'Publicado no Google', voc: 'Respondeu ao survey VoC', jira: 'Registado no ' + x.canal + ' e aberto no Jira', crm: (x.tipo || 'Contacto') + (x.canal === 'Email' ? ' enviado por email' : ' enviado pelo formulário do site') + ' para a UCB', meta: 'Publicado no ' + x.canal }[x.fonte];
     var passos = [
       { ok: true, ic: 'entrada', t: origem, s: dataLonga(x) + ', recolhido às 02:00 de ' + recolha.getDate() + ' ' + MES[recolha.getMonth()] },
       { ok: true, ic: 'etiqueta', t: 'Lido pela IA', s: caminho(x.jornada, x.tema).concat(x.motivo).join(' › ') },
@@ -2143,7 +2177,7 @@
     };
     var nomes = { sev: 'Gravidade', inc: 'Incidência', amp: 'Amplitude', ten: 'Tendência', con: 'Consistência' };
     function pesoDe(nv, k) { var w = PESOS[nv].filter(function (x) { return x[0] === k; })[0]; return w ? w[2] : '–'; }
-    h += sec('score', 'Pontuação de prioridade', 'Cada tema recebe pontos de 0 a 100, a dois níveis: em toda a Colibri (tema) e em cada loja (tema × loja). Os pontos crescem em linha reta desde zero até ao valor que dá a pontuação máxima.',
+    h += sec('score', 'Pontuação de prioridade', 'Cada tema recebe pontos de 0 a 100, a dois níveis: em toda a Colibri (tema) e em cada loja (tema × loja). Os pontos crescem em linha reta desde zero até ao valor que dá a pontuação máxima. Com o filtro Fonte só há uma fonte, por isso a consistência não conta e a pontuação é recalculada para 100.',
       '<div class="tbl-wrap"><table class="tbl mt-tbl"><thead><tr><th>Critério</th><th>O que mede</th><th>Pontuação máxima quando</th><th class="num">Colibri</th><th class="num">Loja</th></tr></thead><tbody>' +
       ['sev', 'inc', 'amp', 'ten', 'con'].map(function (k) {
         return '<tr><td><b>' + nomes[k] + '</b></td><td class="mt-quando">' + expl[k][0] + '</td><td>' + expl[k][1] + '</td><td class="num tnum">' + pesoDe('global', k) + '</td><td class="num tnum">' + pesoDe('local', k) + '</td></tr>';
@@ -2233,14 +2267,13 @@
     // Priority table, as on the Prioridades page
     function tabelaPrio(sl, lista, comLoja, y) {
       var hd = function (t, al) { return { text: t, options: { bold: true, color: C.muted, align: al || 'left', fill: { color: C.surf } } }; };
-      var cab = [hd('#', 'right'), hd('Tema')].concat(comLoja ? [hd('Loja')] : []).concat([hd('Nível'), hd('Pontuação', 'right'), hd('Porquê')]);
+      var cab = [hd('#', 'right'), hd('Tema')].concat(comLoja ? [hd('Loja')] : []).concat([hd('Prioridade'), hd('Porquê')]);
       var corpo = lista.slice(0, 10).map(function (it, i) {
         return [{ text: String(i + 1), options: { align: 'right', color: C.muted } }, it.tema].concat(comLoja ? [it.area] : []).concat([
-          { text: NIVEIS[it.nivel], options: { bold: it.nivel === 'act', color: it.nivel === 'act' ? C.bad : it.nivel === 'watch' ? C.ink : C.muted } },
-          { text: String(it.score), options: { align: 'right', bold: true } }, razoes(it, 3).join('; ')]);
+          { text: it.score + '  ' + NIVEIS[it.nivel], options: { bold: true, color: it.nivel === 'act' ? C.bad : it.nivel === 'watch' ? C.ink : C.muted } }, razoes(it, 3).join('; ')]);
       });
       if (!corpo.length) corpo = [[{ text: 'Nada para ordenar neste período.', options: { colspan: cab.length, color: C.muted } }]];
-      sl.addTable([cab].concat(corpo), { x: 0.6, y: y || 1.6, w: 12.1, colW: comLoja ? [0.5, 2.5, 2.2, 1.1, 1.25, 4.55] : [0.5, 3.1, 1.2, 1.25, 6.05], fontFace: F, fontSize: 12, color: C.ink, border: { type: 'solid', pt: 0.5, color: C.line }, rowH: 0.42, valign: 'middle' });
+      sl.addTable([cab].concat(corpo), { x: 0.6, y: y || 1.6, w: 12.1, colW: comLoja ? [0.5, 2.5, 2.2, 1.6, 5.3] : [0.5, 3.1, 1.6, 6.9], fontFace: F, fontSize: 12, color: C.ink, border: { type: 'solid', pt: 0.5, color: C.line }, rowH: 0.42, valign: 'middle' });
     }
     return { pptx: pptx, C: C, F: F, logo: logo, EIXOS: EIXOS, cabecalho: cabecalho, kpi: kpi, capa: capa, tabelaPrio: tabelaPrio };
   }

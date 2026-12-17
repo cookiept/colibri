@@ -2377,3 +2377,20 @@ button.pending-item:hover { border-color: var(--teal-300); box-shadow: 0 1px 3px
 .scd-facts span.nw { display: inline-flex; align-items: center; }
 .scd-facts .itip { width: 16px; height: 16px; margin-left: 3px; }
 .scd-facts .itip svg { width: 14px; height: 14px; }
+
+/* v5.04: prioridade com a pontuação; métricas por tema */
+.plv-sc { gap: 6px; }
+.plv-sc b { font-family: var(--f-display); font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
+.plv-sc small { font-size: 12.5px; font-weight: 500; }
+.plv-ok.plv-sc b { color: var(--ink-2); }
+.prio .pr-m { font-size: 14.5px; color: var(--ink); }
+.prio .pr-m .nd { color: var(--faint); }
+.pr-st { color: #E08A1E; font-size: 12px; margin-left: 2px; }
+.prio th .itip { vertical-align: -3px; }
+.prio { min-width: 1080px; }
+.prio th, .prio td { padding-left: 8px; padding-right: 8px; }
+.prio .cr { min-width: 70px; }
+.prio .cr-src { gap: 2px; }
+.prio th.cr-h small { display: flex; align-items: center; }
+.prio th.cr-h small .itip { width: 16px; height: 16px; margin-left: 3px; }
+.prio th.cr-h small .itip svg { width: 13px; height: 13px; }

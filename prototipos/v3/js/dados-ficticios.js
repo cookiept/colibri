@@ -331,7 +331,7 @@
     { id: 'google', nome: 'Avaliações Google', curto: 'Google', canais: ['Google'], metrica: 'Estrelas 1–5', publico: true, perfil: 'Só o nome público', fase: 'Piloto' },
     { id: 'voc', nome: 'Survey VoC (Qualtrics)', curto: 'VoC', canais: ['Survey VoC'], metrica: 'NPS 0–10', publico: false, perfil: 'Faixa etária, motivo da viagem e frequência', fase: 'Piloto' },
     { id: 'jira', nome: 'Reclamações (Jira)', curto: 'Jira', canais: ['Livro de Reclamações', 'Livro de Reclamações Eletrónico'], metrica: '–', publico: false, perfil: 'Nome e contacto (dados pessoais, não mostrados)', fase: 'A seguir' },
-    { id: 'crm', nome: 'Contactos CRM (UCB)', curto: 'CRM', canais: ['Telefone', 'Email'], metrica: '–', publico: false, perfil: 'Nome e contacto (dados pessoais, não mostrados)', fase: 'A seguir' },
+    { id: 'crm', nome: 'Contactos CRM (UCB)', curto: 'CRM', canais: ['Email', 'Formulário do site'], metrica: '–', publico: false, perfil: 'Nome e contacto (dados pessoais, não mostrados)', fase: 'A seguir' },
     { id: 'meta', nome: 'Facebook e Instagram', curto: 'Redes sociais', canais: ['Facebook', 'Instagram'], metrica: 'Facebook: recomenda sim ou não. Instagram: só comentário', publico: true, perfil: 'Só o nome do perfil público', fase: 'A seguir' },
   ];
   // Topic weights differ by source, so the sources agree on some topics and not on others
@@ -390,7 +390,22 @@
     });
   }
   function letra3() { return LETRAS.charAt(Math.floor(r3() * LETRAS.length)); }
-  // Complaint books are handled as Jira tickets; phone and email contacts live in the customer unit's CRM.
+  // Clarification requests that reach the CRM: a question, no problem (neutral, severity 1)
+  var ESCLARECER = {
+    'Casas de banho': 'Há fraldário nas casas de banho da área de serviço?',
+    'Atendimento': 'Qual é o horário da loja durante a noite?',
+    'Comida e bebida': 'As refeições têm informação sobre alergénios?',
+    'Preço': 'Os preços são iguais em todas as lojas Colibri?',
+    'Caixa e pagamento': 'Posso pagar com MB Way ou cartão refeição?',
+    'Chegada e estacionamento': 'Há carregadores para carros elétricos nesta área de serviço?',
+    'Zona de refeições': 'Posso reservar mesas para um grupo grande?',
+    'Máquinas de venda': 'As máquinas de venda aceitam pagamento com cartão?',
+    'Reembolsos e faturas': 'Como peço a fatura com NIF de uma compra já feita?',
+    'Serviço Colibri Express': 'Como funciona a encomenda no Colibri Express?',
+    'Zonas infantis': 'A zona infantil está aberta todo o dia?',
+    'Produtos': 'Têm produtos sem glúten nas lojas?',
+  };
+  // Complaint books are handled as Jira tickets; email and site-form contacts (complaints and clarification requests) live in the customer unit's CRM.
   // Split after generation, without drawing new random numbers, so the other figures stay the same.
   var njr = 0;
   OUTRAS.forEach(function (x) {
@@ -398,7 +413,16 @@
     if (x.canal === 'Livro de Reclamações') {
       x.fonte = 'jira'; x.canal = njr % 3 ? 'Livro de Reclamações Eletrónico' : 'Livro de Reclamações';
       x.id = 'RCL-' + String(4100 + (njr++));
-    } else x.canal = Number(x.id.slice(3)) % 5 < 3 ? 'Telefone' : 'Email';
+    } else {
+      var k = Number(x.id.slice(3));
+      x.canal = k % 5 < 3 ? 'Email' : 'Formulário do site';
+      x.tipo = 'Queixa';
+      // About a third are clarification requests: neutral, no problem, still answered
+      if (k % 20 < 7 && ESCLARECER[x.tema]) {
+        x.tipo = 'Pedido de esclarecimento'; x.sentimento = 'neutral'; x.texto = ESCLARECER[x.tema];
+        x.motivo = 'Pedido de esclarecimento'; x.sinais = []; x.muitoMau = false; x.grav = 1; x.regra = 'R7';
+      }
+    }
   });
   var FEEDBACK = MENCOES.concat(OUTRAS);
 
