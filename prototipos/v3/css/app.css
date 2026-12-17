@@ -2413,3 +2413,32 @@ button.pending-item:hover { border-color: var(--teal-300); box-shadow: 0 1px 3px
 .tbl-lojas th.th-av { width: 118px; }
 .th-ord .th-btn { white-space: nowrap; }
 @media (max-width: 1500px) { .tbl-lojas .resp-bar { display: none; } }
+
+/* v5.06: página da loja com Google e NPS lado a lado */
+.scd-duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; padding: 14px 0 4px; border-top: 1px solid var(--line); }
+.scd-met { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding-right: 20px; }
+.scd-met + .scd-met { padding: 0 0 0 20px; border-left: 1px solid var(--line); }
+.scd-k { display: flex; align-items: center; gap: 7px; margin: 0; font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
+.scd-k .sf { width: 16px; height: 16px; }
+.scd-met .scd-score { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.scd-met .scd-score b { font-size: 38px; }
+.scd-met .scd-score > span:last-child { flex-basis: 100%; margin-top: 0; }
+.scd-met .scd-dist li { grid-template-columns: 38px minmax(0, 1fr) 30px; }
+.scd-met .scd-dist .s { white-space: nowrap; }
+.scd-dist-nps .pro .bar i { background: #00706B; }
+.scd-dist-nps .pas .bar i { background: #BDB8B0; }
+.scd-dist-nps .det .bar i { background: #C9473F; }
+.scd-pos { margin: 2px 0 0; font-size: 13.5px; color: var(--muted); display: flex; align-items: center; flex-wrap: wrap; gap: 0 2px; }
+.scd-pos b { color: var(--ink); font-weight: 600; margin-right: 4px; }
+.scd-pos .scd-media { margin-left: auto; }
+.lj-mais { margin: 0; padding: 4px 18px 16px; }
+.loja-360 .panel-head .ctl, .loja-tneg .panel-head .ctl { flex: none; }
+.loja-conv .panel-head { align-items: flex-start; }
+.loja-conv .panel-head p { max-width: 640px; }
+#ch-loja-conv { height: 280px; }
+@media (max-width: 700px) {
+  .scd-duo { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .scd-met + .scd-met { padding: 16px 0 0; border-left: 0; border-top: 1px solid var(--line); }
+  .loja-conv .panel-head, .loja-tneg .panel-head { flex-wrap: wrap; }
+}
+.loja-conv .legend { flex: none; } .loja-conv .legend span { white-space: nowrap; }
