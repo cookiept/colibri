@@ -2462,3 +2462,12 @@ button.pending-item:hover { border-color: var(--teal-300); box-shadow: 0 1px 3px
 .cr-src-n .off .sf, .cr-src-n .off .sf-par { opacity: .25; filter: grayscale(1); }
 .cr-src-n .off small { color: var(--faint); }
 .prio .cr-src-n { gap: 4px; }
+
+/* v5.08: cartão CRM (Jira e STE) na Visão geral */
+.kpi-grid.v360 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.kpi-crm .kpi-src .sf { margin-right: -2px; }
+@media (min-width: 1101px) and (max-width: 1700px) {
+  .kpi-grid.v360 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .kpi-grid.v360 > .kpi { grid-column: span 2; }
+  .kpi-grid.v360 > .kpi:nth-child(n+4) { grid-column: span 3; }
+}

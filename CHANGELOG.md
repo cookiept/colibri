@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v5.08): cartão CRM na Visão geral, ao lado do Google (Jira com as reclamações das lojas e UCB com os contactos escritos; reclamações e pedidos de esclarecimento, por 10 mil vendas). Fontes com o nome do sistema: Jira (reclamações das lojas) e UCB (contactos escritos). Filtro Tipo de processo na página Comentários. PowerPoint com o cartão CRM.
 - v3 (v5.07): Prioridades mostra os comentários com problema de cada fonte por baixo do ícone da fonte, na coluna Consistência (a cor continua a dizer se a fonte assinala o tema).
 - v3 (v5.06): página da loja com nota Google e NPS lado a lado (distribuição e posição entre as 35 em cada um), gráfico NPS × Google Reviews da loja, "por tema" com escolha entre Google 1–2★ e detratores do NPS, filtro Fonte em "Onde atuar aqui" e "O que os clientes elogiam aqui". PowerPoint da loja igual.
 - v3 (v5.05): Lojas ordena ao clicar no nome da coluna (seta mostra a ordem; no telemóvel fica o "Ordenar por"); NPS passa para o lado da nota Google; tabela cabe no ecrã (nome do gestor só em ecrãs largos).
