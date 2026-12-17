@@ -2442,3 +2442,23 @@ button.pending-item:hover { border-color: var(--teal-300); box-shadow: 0 1px 3px
   .loja-conv .panel-head, .loja-tneg .panel-head { flex-wrap: wrap; }
 }
 .loja-conv .legend { flex: none; } .loja-conv .legend span { white-space: nowrap; }
+/* v5.07: comentários por fonte nas Prioridades */
+.prio .pr-com-n { min-width: 120px; }
+.prio .pr-com-n > b { display: block; font-weight: 500; }
+.pr-porf { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 3px 9px; margin-top: 4px; max-width: 132px; margin-left: auto; font-size: 12px; color: var(--muted); }
+.pr-porf > span { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.pr-porf .sf { width: 13px; height: 13px; }
+.pr-porf .sf-par .sf { width: 12px; height: 12px; }
+.pr-porf { flex-wrap: nowrap; max-width: none; gap: 0 7px; }
+.prio .pr-com-n > b { display: inline; }
+.pr-porf { gap: 0 6px; font-size: 11.5px; }
+.pr-porf > span { gap: 2px; }
+.pr-porf .sf { width: 12px; height: 12px; }
+.prio .pr-com-n { min-width: 0; }
+.cr-src-n { gap: 6px; }
+.cr-src-n > span { display: inline-flex; flex-direction: column; align-items: center; gap: 1px; min-width: 20px; }
+.cr-src-n small { font-size: 10.5px; color: var(--ink-2); line-height: 1.2; }
+.cr-src-n .off { opacity: 1; filter: none; }
+.cr-src-n .off .sf, .cr-src-n .off .sf-par { opacity: .25; filter: grayscale(1); }
+.cr-src-n .off small { color: var(--faint); }
+.prio .cr-src-n { gap: 4px; }

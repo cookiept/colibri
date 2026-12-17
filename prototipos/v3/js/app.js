@@ -1241,7 +1241,7 @@
     var iAberto = -1; lista.forEach(function (it, i) { if (it.id === p.aberto) iAberto = i; });
     if (iAberto >= vis) vis = iAberto + 1;
     h += '<section class="panel"><div class="tbl-wrap"><table class="tbl prio"><thead><tr><th class="num">#</th><th>Tema</th>' + (local && !st.area ? '<th>Loja</th>' : '') + '<th><span class="nw">Prioridade' + itip('Pontuação de 0 a 100: a soma dos pontos dos critérios à direita. Alta: 70 ou mais. Média: 45 a 69. Baixa: menos de 45.' + (p.fonte ? ' Com uma só fonte a consistência não conta, e a pontuação é recalculada para 100.' : '')) + '</span></th>' +
-      '<th class="num"><span class="nw">Comentários' + itip('Comentários com problema (gravidade 3 a 5) sobre este tema no período' + (p.fonte ? ', de ' + FONTE[p.fonte].nome : ', de todas as fontes') + '. São estes que entram nas contas da prioridade.') + '</span></th>' +
+      '<th class="num"><span class="nw">Comentários' + itip('Comentários com problema (gravidade 3 a 5) sobre este tema no período' + (p.fonte ? ', de ' + FONTE[p.fonte].nome : ', de todas as fontes') + '. São estes que entram nas contas da prioridade. Quantos vêm de cada fonte está na coluna Consistência.') + '</span></th>' +
       '<th class="num"><span class="nw">NPS' + itip('NPS do Survey VoC nas respostas que falam deste tema, elogios incluídos: % de promotores (9 a 10) menos % de detratores (0 a 6). Aparece com 10 respostas ou mais.') + '</span></th>' +
       '<th class="num"><span class="nw">Google' + itip('Média de estrelas das avaliações Google que falam deste tema, elogios incluídos. Aparece com 10 avaliações ou mais.') + '</span></th>' +
       cols.map(function (c) { return '<th class="cr-h">' + c[1] + '<small>' + c[2] + ' pts' + itip(EXPL_CRIT[c[0]]) + '</small></th>'; }).join('') + '<th aria-label="Abrir"></th></tr></thead><tbody>';
@@ -1269,7 +1269,7 @@
     inc: 'Comentários com problema por 100 mil vendas, e quantas vezes isso é a taxa de um tema normal (numa loja, a do mesmo tema em toda a Colibri). 1× dá 0 pontos; 2× ou mais dá os pontos todos.',
     amp: 'Em quantas das 35 lojas aparece o tema. Metade das lojas ou mais dá os pontos todos.',
     ten: 'Quanto subiram os comentários com problema, por vendas, face ao período anterior. Sem período escolhido, compara os últimos 3 meses com os 3 anteriores. Estável dá 0 pontos; +50% ou mais dá os pontos todos.',
-    con: 'Quantas das 5 fontes assinalam o tema (ícones a cor). Uma fonte dá 0 pontos; as 5 dão os pontos todos.',
+    con: 'Quantas das 5 fontes assinalam o tema. Por baixo de cada fonte está o número de comentários com problema que vêm dela. A cor quer dizer que a fonte assinala o tema (pelo menos 1 em cada 12 dos problemas dessa fonte são sobre ele); a cinzento, tem poucos. Uma fonte dá 0 pontos; as 5 dão os pontos todos.',
   };
   // One criterion: the measured value and a bar for the points it earns (0 to 1)
   function criterio(it, k) {
@@ -1278,7 +1278,7 @@
       inc: nf(it.inc, 1) + '<small>' + SEP + nf(it.ratio, 1) + '×</small>',
       amp: it.lojas + '<small> lojas</small>',
       ten: it.ten == null ? '<small>sem comparação</small>' : (it.ten >= 0 ? '↑ ' : '↓ ') + nf(Math.abs(it.ten * 100)) + '%',
-      con: '<span class="cr-src">' + ORDEM_FONTE.map(function (f) { return '<span class="' + (it.fontes.indexOf(f) >= 0 ? 'on' : 'off') + '" title="' + FONTE[f].nome + (it.fontes.indexOf(f) >= 0 ? '' : ': não assinala') + '">' + marcaFonte(f) + '</span>'; }).join('') + '</span>',
+      con: '<span class="cr-src cr-src-n">' + (it.fonte ? [it.fonte] : ORDEM_FONTE).map(function (f) { var c = it.itens.filter(function (x) { return x.fonte === f; }).length, on = it.fontes.indexOf(f) >= 0; return '<span class="' + (on ? 'on' : 'off') + '" title="' + FONTE[f].nome + ': ' + c + (c === 1 ? ' comentário' : ' comentários') + (on ? '' : ', não assinala') + '">' + marcaFonte(f) + '<small class="tnum">' + nf(c) + '</small></span>'; }).join('') + '</span>',
     }[k];
     var pt = it.pts[k];
     return '<span class="cr"><span class="cr-v tnum">' + v + '</span><span class="cr-bar" aria-label="' + nf(pt * 100) + '% dos pontos"><i style="width:' + (pt * 100).toFixed(0) + '%"></i></span></span>';

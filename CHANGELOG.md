@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v5.07): Prioridades mostra os comentários com problema de cada fonte por baixo do ícone da fonte, na coluna Consistência (a cor continua a dizer se a fonte assinala o tema).
 - v3 (v5.06): página da loja com nota Google e NPS lado a lado (distribuição e posição entre as 35 em cada um), gráfico NPS × Google Reviews da loja, "por tema" com escolha entre Google 1–2★ e detratores do NPS, filtro Fonte em "Onde atuar aqui" e "O que os clientes elogiam aqui". PowerPoint da loja igual.
 - v3 (v5.05): Lojas ordena ao clicar no nome da coluna (seta mostra a ordem; no telemóvel fica o "Ordenar por"); NPS passa para o lado da nota Google; tabela cabe no ecrã (nome do gestor só em ecrãs largos).
 - v3 (v5.04): Prioridades com filtros Fonte e Prioridade, prioridade e pontuação juntas (número na cor do nível), colunas Comentários, NPS e Google por tema, explicação ⓘ em cada critério. "Onde atuar" diz a tendência por extenso. CRM passa a email e formulário do site, com queixas e pedidos de esclarecimento (neutros), e entra no "Comparar com" do Sentimento.
