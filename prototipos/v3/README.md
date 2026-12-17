@@ -2,7 +2,7 @@
 
 Versão atual do painel, publicada em [cookiept.github.io/colibri](https://cookiept.github.io/colibri/).
 
-**Dados fictícios**, gerados em `js/dados-ficticios.js`: 35 lojas, dezembro de 2023 a novembro de 2026, avaliações Google, respostas ao survey VoC, Jira (reclamações das lojas), contactos escritos da UCB e comentários do Facebook e Instagram. Os nomes das lojas seguem áreas de serviço reais. As opiniões, as notas, os gestores e as fotos dos gestores são inventados.
+**Dados fictícios**, gerados em `js/dados-ficticios.js`: 35 lojas, dezembro de 2023 a novembro de 2026, avaliações Google, respostas ao survey VoC, Jira (reclamações das lojas), STE/Salesforce (contactos escritos da UCB) e comentários do Facebook e Instagram. Os nomes das lojas seguem áreas de serviço reais. As opiniões, as notas, os gestores e as fotos dos gestores são inventados.
 
 ## Páginas
 

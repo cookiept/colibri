@@ -12,7 +12,7 @@ Protótipo de um painel que junta numa só vista o que os clientes dizem das 35 
 - **Comentários:** todas as opiniões, com filtros, gravidade e estado.
 - **Metodologia:** de onde vêm os números e como são calculados.
 
-Fontes previstas: avaliações Google, survey VoC (Qualtrics), Jira (reclamações das lojas), contactos escritos da UCB e Facebook e Instagram.
+Fontes previstas: avaliações Google, survey VoC (Qualtrics), Jira (reclamações das lojas), STE/Salesforce (contactos escritos da UCB) e Facebook e Instagram.
 
 ## Estado
 

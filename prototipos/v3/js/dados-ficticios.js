@@ -331,7 +331,7 @@
     { id: 'google', nome: 'Avaliações Google', curto: 'Google', canais: ['Google'], metrica: 'Estrelas 1–5', publico: true, perfil: 'Só o nome público', fase: 'Piloto' },
     { id: 'voc', nome: 'Survey VoC (Qualtrics)', curto: 'VoC', canais: ['Survey VoC'], metrica: 'NPS 0–10', publico: false, perfil: 'Faixa etária, motivo da viagem e frequência', fase: 'Piloto' },
     { id: 'jira', nome: 'Jira (reclamações das lojas)', curto: 'Jira', canais: ['Livro de Reclamações', 'Livro de Reclamações Eletrónico'], metrica: '–', publico: false, perfil: 'Nome e contacto (dados pessoais, não mostrados)', fase: 'A seguir' },
-    { id: 'crm', nome: 'UCB (contactos escritos)', curto: 'UCB', canais: ['Email', 'Formulário do site'], metrica: '–', publico: false, perfil: 'Nome e contacto (dados pessoais, não mostrados)', fase: 'A seguir' },
+    { id: 'crm', nome: 'STE/Salesforce (UCB)', curto: 'STE', canais: ['Email', 'Formulário do site'], metrica: '–', publico: false, perfil: 'Nome e contacto (dados pessoais, não mostrados)', fase: 'A seguir' },
     { id: 'meta', nome: 'Facebook e Instagram', curto: 'Redes sociais', canais: ['Facebook', 'Instagram'], metrica: 'Facebook: recomenda sim ou não. Instagram: só comentário', publico: true, perfil: 'Só o nome do perfil público', fase: 'A seguir' },
   ];
   // Topic weights differ by source, so the sources agree on some topics and not on others
@@ -405,7 +405,7 @@
     'Zonas infantis': 'A zona infantil está aberta todo o dia?',
     'Produtos': 'Têm produtos sem glúten nas lojas?',
   };
-  // Complaint books are handled as Jira tickets in the stores; email and site-form contacts (complaints and clarification requests) live in the customer unit's CRM. Both are CRM.
+  // Complaint books are handled as Jira tickets in the stores; email and site-form contacts (complaints and clarification requests) live in the customer unit's STE (moving to Salesforce). Both are CRM.
   // Split after generation, without drawing new random numbers, so the other figures stay the same.
   var njr = 0;
   OUTRAS.forEach(function (x) {
