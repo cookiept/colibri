@@ -2394,3 +2394,22 @@ button.pending-item:hover { border-color: var(--teal-300); box-shadow: 0 1px 3px
 .prio th.cr-h small { display: flex; align-items: center; }
 .prio th.cr-h small .itip { width: 16px; height: 16px; margin-left: 3px; }
 .prio th.cr-h small .itip svg { width: 13px; height: 13px; }
+
+/* v5.05: ordenar a tabela das Lojas pelos cabeçalhos */
+.th-btn { appearance: none; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; font: inherit; color: inherit; text-align: inherit; letter-spacing: inherit; border-radius: 6px; }
+.th-btn:focus-visible { outline: 2px solid var(--teal, #00706B); outline-offset: 2px; }
+.th-seta { width: 11px; height: 11px; margin-left: 4px; vertical-align: -1px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity .12s; }
+.th-ord:hover .th-seta, .th-btn:focus-visible .th-seta { opacity: .45; }
+.th-ord.on { color: var(--ink); }
+.th-ord.on .th-seta { opacity: 1; color: var(--teal, #00706B); }
+.th-ord:hover { color: var(--ink); }
+@media (min-width: 901px) { .so-movel { display: none; } }
+.th-in { display: inline; }
+.th-in .itip { margin-bottom: 1px; }
+.tbl-lojas td:last-child { min-width: 104px; }
+@media (max-width: 1500px) { .tbl-lojas .c-gestor .who-cell > span:last-child { display: none; } }
+.tbl-lojas .topic { white-space: normal; }
+@media (max-width: 1200px) { .tbl-lojas thead th:last-child, .tbl-lojas td.c-topic { display: none; } }
+.tbl-lojas th.th-av { width: 118px; }
+.th-ord .th-btn { white-space: nowrap; }
+@media (max-width: 1500px) { .tbl-lojas .resp-bar { display: none; } }

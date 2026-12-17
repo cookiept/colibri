@@ -1627,8 +1627,23 @@
       partilha: function (p, r) { return p.sh.v - r.sh.v; },
       nps: function (p, r) { return (p.nps.v == null ? 999 : p.nps.v) - (r.nps.v == null ? 999 : r.nps.v); },
       'nps-desc': function (p, r) { return (r.nps.v == null ? -999 : r.nps.v) - (p.nps.v == null ? -999 : p.nps.v); },
+      'partilha-desc': function (p, r) { return r.sh.v - p.sh.v; },
+      resp: function (p, r) { return (p.resp.taxa == null ? 999 : p.resp.taxa) - (r.resp.taxa == null ? 999 : r.resp.taxa); },
+      'resp-desc': function (p, r) { return (r.resp.taxa == null ? -1 : r.resp.taxa) - (p.resp.taxa == null ? -1 : p.resp.taxa); },
+      'abertos-asc': function (p, r) { return p.pend.length - r.pend.length; },
     };
     return linhas.sort(ORD[f.ordem] || ORD.sent);
+  }
+  // Sortable column headers: the first click sorts worst first (or A–Z), the next one flips it
+  var ORD_COL = { nome: ['nome', 'nome-desc'], sent: ['sent', 'sent-desc'], rating: ['rating', 'rating-desc'], nps: ['nps', 'nps-desc'], partilha: ['partilha', 'partilha-desc'], resp: ['resp', 'resp-desc'], abertos: ['abertos', 'abertos-asc'] };
+  var ORD_DESC = { 'nome-desc': 1, 'sent-desc': 1, 'rating-desc': 1, 'nps-desc': 1, 'partilha-desc': 1, 'resp-desc': 1, abertos: 1 };
+  function thOrd(col, rot, tip, cls) {
+    var on = ORD_COL[col].indexOf(st.areasF.ordem) >= 0, desc = !!ORD_DESC[st.areasF.ordem];
+    var seta = '<svg class="th-seta" viewBox="0 0 12 12" aria-hidden="true">' + (on && desc ? '<path d="M6 2v8M2.5 6.5 6 10l3.5-3.5"/>' : on ? '<path d="M6 10V2M2.5 5.5 6 2l3.5 3.5"/>' : '<path d="M3.5 4.5 6 2l2.5 2.5M3.5 7.5 6 10l2.5-2.5"/>') + '</svg>';
+    // the arrow stays glued to the last word
+    var k = Math.max(rot.lastIndexOf(' '), rot.lastIndexOf('<br>') >= 0 ? rot.lastIndexOf('<br>') + 3 : -1);
+    var txt = rot.slice(0, k + 1) + '<span class="nw">' + rot.slice(k + 1) + seta + '</span>';
+    return '<th class="' + cls + ' th-ord' + (on ? ' on' : '') + '" aria-sort="' + (on ? (desc ? 'descending' : 'ascending') : 'none') + '"><span class="th-in"><button type="button" class="th-btn" data-ord="' + col + '">' + txt + '</button>' + (tip ? itip(tip) : '') + '</span></th>';
   }
   function pgAreas() {
     var j = janela(), f = st.areasF;
@@ -1640,7 +1655,7 @@
       '<label class="sr" for="a-via">Autoestrada</label><select class="select pill" id="a-via" data-pref="Autoestrada">' + opt('', 'Todas', f.via) + vias.map(function (v) { return opt(v, v, f.via); }).join('') + '</select>' +
       '<label class="sr" for="a-servico">Serviço</label><select class="select pill" id="a-servico" data-pref="Serviço">' + opt('', 'Todos', f.servico) + servs.map(function (v) { return opt(v, v, f.servico); }).join('') + '</select>' +
       '<label class="sr" for="a-abertos">Comentários por tratar</label><select class="select pill" id="a-abertos" data-pref="Por tratar">' + opt('', 'Todas as lojas', f.abertos) + opt('1', 'Só lojas com comentários por tratar', f.abertos) + '</select>' +
-      '<label class="sr" for="a-ordem">Ordenar por</label><select class="select pill" id="a-ordem" data-pref="Ordenar por" data-padrao="sent">' + [['sent', 'Pior sentimento'], ['sent-desc', 'Melhor sentimento'], ['abertos', 'Mais por tratar'], ['rating', 'Pior nota Google'], ['rating-desc', 'Melhor nota Google'], ['partilha', 'Menos avaliações por 10 mil vendas'], ['nps', 'NPS mais baixo'], ['nps-desc', 'NPS mais alto'], ['nome', 'Nome A–Z'], ['nome-desc', 'Nome Z–A']].map(function (o) { return opt(o[0], o[1], f.ordem); }).join('') + '</select>' +
+      '<span class="so-movel"><label class="sr" for="a-ordem">Ordenar por</label><select class="select pill" id="a-ordem" data-pref="Ordenar por" data-padrao="sent">' + [['sent', 'Pior sentimento'], ['sent-desc', 'Melhor sentimento'], ['abertos', 'Mais por tratar'], ['rating', 'Pior nota Google'], ['rating-desc', 'Melhor nota Google'], ['nps', 'NPS mais baixo'], ['nps-desc', 'NPS mais alto'], ['partilha', 'Menos avaliações por 10 mil vendas'], ['resp', 'Menos comentários respondidos'], ['nome', 'Nome A–Z'], ['nome-desc', 'Nome Z–A']].map(function (o) { return opt(o[0], o[1], f.ordem); }).join('') + '</select></span>' +
       '<button type="button" class="link fbar-limpar" id="fbar-limpar"' + (!st.periodoEscolhido && !f.q && !f.via && !f.servico && !f.abertos ? ' hidden' : '') + '>Limpar filtros</button></div>';
     return '<div class="page-head"><div><h1>Lojas</h1><p class="meta" id="areas-meta">' + D.AREAS.length + ' lojas' + SEP + periodoTxt(j) + '</p></div></div>' + bar +
 
@@ -1672,15 +1687,15 @@
       (poucas.length ? poucas.length + (poucas.length === 1 ? ' loja está' : ' lojas estão') + ' um quarto ou mais abaixo disso; é aí que um código QR na caixa ou no talão mais ajudaria.' : 'Nenhuma loja está muito abaixo disso.') + '</span></div>' +
       (poucas.length ? '<ul class="sh-list">' + poucas.slice(0, 5).map(function (l) { return '<li><button type="button" data-area="' + esc(l.a) + '"><span>' + esc(l.a) + '</span><b class="tnum">' + nf(l.sh.v, 1) + '</b></button></li>'; }).join('') + '</ul>' : '') + '</section>';
     h +=
-      '<section class="panel"><div class="lojas-wrap"><table class="tbl tbl-lojas"><thead><tr><th class="loja-th">Loja</th><th>Gestor</th><th class="num th-2l"><span class="nw">Sentimento' + itip('Sentimento líquido: % de comentários positivos menos % de negativos, nas 5 fontes. Vai de −100 a 100, como o NPS: mais alto é melhor e acima de 0 há mais positivos do que negativos. O Google conta pelas estrelas (1 a 2 negativo, 3 neutro, 4 a 5 positivo), o survey pela nota de 0 a 10 e as reclamações, o CRM e as redes sociais pelo texto.') + '</span></th><th class="num">Nota Google</th><th class="num th-2l">Avaliações<br>por 10 mil <span class="nw">vendas' + itip('Avaliações Google que a loja recebe por cada 10 mil vendas. Mostra se a nota Google assenta em avaliações suficientes e em que lojas vale a pena pedir mais.') + '</span></th><th class="num"><span class="nw">NPS' + itip('Net Promoter Score do Survey VoC: % de promotores (nota 9 a 10) menos % de detratores (0 a 6). Vai de −100 a 100.') + '</span></th><th class="num th-2l">Comentários<br><span class="nw">respondidos' + itip('% de comentários negativos e neutros que já têm resposta, nas fontes a que se pode responder: Google, reclamações, CRM e redes sociais. O survey e os elogios ficam de fora.') + '</span></th><th class="num">Por tratar</th><th>Tema principal</th></tr></thead><tbody>' +
+      '<section class="panel"><div class="lojas-wrap"><table class="tbl tbl-lojas"><thead><tr>' + thOrd('nome', 'Loja', '', 'loja-th') + '<th>Gestor</th>' + thOrd('sent', 'Sentimento', 'Sentimento líquido: % de comentários positivos menos % de negativos, nas 5 fontes. Vai de −100 a 100, como o NPS: mais alto é melhor e acima de 0 há mais positivos do que negativos. O Google conta pelas estrelas (1 a 2 negativo, 3 neutro, 4 a 5 positivo), o survey pela nota de 0 a 10 e as reclamações, o CRM e as redes sociais pelo texto.', 'num th-2l') + thOrd('rating', 'Nota<br>Google', '', 'num th-2l') + thOrd('nps', 'NPS', 'Net Promoter Score do Survey VoC: % de promotores (nota 9 a 10) menos % de detratores (0 a 6). Vai de −100 a 100.', 'num') + thOrd('partilha', 'Avaliações por<br>10 mil vendas', 'Avaliações Google que a loja recebe por cada 10 mil vendas. Mostra se a nota Google assenta em avaliações suficientes e em que lojas vale a pena pedir mais.', 'num th-2l') + thOrd('resp', 'Comentários<br>respondidos', '% de comentários negativos e neutros que já têm resposta, nas fontes a que se pode responder: Google, reclamações, CRM e redes sociais. O survey e os elogios ficam de fora.', 'num th-2l') + thOrd('abertos', 'Por tratar', '', 'num th-2l th-av') + '<th>Tema principal</th></tr></thead><tbody>' +
       linhas.map(function (l) {
         var d = l.sent.v == null || l.sentP.v == null ? { cls: 'flat' } : delta(l.sent.v, l.sentP.v, true, 'abs');
         return '<tr class="row-link" data-area="' + esc(l.a) + '" tabindex="0"><td' + (fotoLoja(l.a) ? ' class="loja-td com-foto" style="--foto:url(\'' + new URL(fotoLoja(l.a).src, location.href).href + '\')"' : ' class="loja-td"') + '><span class="loja-cell"><span><span class="strong">' + esc(l.a) + '</span><span class="sub">' + l.info.via + SEP + l.info.km + SEP + l.info.sentido + '</span></span></span></td>' +
-          '<td class="c-gestor"><span class="who-cell">' + avatar(l.info.gestor) + '<span>' + esc(l.info.gestor) + '</span></span></td>' +
+          '<td class="c-gestor"><span class="who-cell" title="' + esc(l.info.gestor) + '">' + avatar(l.info.gestor) + '<span>' + esc(l.info.gestor) + '</span></span></td>' +
           '<td class="num" data-l="Sentimento">' + (l.sent.v == null ? '<span class="n muted" title="Menos de 10 registos">–</span>' : '<span class="n" title="' + nf(l.sent.n) + ' registos de todas as fontes">' + sinal(l.sent.v) + '</span>' + (d.cls === 'flat' ? '' : pilula(d))) + '</td>' +
           '<td class="num" data-l="Classificação">' + (l.k.rating == null ? '–' : '<span class="n">' + nf(l.k.rating, 1) + '</span><span class="rate-star" aria-hidden="true">★</span>') + '</td>' +
-          '<td class="num" data-l="Avaliações / 10 mil vendas"><span class="n' + (l.sh.v < mediaSh * 0.75 ? ' poucas' : '') + '">' + nf(l.sh.v, 1) + '</span></td>' +
           '<td class="num" data-l="NPS">' + (l.nps.n < 10 ? '<span class="n muted" title="Menos de 10 respostas ao survey">–</span>' : '<span class="n" title="' + l.nps.n + ' respostas ao survey">' + sinal(l.nps.v) + '</span>') + '</td>' +
+          '<td class="num" data-l="Avaliações / 10 mil vendas"><span class="n' + (l.sh.v < mediaSh * 0.75 ? ' poucas' : '') + '">' + nf(l.sh.v, 1) + '</span></td>' +
           '<td class="num" data-l="Comentários respondidos">' + (l.resp.taxa == null ? '–' : '<span class="resp"><span class="resp-bar" aria-hidden="true"><i style="width:' + Math.round(l.resp.taxa) + '%"></i></span><span class="n">' + nf(l.resp.taxa) + '%</span></span>') + '</td>' +
           '<td class="num c-handle" data-l="Por tratar">' + celulaTratar(l, j) + '</td>' +
           '<td class="c-topic" data-l="Tema principal">' + (l.top && l.top[1] ? '<span class="topic">' + esc(l.top[0].nome) + '</span><span class="topic-n">' + l.top[1] + (l.top[1] === 1 ? ' problema' : ' problemas') + '</span>' : '–') + '</td></tr>';
@@ -1703,6 +1718,13 @@
     el.innerHTML = h;
     $$('[data-tratar]', el).forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); st.area = b.dataset.tratar; irFeedback({ agrupar: 'estado' }); }; });
     $$('.sh-list [data-area]', el).forEach(function (b) { b.onclick = function () { irArea(b.dataset.area); }; });
+    $$('[data-ord]', el).forEach(function (b) {
+      b.onclick = function () {
+        var par = ORD_COL[b.dataset.ord], i = par.indexOf(st.areasF.ordem);
+        st.areasF.ordem = i === 0 ? par[1] : par[0];
+        desenharAreas(); var n = document.querySelector('[data-ord="' + b.dataset.ord + '"]'); if (n) n.focus();
+      };
+    });
     $$('tr[data-area]', el).forEach(function (tr) {
       tr.onclick = function () { irArea(tr.dataset.area); };
       tr.onkeydown = function (e) { if (e.key === 'Enter') irArea(tr.dataset.area); };

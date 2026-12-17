@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v5.05): Lojas ordena ao clicar no nome da coluna (seta mostra a ordem; no telemóvel fica o "Ordenar por"); NPS passa para o lado da nota Google; tabela cabe no ecrã (nome do gestor só em ecrãs largos).
 - v3 (v5.04): Prioridades com filtros Fonte e Prioridade, prioridade e pontuação juntas (número na cor do nível), colunas Comentários, NPS e Google por tema, explicação ⓘ em cada critério. "Onde atuar" diz a tendência por extenso. CRM passa a email e formulário do site, com queixas e pedidos de esclarecimento (neutros), e entra no "Comparar com" do Sentimento.
 - v3 (v5.03): cabeçalho da tabela das Lojas fixo ao fazer scroll; botões ⓘ com explicação em Sentimento, Posição, Respondidos, NPS, Avaliações por 10 mil vendas e nos KPIs Comentários e Comentários respondidos.
 - v3 (v5.02): Loja 360. Tabela das lojas com sentimento de todas as fontes (ordem por defeito: pior sentimento), comentários respondidos e por tratar de todas as fontes, tema principal pelos problemas de todas as fontes; nota Google, avaliações por 10 mil vendas e NPS ficam como colunas próprias. Na loja, posição pelo sentimento, sentimento, respondidos e por tratar das 5 fontes. Mapa de calor com problemas de todas as fontes. PowerPoint da loja igual.
