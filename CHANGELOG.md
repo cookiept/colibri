@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3: apresentação, a parte em que o colibri vai de um lado para o outro passa a durar cerca de 3 segundos.
 - v3: apresentação, no "Obrigado" o colibri já não passa a correr: entra pela esquerda e vai de um lado para o outro (avança, paira, recua um pouco, paira) até sair pela direita; depois volta e pousa no logo como antes.
 - v3: apresentação, diapositivo "Obrigado" refeito. O colibri atravessa o ecrã da esquerda para a direita muito depressa, volta pela direita, vira-se e pousa em cima do colibri do logo; depois o texto Colibri VoC 360 aparece da esquerda para a direita e por fim "Obrigado".
 - v3: apresentação. Próximos passos passam a dois (apresentar à Colibri; aferir a viabilidade de receber cada fonte e como e onde a agregar, de preferência em automático). Novo diapositivo final "Obrigado": o colibri entra, dá uma volta em arco e pousa no logo Colibri VoC 360. Capa sem botão, com "VoC 360" na cor do colibri e o colibri sem caixa. Saem "Página x de 5", "Ver o site em ecrã inteiro" e as indicações das teclas (F e Esc continuam a funcionar).
