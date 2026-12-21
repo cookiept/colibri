@@ -5,6 +5,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3: favicon com o colibri (site, aspeto novo, apresentação e página inicial).
+- v3: apresentação revista. Fundo claro em todos os diapositivos, cartões brancos sem contorno com sombra suave, capa centrada com duas imagens do site inclinadas, botão redondo de "seguinte" como único controlo preenchido. O site aparece sem barra de navegador falsa; "Ver o site em ecrã inteiro" passa a ligação no painel. Corrigido: números desalinhados nos passos, texto do rodapé por cima das teclas e lista de passos cortada em ecrãs de portátil.
 - v3: `apresentacao.html`, visita guiada animada ao site. Mostra o site verdadeiro em grande e destaca cada parte à vez (→ seguinte, ← anterior, F para ver o site em ecrã inteiro, Esc para voltar).
 - v3 (aspeto novo): letra mínima de 12 px em todo o lado e texto secundário com contraste de 4,5:1 ou mais (WCAG 2.2 AA). O cinzento claro deixa de ser usado em texto.
 - v3 (v5.11): "Ordenar" passa a filtro. Nas Prioridades fica na barra de filtros ("Ordenar: Por tema / Por tema e loja"); em "Onde atuar" na Visão geral é um campo como o do Tema. Nas duas versões (atual e aspeto novo).

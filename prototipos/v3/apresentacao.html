@@ -4,120 +4,147 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Colibri VoC 360: visita guiada</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Display:wght@500;600;700&display=swap">
 <style>
 /* Guided tour of the VoC 360 prototype: the real site runs inside the deck and each part is highlighted in turn.
-   Keys: → or space next, ← back, F the site full screen, Esc back to the slide. */
+   Keys: → or space next, ← back, F the site full screen, Esc back to the slide.
+   Colours, type and radii come from the site's design system (css/app.css). Layout and components follow a
+   quiet product-keynote style: one light canvas, white cards lifted by a soft two-layer shadow, no borders,
+   tilted screenshots on the cover and one filled control (the round "next" button). */
 :root {
-  --teal: #005555; --teal-2: #00706B; --teal-50: #E4F1F1; --pink: #B62454;
-  --ink: #1E1E1E; --muted: #5E5D5B; --line: #E6E3DE; --canvas: #F5F4F1;
+  --teal: #005555; --teal-2: #00706B; --teal-50: #E4F1F1; --colibri: #B62454;
+  --ink: #1E1E1E; --ink-2: #484747; --muted: #6E6D6B; --line: #E9E7E3;
+  --canvas: #F7F7F5; --card: #FFFFFF;
+  --r-md: 12px; --r-lg: 16px;
+  --lift: 0 2px 8px rgba(20, 18, 16, .10), 0 0 2px rgba(20, 18, 16, .10);
+  --lift-2: 0 2px 8px rgba(20, 18, 16, .10), 0 0 2px rgba(20, 18, 16, .10), 0 24px 60px -24px rgba(20, 18, 16, .28);
+  --f-body: 'Noto Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-display: 'Noto Sans Display', 'Noto Sans', system-ui, sans-serif;
   --ease: cubic-bezier(.2, .8, .2, 1);
+  --nav-h: 88px;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: var(--canvas); color: var(--ink); font: 18px/1.45 'Noto Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-h1, h2, h3 { margin: 0; font-family: 'Noto Sans Display', 'Noto Sans', sans-serif; letter-spacing: -0.015em; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--canvas); color: var(--ink); font: 18px/1.6 var(--f-body); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { margin: 0; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.01em; line-height: 1.15; }
 p { margin: 0; }
+button { font-family: inherit; }
 
 /* ---------- slides ---------- */
-.slide { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 6vh 7vw; opacity: 0; visibility: hidden; transition: opacity .5s var(--ease), visibility 0s .5s; }
+.slide { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 6vh 7vw var(--nav-h); opacity: 0; visibility: hidden; transition: opacity .5s var(--ease), visibility 0s .5s; }
 .slide.on { opacity: 1; visibility: visible; transition: opacity .5s var(--ease); }
 .slide .a { opacity: 0; transform: translateY(22px); transition: opacity .6s var(--ease), transform .7s var(--ease); transition-delay: calc(var(--i, 0) * 90ms + 120ms); }
 .slide.on .a { opacity: 1; transform: none; }
-.escuro { background: var(--teal); color: #FFFFFF; }
+.kick { font-size: clamp(14px, 1vw, 16px); font-weight: 600; color: var(--teal); }
+.tit { font-size: clamp(34px, 3.2vw, 54px); margin: 6px 0 clamp(20px, 4.5vh, 48px); }
+.card { background: var(--card); border-radius: var(--r-lg); box-shadow: var(--lift); }
 
-/* cover */
-.capa-logo { width: 240px; padding: 20px 26px; background: #FFFFFF; border-radius: 16px; }
-.capa-logo img { display: block; width: 100%; }
-.capa h1 { font-size: clamp(64px, 9vw, 140px); font-weight: 700; margin-top: 8vh; line-height: 1; }
-.capa .sub { font-size: clamp(22px, 2vw, 32px); margin-top: 22px; max-width: 30ch; opacity: .92; }
-.capa .rodape { position: absolute; left: 7vw; right: 7vw; bottom: 6vh; display: flex; justify-content: space-between; font-size: 18px; opacity: .85; }
-.voo { position: absolute; right: 7vw; top: 14vh; width: min(34vw, 520px); opacity: .14; }
-.slide.on .voo { animation: voo 6s ease-in-out infinite; }
-@keyframes voo { 50% { transform: translate(-12px, -14px) rotate(-2deg); } }
-
-/* slide title */
-.tit { font-size: clamp(36px, 3.4vw, 56px); font-weight: 700; margin-bottom: 5vh; }
+/* cover: centred stack, then two tilted screenshots of the site rising from the bottom */
+.capa { justify-content: flex-start; align-items: center; text-align: center; padding-top: clamp(28px, 7vh, 80px); overflow: hidden; }
+.capa .ic { width: clamp(64px, 7vh, 88px); height: auto; display: block; border-radius: 22%; }
+.capa h1 { font-size: clamp(48px, 6.4vw, 104px); line-height: 1; margin-top: clamp(14px, 2.4vh, 26px); }
+.capa .sub { color: var(--muted); font-size: clamp(18px, 1.5vw, 24px); margin-top: clamp(10px, 1.6vh, 18px); max-width: 44ch; text-wrap: balance; }
+.capa .meta { color: var(--muted); font-size: clamp(14px, 1vw, 16px); margin-top: 10px; display: flex; gap: 24px; justify-content: center; }
+.comecar { margin-top: clamp(16px, 3vh, 32px); display: inline-flex; align-items: center; gap: 12px; border: 0; background: none; color: var(--teal); font-size: clamp(16px, 1.15vw, 19px); font-weight: 600; cursor: pointer; padding: 0; }
+.comecar i { width: 44px; height: 44px; border-radius: 50%; background: var(--teal); display: grid; place-items: center; transition: transform .3s var(--ease); }
+.comecar i svg { width: 16px; height: 16px; fill: #FFFFFF; margin-left: 3px; }
+.comecar:hover i { transform: scale(1.08); }
+.vitrine { position: absolute; left: 0; right: 0; bottom: 0; height: 44vh; pointer-events: none; -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 88%); mask-image: linear-gradient(to bottom, #000 45%, transparent 88%); }
+.vitrine img { position: absolute; width: min(46vw, 820px); border-radius: var(--r-lg); box-shadow: var(--lift-2); opacity: 0; transition: opacity .8s var(--ease), transform 1.1s var(--ease); }
+.vitrine .v1 { left: 9vw; top: 9vh; transform: translateY(80px) rotate(-4deg); transition-delay: .35s; }
+.vitrine .v2 { right: 9vw; top: 4vh; transform: translateY(80px) rotate(3deg); transition-delay: .5s; }
+.slide.on .vitrine .v1 { opacity: 1; transform: rotate(-4deg); }
+.slide.on .vitrine .v2 { opacity: 1; transform: rotate(3deg); }
 
 /* sources → questions */
-.fontes-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 3vw; align-items: center; }
-.fontes { display: flex; flex-direction: column; gap: 14px; }
-.fonte { display: flex; align-items: center; gap: 18px; background: #FFFFFF; border: 1px solid var(--line); border-radius: 16px; padding: 16px 22px; }
-.fonte i { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border-radius: 12px; background: var(--canvas); }
-.fonte i img, .fonte i svg { width: 30px; height: 30px; }
-.fonte b { display: block; font-size: 21px; }
-.fonte span { color: var(--muted); font-size: 17px; }
-.seta { width: 70px; height: 70px; color: var(--teal); }
+.fontes-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: clamp(20px, 3vw, 56px); align-items: center; }
+.fontes { display: flex; flex-direction: column; gap: clamp(8px, 1.4vh, 14px); }
+.fonte { display: flex; align-items: center; gap: 16px; padding: clamp(10px, 1.6vh, 16px) 20px; }
+.fonte i { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: var(--r-md); background: var(--canvas); }
+.fonte i img, .fonte i svg { width: 26px; height: 26px; }
+.fonte b { display: block; font-size: clamp(17px, 1.3vw, 21px); font-weight: 600; line-height: 1.3; }
+.fonte span { color: var(--muted); font-size: clamp(14px, 1.05vw, 17px); line-height: 1.4; }
+.seta { width: 64px; height: 64px; color: var(--teal); }
 .seta path { stroke-dasharray: 60; stroke-dashoffset: 60; transition: stroke-dashoffset .8s var(--ease) 1s; }
 .slide.on .seta path { stroke-dashoffset: 0; }
-.perguntas { background: var(--teal); color: #FFFFFF; border-radius: 22px; padding: 4vh 3vw; }
-.perguntas p { font-size: 20px; opacity: .85; margin-bottom: 14px; }
+.perguntas { padding: clamp(20px, 4vh, 40px) clamp(24px, 2.6vw, 44px); }
+.perguntas p { color: var(--muted); font-size: clamp(16px, 1.2vw, 19px); margin-bottom: 8px; }
 .perguntas ol { margin: 0; padding: 0; list-style: none; counter-reset: q; }
-.perguntas li { counter-increment: q; font: 700 clamp(28px, 2.4vw, 40px)/1.25 'Noto Sans Display', sans-serif; padding: 6px 0; }
-.perguntas li::before { content: counter(q); display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; margin-right: 16px; border-radius: 50%; background: rgba(255, 255, 255, .16); font-size: .7em; vertical-align: .12em; }
+.perguntas li { counter-increment: q; display: flex; align-items: center; gap: 16px; font: 700 clamp(24px, 2.2vw, 38px)/1.25 var(--f-display); padding: clamp(4px, .9vh, 8px) 0; }
+.perguntas li::before { content: counter(q); flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--teal-50); color: var(--teal); font: 700 17px/1 var(--f-body); }
 
 /* route */
-.passos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px; }
-.passo { background: #FFFFFF; border: 1px solid var(--line); border-radius: 20px; padding: 28px 26px 32px; min-height: 280px; display: flex; flex-direction: column; }
-.passo .ic { width: 64px; height: 64px; border-radius: 50%; background: var(--teal); color: #FFFFFF; display: grid; place-items: center; }
-.passo .ic svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.passo .n { margin-left: auto; font: 700 40px 'Noto Sans Display', sans-serif; color: var(--teal); line-height: 1; margin-top: -60px; }
-.passo h3 { font-size: 26px; margin-top: 40px; }
-.passo p { color: var(--muted); font-size: 19px; margin-top: 6px; }
-.nota { color: var(--muted); font-size: 20px; margin-top: 5vh; }
+.passos { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 24px); }
+.passo { padding: clamp(18px, 2.6vh, 28px) clamp(16px, 1.4vw, 24px) clamp(22px, 3vh, 32px); display: flex; flex-direction: column; }
+.passo .topo { display: flex; align-items: center; justify-content: space-between; }
+.passo .ic { width: 48px; height: 48px; border-radius: var(--r-md); background: var(--teal-50); color: var(--teal); display: grid; place-items: center; }
+.passo .ic svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.passo .n { font: 600 18px/1 var(--f-body); color: var(--muted); }
+.passo h3 { font-size: clamp(20px, 1.6vw, 26px); margin-top: clamp(28px, 6vh, 72px); }
+.passo p { color: var(--muted); font-size: clamp(15px, 1.15vw, 19px); margin-top: 4px; line-height: 1.45; }
+.nota { color: var(--muted); font-size: clamp(16px, 1.25vw, 20px); margin-top: clamp(20px, 4.5vh, 48px); max-width: 60ch; }
 
 /* next steps */
-.fecho ol { list-style: none; margin: 0; padding: 0; counter-reset: f; display: flex; flex-direction: column; gap: 22px; }
-.fecho li { counter-increment: f; display: flex; align-items: center; gap: 22px; font-size: clamp(22px, 1.9vw, 30px); }
-.fecho li::before { content: counter(f); flex: none; width: 54px; height: 54px; border-radius: 50%; background: #FFFFFF; color: var(--teal); display: grid; place-items: center; font-weight: 700; font-size: 24px; }
-.fecho .pergunta { margin-top: 7vh; font: italic 700 clamp(30px, 2.8vw, 46px) 'Noto Sans Display', sans-serif; }
+.fecho .duo { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 72px); align-items: center; }
+.fecho ol { list-style: none; margin: 0; padding: clamp(10px, 2vh, 20px) clamp(14px, 1.6vw, 28px); counter-reset: f; }
+.fecho li { counter-increment: f; display: flex; align-items: center; gap: 18px; font-size: clamp(17px, 1.45vw, 24px); line-height: 1.4; padding: clamp(10px, 1.7vh, 18px) 0; }
+.fecho li::before { content: counter(f); flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--teal-50); color: var(--teal); display: grid; place-items: center; font: 700 17px/1 var(--f-body); }
+.fecho .pergunta h3 { font-size: clamp(28px, 2.6vw, 44px); }
+.fecho .pergunta p { color: var(--muted); font-size: clamp(16px, 1.25vw, 20px); margin-top: 14px; max-width: 40ch; }
 
 /* ---------- the site on stage ---------- */
-.palco { position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) min(31vw, 520px); gap: 2.2vw; padding: 3.2vh 2.4vw 7vh; opacity: 0; visibility: hidden; transition: opacity .5s var(--ease), visibility 0s .5s; }
-.palco.on { opacity: 1; visibility: visible; transition: opacity .5s var(--ease); }
-.moldura { position: relative; display: flex; flex-direction: column; min-height: 0; background: #FFFFFF; border-radius: 16px; box-shadow: 0 0 0 1px var(--line), 0 30px 80px -30px rgba(20, 18, 16, .35); overflow: hidden; transition: transform .6s var(--ease); }
-.barra { height: 42px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: #FBFAF8; border-bottom: 1px solid var(--line); }
-.barra i { width: 11px; height: 11px; border-radius: 50%; background: #E2DED8; }
-.barra .url { margin-left: 14px; flex: 1; max-width: 520px; height: 26px; border-radius: 8px; background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--line); display: flex; align-items: center; padding: 0 12px; font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; }
-.barra .url b { color: var(--ink); font-weight: 600; margin-left: 4px; }
-.barra button { margin-left: auto; border: 0; background: none; font: 600 14px 'Noto Sans', sans-serif; color: var(--teal); padding: 6px 10px; border-radius: 8px; cursor: pointer; }
-.barra button:hover { background: var(--teal-50); }
-.vidro { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.palco { position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 27vw, 470px); gap: clamp(20px, 2.4vw, 44px); padding: clamp(16px, 3vh, 32px) clamp(16px, 2.2vw, 40px) var(--nav-h); opacity: 0; visibility: hidden; transition: opacity .5s var(--ease), visibility 0s .5s, padding .5s var(--ease); }
+.palco.on { opacity: 1; visibility: visible; transition: opacity .5s var(--ease), padding .5s var(--ease); }
+.moldura { position: relative; min-height: 0; background: var(--card); border-radius: var(--r-lg); box-shadow: var(--lift-2); overflow: hidden; }
+.vidro { position: absolute; inset: 0; overflow: hidden; }
 .vidro iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: #FFFFFF; }
 .palco.cheio { grid-template-columns: minmax(0, 1fr) 0; gap: 0; padding: 0; }
 .palco.cheio .moldura { border-radius: 0; }
 .palco.cheio .painel { opacity: 0; pointer-events: none; }
+.sair { position: fixed; left: 20px; bottom: 20px; z-index: 6; border: 0; border-radius: 99px; background: var(--card); box-shadow: var(--lift-2); color: var(--teal); font-size: 15px; font-weight: 600; padding: 10px 18px; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .3s; }
+body.cheio .sair { opacity: 1; pointer-events: auto; }
 
-.painel { display: flex; flex-direction: column; min-height: 0; padding-top: 1vh; transition: opacity .3s; }
-.painel .kick { font-size: 16px; font-weight: 600; color: var(--teal); letter-spacing: .02em; }
-.painel h2 { font-size: clamp(32px, 2.6vw, 46px); font-weight: 700; margin-top: 6px; line-height: 1.1; }
-.painel .lead { color: var(--muted); font-size: 19px; margin-top: 12px; }
-.itens { list-style: none; margin: 3.5vh 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; overflow: auto; }
-.itens li { display: grid; grid-template-columns: 42px 1fr; gap: 14px; padding: 12px 14px; border-radius: 14px; opacity: .45; transition: opacity .35s, background .35s; cursor: pointer; }
-.itens li.feito { opacity: .7; }
-.itens li.atual { opacity: 1; background: #FFFFFF; box-shadow: 0 0 0 1px var(--line), 0 10px 30px -16px rgba(20, 18, 16, .3); }
-.itens .num { width: 42px; height: 42px; border-radius: 50%; background: var(--teal); color: #FFFFFF; display: grid; place-items: center; font-weight: 700; font-size: 18px; }
-.itens b { display: block; font-size: 21px; line-height: 1.25; padding-top: 8px; }
-.itens span { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s var(--ease); color: var(--muted); font-size: 18px; }
-.itens span > em { overflow: hidden; font-style: normal; }
-.itens li.atual span { grid-template-rows: 1fr; padding-top: 4px; }
-.painel.troca > * { animation: entra .55s var(--ease) both; }
-.painel.troca > *:nth-child(2) { animation-delay: .06s; } .painel.troca > *:nth-child(3) { animation-delay: .12s; } .painel.troca > *:nth-child(4) { animation-delay: .18s; }
+.painel { display: flex; flex-direction: column; min-height: 0; transition: opacity .3s; }
+#painel-in { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.painel h2 { font-size: clamp(28px, 2.4vw, 44px); margin-top: 4px; }
+.painel .lead { color: var(--muted); font-size: clamp(16px, 1.2vw, 19px); margin-top: 8px; line-height: 1.5; }
+.itens { list-style: none; margin: clamp(14px, 3vh, 32px) 0 0; padding: 4px; display: flex; flex-direction: column; gap: 2px; overflow: auto; min-height: 0; scrollbar-width: none; }
+.itens li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 14px; align-items: start; padding: clamp(7px, 1.2vh, 12px) 14px; border-radius: var(--r-lg); cursor: pointer; transition: background .35s, box-shadow .35s; }
+.itens .num { width: 32px; height: 32px; border-radius: 50%; background: var(--teal-50); color: var(--teal); display: grid; place-items: center; font: 700 15px/1 var(--f-body); transition: background .35s, color .35s; }
+.itens b { display: block; font-size: clamp(16px, 1.2vw, 19px); font-weight: 600; line-height: 1.3; padding-top: 5px; color: var(--muted); transition: color .35s; }
+.itens li.feito b { color: var(--ink-2); }
+.itens li:hover b { color: var(--ink); }
+.itens li > div > span { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s var(--ease); color: var(--muted); font-size: clamp(15px, 1.05vw, 17px); line-height: 1.55; }
+.itens li > div > span > em { overflow: hidden; font-style: normal; }
+.itens li.atual { background: var(--card); box-shadow: var(--lift); }
+.itens li.atual .num { background: var(--teal); color: #FFFFFF; }
+.itens li.atual b { color: var(--ink); }
+.itens li.atual > div > span { grid-template-rows: 1fr; padding-top: 6px; }
+.link-cheio { align-self: flex-start; margin-top: clamp(10px, 2vh, 20px); border: 0; background: none; padding: 0; color: var(--teal); font-size: 15px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.link-cheio:hover { color: var(--teal-2); }
+.link-cheio svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.link-cheio kbd { font: 600 12px/1 var(--f-body); color: var(--muted); background: var(--card); box-shadow: var(--lift); border-radius: 4px; padding: 3px 6px; margin-left: 4px; }
+.painel.troca #painel-in > * { animation: entra .55s var(--ease) both; }
+.painel.troca #painel-in > *:nth-child(2) { animation-delay: .06s; } .painel.troca #painel-in > *:nth-child(3) { animation-delay: .12s; } .painel.troca #painel-in > *:nth-child(4) { animation-delay: .18s; }
 @keyframes entra { from { opacity: 0; transform: translateX(26px); } }
 
-/* ---------- navigation ---------- */
-.nav { position: fixed; left: 50%; bottom: 2vh; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; z-index: 5; }
-.dots { display: flex; gap: 8px; }
-.dots button { width: 9px; height: 9px; padding: 0; border: 0; border-radius: 99px; background: rgba(30, 30, 30, .22); cursor: pointer; transition: width .35s var(--ease), background .35s; }
-.dots button.on { width: 28px; background: var(--teal); }
-body.no-escuro .dots button { background: rgba(255, 255, 255, .45); }
-body.no-escuro .dots button.on { background: #FFFFFF; }
-.nav .btn { width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .9); box-shadow: 0 0 0 1px var(--line); cursor: pointer; display: grid; place-items: center; color: var(--ink); }
-.nav .btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.ajuda { position: fixed; right: 2.4vw; bottom: 2.4vh; font-size: 13px; color: var(--muted); z-index: 5; }
-body.no-escuro .ajuda { color: rgba(255, 255, 255, .75); }
+/* ---------- navigation: floats on the canvas, the round "next" is the one filled control ---------- */
+.nav { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; z-index: 5; }
+.dots { display: flex; gap: 8px; padding: 0 2px; }
+.dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 99px; background: rgba(30, 30, 30, .2); cursor: pointer; transition: width .35s var(--ease), background .35s; }
+.dots button.on { width: 26px; background: var(--teal); }
+.nav .btn { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--card); box-shadow: var(--lift); cursor: pointer; display: grid; place-items: center; color: var(--ink); transition: transform .25s var(--ease); }
+.nav .btn.seg { background: var(--teal); color: #FFFFFF; box-shadow: none; }
+.nav .btn:hover { transform: scale(1.06); }
+.nav .btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.ajuda { position: fixed; right: clamp(16px, 2.2vw, 40px); bottom: 31px; font-size: 13px; line-height: 1.4; color: var(--muted); z-index: 5; display: flex; gap: 14px; }
+.ajuda kbd { font: 600 12px/1 var(--f-body); color: var(--ink-2); background: var(--card); box-shadow: var(--lift); border-radius: 4px; padding: 3px 6px; margin-right: 5px; }
+.ajuda .so-site { display: none; } body.em-site .ajuda .so-site { display: inline; }
 body.cheio .nav, body.cheio .ajuda { opacity: 0; pointer-events: none; }
+@media (max-width: 1180px) { .ajuda { display: none; } }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; } }
 </style>
@@ -125,27 +152,32 @@ body.cheio .nav, body.cheio .ajuda { opacity: 0; pointer-events: none; }
 <body>
 
 <!-- 1. Cover -->
-<section class="slide escuro capa" data-escuro>
-  <svg class="voo" viewBox="0 0 120 80" aria-hidden="true"><path fill="#FFFFFF" d="M8 12c22 2 40 8 52 18 6-10 18-16 30-14l18-6-14 12c2 14-6 28-20 34l-6 14-6-16C46 50 26 34 8 12z"/></svg>
-  <div class="capa-logo a" style="--i:0"><img src="assets/colibri-logo.png" alt="Colibri"></div>
+<section class="slide capa">
+  <img class="ic a" style="--i:0" src="assets/favicon.svg" alt="Colibri">
   <h1 class="a" style="--i:1">VoC 360</h1>
-  <p class="sub a" style="--i:2">A voz do cliente num só sítio. Visita guiada à plataforma, página a página.</p>
-  <div class="rodape a" style="--i:4"><span>21 de dezembro de 2026</span><span>Protótipo com dados de exemplo</span></div>
+  <p class="sub a" style="--i:2">A voz do cliente da Colibri num só sítio. Visita guiada à plataforma, página a página.</p>
+  <p class="meta a" style="--i:3"><span>21 de dezembro de 2026</span><span>Protótipo com dados de exemplo</span></p>
+  <button type="button" class="comecar a" style="--i:4" id="comecar"><i><svg viewBox="0 0 16 16"><path d="M3 1.5v13L14 8z"/></svg></i>Começar a visita</button>
+  <div class="vitrine" aria-hidden="true">
+    <img class="v1" src="assets/apresentacao/visao-geral.webp" alt="">
+    <img class="v2" src="assets/apresentacao/loja.webp" alt="">
+  </div>
 </section>
 
 <!-- 2. Sources -->
 <section class="slide">
+  <p class="kick a" style="--i:0">De onde vêm os dados</p>
   <h2 class="tit a" style="--i:0">Cinco fontes, um só sítio</h2>
   <div class="fontes-grid">
     <div class="fontes">
-      <div class="fonte a" style="--i:1"><i><img src="assets/logos/google.svg" alt=""></i><div><b>Avaliações Google</b><span>Estrelas e comentários das 35 lojas</span></div></div>
-      <div class="fonte a" style="--i:2"><i><svg viewBox="0 0 24 24" fill="none" stroke="#00706B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></i><div><b>Survey VoC (Qualtrics)</b><span>NPS de 0 a 10 e comentários</span></div></div>
-      <div class="fonte a" style="--i:3"><i><img src="assets/logos/jira.svg" alt=""></i><div><b>Jira</b><span>Reclamações das lojas (Livro de Reclamações)</span></div></div>
-      <div class="fonte a" style="--i:4"><i><svg viewBox="0 0 24 24" fill="none" stroke="#2F6FD0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></i><div><b>STE/Salesforce (UCB)</b><span>Contactos escritos: email e formulário</span></div></div>
-      <div class="fonte a" style="--i:5"><i><img src="assets/logos/facebook.svg" alt=""></i><div><b>Facebook e Instagram</b><span>Recomendações e comentários</span></div></div>
+      <div class="fonte card a" style="--i:1"><i><img src="assets/logos/google.svg" alt=""></i><div><b>Avaliações Google</b><span>Estrelas e comentários das 35 lojas</span></div></div>
+      <div class="fonte card a" style="--i:2"><i><svg viewBox="0 0 24 24" fill="none" stroke="#00706B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></i><div><b>Survey VoC (Qualtrics)</b><span>NPS de 0 a 10 e comentários</span></div></div>
+      <div class="fonte card a" style="--i:3"><i><img src="assets/logos/jira.svg" alt=""></i><div><b>Jira</b><span>Reclamações das lojas (Livro de Reclamações)</span></div></div>
+      <div class="fonte card a" style="--i:4"><i><svg viewBox="0 0 24 24" fill="none" stroke="#2F6FD0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></i><div><b>STE/Salesforce (UCB)</b><span>Contactos escritos: email e formulário</span></div></div>
+      <div class="fonte card a" style="--i:5"><i><img src="assets/logos/facebook.svg" alt=""></i><div><b>Facebook e Instagram</b><span>Recomendações e comentários</span></div></div>
     </div>
-    <svg class="seta a" style="--i:6" viewBox="0 0 70 70" aria-hidden="true"><path d="M8 35h52M44 19l16 16-16 16" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <div class="perguntas a" style="--i:7">
+    <svg class="seta a" style="--i:6" viewBox="0 0 70 70" aria-hidden="true"><path d="M8 35h52M44 19l16 16-16 16" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="perguntas card a" style="--i:7">
       <p>O VoC 360 responde a</p>
       <ol><li>O quê?</li><li>Onde?</li><li>Desde quando?</li><li>Quão relevante?</li><li>Devemos atuar?</li></ol>
     </div>
@@ -154,45 +186,53 @@ body.cheio .nav, body.cheio .ajuda { opacity: 0; pointer-events: none; }
 
 <!-- 3. Route -->
 <section class="slide">
+  <p class="kick a" style="--i:0">A visita</p>
   <h2 class="tit a" style="--i:0">O percurso de hoje</h2>
   <div class="passos">
-    <div class="passo a" style="--i:1"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span><span class="n">1</span><h3>Visão geral</h3><p>Como estamos?</p></div>
-    <div class="passo a" style="--i:2"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg></span><span class="n">2</span><h3>Prioridades</h3><p>O que tratar primeiro?</p></div>
-    <div class="passo a" style="--i:3"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><span class="n">3</span><h3>Lojas</h3><p>Onde acontece?</p></div>
-    <div class="passo a" style="--i:4"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z"/><path d="M8 9h8M8 12h5"/></svg></span><span class="n">4</span><h3>Comentários</h3><p>O que dizem os clientes?</p></div>
-    <div class="passo a" style="--i:5"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><span class="n">5</span><h3>Metodologia</h3><p>Como se calcula?</p></div>
+    <div class="passo card a" style="--i:1"><div class="topo"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span><span class="n">1</span></div><h3>Visão geral</h3><p>Como estamos?</p></div>
+    <div class="passo card a" style="--i:2"><div class="topo"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg></span><span class="n">2</span></div><h3>Prioridades</h3><p>O que tratar primeiro?</p></div>
+    <div class="passo card a" style="--i:3"><div class="topo"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><span class="n">3</span></div><h3>Lojas</h3><p>Onde acontece?</p></div>
+    <div class="passo card a" style="--i:4"><div class="topo"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z"/><path d="M8 9h8M8 12h5"/></svg></span><span class="n">4</span></div><h3>Comentários</h3><p>O que dizem os clientes?</p></div>
+    <div class="passo card a" style="--i:5"><div class="topo"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><span class="n">5</span></div><h3>Metodologia</h3><p>Como se calcula?</p></div>
   </div>
   <p class="nota a" style="--i:6">Uma página de cada vez, pela ordem do menu. O site que se vê a seguir é o verdadeiro: dá para clicar em tudo.</p>
 </section>
 
 <!-- The site, shared by every page of the tour -->
 <section class="palco" id="palco" aria-label="Site VoC 360">
-  <div class="moldura">
-    <div class="barra"><i></i><i></i><i></i><span class="url" id="url">VoC 360 /<b id="url-pag">Visão geral</b></span><button type="button" id="btn-cheio" title="Tecla F">Ver o site em ecrã inteiro</button></div>
-    <div class="vidro" id="vidro"><iframe id="site" title="Site VoC 360" src="about:blank"></iframe></div>
+  <div class="moldura"><div class="vidro" id="vidro"><iframe id="site" title="Site VoC 360" src="about:blank"></iframe></div></div>
+  <div class="painel" id="painel">
+    <div id="painel-in"></div>
+    <button type="button" class="link-cheio" id="btn-cheio">Ver o site em ecrã inteiro <svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg><kbd>F</kbd></button>
   </div>
-  <div class="painel" id="painel"></div>
 </section>
+<button type="button" class="sair" id="btn-sair">Voltar à apresentação (Esc)</button>
 
 <!-- Last: next steps -->
-<section class="slide escuro fecho" data-escuro>
+<section class="slide fecho">
+  <p class="kick a" style="--i:0">Para terminar</p>
   <h2 class="tit a" style="--i:0">Próximos passos</h2>
-  <ol>
-    <li class="a" style="--i:1">Ligar os dados reais das cinco fontes</li>
-    <li class="a" style="--i:2">Validar os pesos da pontuação de prioridade</li>
-    <li class="a" style="--i:3">Fechar o que conta como reclamação: Livro de Reclamações e contactos do STE</li>
-    <li class="a" style="--i:4">Rever o aspeto novo do site, já em teste</li>
-    <li class="a" style="--i:5">Depois da Colibri, alargar às outras marcas</li>
-  </ol>
-  <p class="pergunta a" style="--i:7">O que vos seria mais útil ver aqui?</p>
+  <div class="duo">
+    <ol class="card a" style="--i:1">
+      <li>Ligar os dados reais das cinco fontes</li>
+      <li>Validar os pesos da pontuação de prioridade</li>
+      <li>Fechar o que conta como reclamação: Livro de Reclamações e contactos do STE</li>
+      <li>Rever o aspeto novo do site, já em teste</li>
+      <li>Depois da Colibri, alargar às outras marcas</li>
+    </ol>
+    <div class="pergunta a" style="--i:3">
+      <h3>O que vos seria mais útil ver aqui?</h3>
+      <p>Com ← voltamos a qualquer página do site.</p>
+    </div>
+  </div>
 </section>
 
 <nav class="nav" aria-label="Navegação da apresentação">
   <button type="button" class="btn" id="ant" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
   <div class="dots" id="dots"></div>
-  <button type="button" class="btn" id="seg" aria-label="Seguinte"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+  <button type="button" class="btn seg" id="seg" aria-label="Seguinte"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
 </nav>
-<p class="ajuda">→ seguinte  ← anterior  F site em ecrã inteiro</p>
+<p class="ajuda"><span><kbd>→</kbd>seguinte</span><span><kbd>←</kbd>anterior</span><span class="so-site"><kbd>F</kbd>site em ecrã inteiro</span></p>
 
 <script>
 (function () {
@@ -243,7 +283,7 @@ body.cheio .nav, body.cheio .ajuda { opacity: 0; pointer-events: none; }
   ];
 
   var slides = [].slice.call(document.querySelectorAll('.slide'));
-  var palco = document.getElementById('palco'), painel = document.getElementById('painel'), site = document.getElementById('site');
+  var palco = document.getElementById('palco'), caixa = document.getElementById('painel'), painel = document.getElementById('painel-in'), site = document.getElementById('site');
   // Order: cover, sources, route, the six site pages, next steps
   var ORDEM = [slides[0], slides[1], slides[2]].concat(PAGINAS.map(function (p) { return p; })).concat([slides[3]]);
   var cur = -1, passo = -1, siteOk = false;
@@ -253,7 +293,7 @@ body.cheio .nav, body.cheio .ajuda { opacity: 0; pointer-events: none; }
   function ajustar() {
     var v = document.getElementById('vidro'), w = v.clientWidth, h = v.clientHeight, k = w / LARG;
     site.style.width = LARG + 'px'; site.style.height = Math.ceil(h / k) + 'px'; site.style.transform = 'scale(' + k + ')';
-    if (passo >= 0) setTimeout(destacar, 50);
+    if (passo >= 0 && !palco.classList.contains('cheio')) setTimeout(destacar, 50);
   }
   window.addEventListener('resize', ajustar);
   function doc() { try { return site.contentDocument; } catch (e) { return null; } }
@@ -326,9 +366,8 @@ body.cheio .nav, body.cheio .ajuda { opacity: 0; pointer-events: none; }
     painel.innerHTML = '<p class="kick">' + pg.kick + '</p><h2>' + pg.tit + '</h2><p class="lead">' + pg.lead + '</p><ol class="itens">' + pg.passos.map(function (p, i) {
       return '<li data-p="' + i + '"><span class="num">' + (i + 1) + '</span><div><b>' + p.t + '</b><span><em>' + p.d + '</em></span></div></li>';
     }).join('') + '</ol>';
-    if (novo) { painel.classList.remove('troca'); void painel.offsetWidth; painel.classList.add('troca'); }
+    if (novo) { caixa.classList.remove('troca'); void caixa.offsetWidth; caixa.classList.add('troca'); }
     [].forEach.call(painel.querySelectorAll('[data-p]'), function (li) { li.onclick = function () { passo = +li.dataset.p; marcar(); destacar(); }; });
-    document.getElementById('url-pag').textContent = pg.pag;
     marcar();
   }
   function marcar() {
@@ -347,7 +386,7 @@ body.cheio .nav, body.cheio .ajuda { opacity: 0; pointer-events: none; }
     slides.forEach(function (s) { s.classList.toggle('on', s === agora); });
     var eSite = !!agora.rota;
     palco.classList.toggle('on', eSite);
-    document.body.classList.toggle('no-escuro', !eSite && agora.hasAttribute('data-escuro'));
+    document.body.classList.toggle('em-site', eSite);
     [].forEach.call(dots.children, function (b, i) { b.classList.toggle('on', i === n); });
     history.replaceState(null, '', '#' + (n + 1));
     if (!eSite) { sairCheio(); return; }
@@ -372,11 +411,13 @@ body.cheio .nav, body.cheio .ajuda { opacity: 0; pointer-events: none; }
   function cheio(on) {
     if (!ORDEM[cur].rota) return;
     palco.classList.toggle('cheio', on); document.body.classList.toggle('cheio', on);
-    document.getElementById('btn-cheio').textContent = on ? 'Voltar à apresentação (Esc)' : 'Ver o site em ecrã inteiro';
+    if (on) apagarSpot();
     setTimeout(ajustar, 20); setTimeout(ajustar, 650);
   }
   function sairCheio() { if (palco.classList.contains('cheio')) cheio(false); }
-  document.getElementById('btn-cheio').onclick = function () { cheio(!palco.classList.contains('cheio')); };
+  document.getElementById('btn-cheio').onclick = function () { cheio(true); };
+  document.getElementById('btn-sair').onclick = function () { cheio(false); };
+  document.getElementById('comecar').onclick = seguinte;
   document.getElementById('seg').onclick = seguinte;
   document.getElementById('ant').onclick = anterior;
   function teclas(e) {
@@ -388,7 +429,7 @@ body.cheio .nav, body.cheio .ajuda { opacity: 0; pointer-events: none; }
   }
   document.addEventListener('keydown', teclas);
   // keys still work after clicking inside the site
-  site.addEventListener('load', function () { try { site.contentWindow.addEventListener('keydown', function (e) { if (palco.classList.contains('cheio') && e.key !== 'Escape') return; if (['ArrowRight', 'ArrowLeft', 'PageDown', 'PageUp'].indexOf(e.key) >= 0 || e.key === 'Escape') teclas(e); }); } catch (x) {} });
+  site.addEventListener('load', function () { try { site.contentWindow.addEventListener('keydown', function (e) { if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable) return; if (['Escape', 'f', 'F'].indexOf(e.key) >= 0) return teclas(e); if (palco.classList.contains('cheio')) return; if (['ArrowRight', 'ArrowLeft', 'PageDown', 'PageUp'].indexOf(e.key) >= 0) teclas(e); }); } catch (x) {} });
 
   window.addEventListener('hashchange', function () { var n = parseInt(location.hash.slice(1), 10); if (!isNaN(n) && n - 1 !== cur) ir(n - 1); });
   var inicio = parseInt(location.hash.slice(1), 10);
