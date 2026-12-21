@@ -95,7 +95,6 @@ button { font-family: inherit; }
 
 /* thank you */
 .obrigado { align-items: center; text-align: center; overflow: hidden; }
-.obg-ave { position: absolute; left: 50%; top: 42%; width: clamp(140px, 14vw, 240px); margin: calc(clamp(140px, 14vw, 240px) * -.32) 0 0 calc(clamp(140px, 14vw, 240px) * -.5); opacity: 0; }
 .obg-bird { width: 100%; height: auto; display: block; fill: var(--colibri); overflow: visible; }
 .obg-bird .b-paira, .obg-bird .b-inclina, .obg-bird .b-cauda, .obg-bird .wing { transform-box: view-box; }
 .obg-bird .b-paira { animation: bird-bob .8s ease-in-out infinite alternate; }
@@ -103,33 +102,21 @@ button { font-family: inherit; }
 .obg-bird .b-cauda { transform-origin: 372px 430px; animation: bird-tail .6s ease-in-out infinite alternate; }
 .obg-bird .wing { transform-origin: 468px 236px; animation: bird-wing .1s linear infinite; }
 .obg-bird .w-main { opacity: .92; } .obg-bird .w-rasto { opacity: .32; } .obg-bird .w-r1 { animation-delay: -.02s; } .obg-bird .w-r2 { animation-delay: -.04s; opacity: .18; }
-.slide.on .obg-ave { animation: obg-voo 4.2s cubic-bezier(.45, 0, .3, 1) .2s both; }
-.obg-logo { display: flex; align-items: center; gap: clamp(16px, 1.6vw, 28px); opacity: 0; transform: scale(.9); }
+.obg-ave { position: absolute; left: 0; top: 0; opacity: 0; will-change: transform; pointer-events: none; z-index: 2; }
+.obg-ave .obg-bird { width: 100%; height: 100%; }
+.obg-ave.pousado .obg-bird * { animation: none !important; } .obg-ave.pousado .w-rasto { display: none; }
+.obg-logo { display: flex; align-items: center; gap: clamp(16px, 1.6vw, 28px); clip-path: inset(0 100% 0 0); }
+.obrigado.pronto .obg-logo { clip-path: none; }
 .obg-logo img:first-child { height: clamp(56px, 6.4vw, 110px); width: auto; }
 .obg-logo img:last-child { height: clamp(30px, 3.4vw, 58px); width: auto; }
 .obg-logo span { width: 2px; align-self: stretch; margin: 8% 0; background: var(--line); }
-.obg-tit { font-size: clamp(36px, 3.6vw, 64px); margin-top: clamp(24px, 5vh, 56px); opacity: 0; transform: translateY(16px); }
-.slide.on .obg-logo { animation: obg-logo .8s var(--ease) 3.85s both; }
-.slide.on .obg-tit { animation: obg-logo .8s var(--ease) 4.2s both; }
-@keyframes obg-logo { to { opacity: 1; transform: none; } }
-/* in from the bottom left, a loop-the-loop (one full turn along a circle), a short hover, then it gives way to the logo */
-@keyframes obg-voo {
-  0% { opacity: 0; transform: translate(-62vw, 34vh) rotate(-18deg) scale(.55); }
-  6% { opacity: 1; }
-  28% { transform: translate(-18vw, 6vh) rotate(-6deg) scale(.85); }
-  36% { transform: translate(-2vw, -4vh) rotate(-50deg) scale(.9); }
-  44% { transform: translate(-6vw, -24vh) rotate(-170deg) scale(.95); }
-  52% { transform: translate(-22vw, -14vh) rotate(-290deg) scale(.95); }
-  62% { transform: translate(0, 0) rotate(-360deg) scale(1); }
-  78% { opacity: 1; transform: translate(0, -2vh) rotate(-360deg) scale(1); }
-  92% { opacity: 1; }
-  100% { opacity: 0; transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(-360deg) scale(var(--k, .4)); }
-}
+.obg-tit { font-size: clamp(36px, 3.6vw, 64px); margin-top: clamp(24px, 5vh, 56px); opacity: 0; }
+.obrigado.pronto .obg-tit { opacity: 1; }
 @keyframes bird-wing { 0% { transform: rotate(14deg) scale(1, 1); } 22% { transform: rotate(-8deg) scale(.96, .55); } 45% { transform: rotate(-34deg) scale(.9, .08); } 55% { transform: rotate(-40deg) scale(.9, -.22); } 78% { transform: rotate(-12deg) scale(.95, .35); } 100% { transform: rotate(14deg) scale(1, 1); } }
 @keyframes bird-bob { from { transform: translateY(-26px); } to { transform: translateY(22px); } }
 @keyframes bird-pitch { from { transform: rotate(-4deg); } to { transform: rotate(3deg); } }
 @keyframes bird-tail { from { transform: rotate(-4deg); } to { transform: rotate(3deg); } }
-@media (prefers-reduced-motion: reduce) { .obg-ave { display: none; } .obg-logo, .obg-tit { opacity: 1 !important; transform: none !important; } }
+@media (prefers-reduced-motion: reduce) { .obg-ave { display: none; } .obg-logo { clip-path: none !important; } .obg-tit { opacity: 1 !important; } }
 
 /* ---------- the site on stage ---------- */
 .palco { position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 27vw, 470px); gap: clamp(20px, 2.4vw, 44px); padding: clamp(16px, 3vh, 32px) clamp(16px, 2.2vw, 40px) var(--nav-h); opacity: 0; visibility: hidden; transition: opacity .5s var(--ease), visibility 0s .5s, padding .5s var(--ease); }
@@ -326,14 +313,56 @@ body.cheio .nav, body.cheio @media (max-width: 1180px) {
 
   var slides = [].slice.call(document.querySelectorAll('.slide'));
   var palco = document.getElementById('palco'), caixa = document.getElementById('painel'), painel = document.getElementById('painel-in'), site = document.getElementById('site');
-  // thank-you slide: the bird ends its flight on top of the bird in the logo
-  function alvoAve() {
-    var ave = document.querySelector('.obg-ave'), img = document.querySelector('.obg-logo img'); if (!ave || !img) return;
-    var bw = ave.offsetWidth, bh = ave.offsetHeight, cx = innerWidth / 2, cy = innerHeight * .42 - .32 * bw + bh / 2;
-    var r = img.getBoundingClientRect(), iw = r.width / .9, ih = r.height / .9, ix = r.left + r.width / 2 - iw / 2, iy = r.top + r.height / 2 - ih / 2;
-    ave.style.setProperty('--dx', (ix + iw * .22 - cx) + 'px'); ave.style.setProperty('--dy', (iy + ih * .42 - cy) + 'px'); ave.style.setProperty('--k', (iw * .52 / bw).toFixed(3));
+  // Thank-you slide. The bird darts across the screen from left to right, comes back from the right in an arc,
+  // turns round and lands exactly on the bird of the logo; then the logo is wiped in from the bird to the right.
+  // The bird sits in its bounding box in the logo image (2..233 x 2..143 of 458 x 148) and in the SVG
+  // (17.5..937.1 x 64.6..626.7, view box 0 40 960 600), so the two can be laid exactly on top of each other.
+  var obgVez = 0;
+  function obrigado() {
+    var sl = document.querySelector('.obrigado'), ave = sl.querySelector('.obg-ave'), logo = sl.querySelector('.obg-logo'), img = logo.querySelector('img'), tit = sl.querySelector('.obg-tit');
+    var vez = ++obgVez;
+    sl.classList.remove('pronto'); ave.classList.remove('pousado');
+    [ave, logo, tit].forEach(function (e) { e.getAnimations().forEach(function (a) { a.cancel(); }); });
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !ave.animate) { sl.classList.add('pronto'); return; }
+    requestAnimationFrame(function () {
+      if (vez !== obgVez) return;
+      var r = img.getBoundingClientRect(), k = r.width / 458;
+      var bx = r.left + 2 * k, by = r.top + 2 * k, bw = 231 * k, s = bw / 919.6;
+      var L = bx - 17.5 * s, T = by - 24.6 * s, W = 960 * s, H = 600 * s, vw = innerWidth, vh = innerHeight;
+      ave.style.left = L + 'px'; ave.style.top = T + 'px'; ave.style.width = W + 'px'; ave.style.height = H + 'px';
+      function t(x, y, sx, rot) { return 'translate(' + x + 'px,' + y + 'px) scale(' + sx + ',1) rotate(' + (rot || 0) + 'deg)'; }
+      var fora = -L - W - 40, alem = vw - L + 40, yA = vh * .36 - T - H / 2;
+      // 1. across the screen, fast, on a slight arc
+      var a1 = ave.animate([
+        { transform: t(fora, yA + 60, 1, -8), opacity: 1 },
+        { transform: t((fora + alem) / 2, yA - 30, 1, 0), opacity: 1, offset: .5 },
+        { transform: t(alem, yA + 20, 1, 8), opacity: 1 }
+      ], { duration: 620, delay: 250, easing: 'cubic-bezier(.4, 0, .6, 1)', fill: 'forwards' });
+      a1.finished.then(function () {
+        if (vez !== obgVez) return;
+        // 2. back from the right, facing left, gliding down into place; it turns round just before it lands
+        var a2 = ave.animate([
+          { transform: t(alem, -T - H, -1, 10), opacity: 1, easing: 'cubic-bezier(.25, .1, .25, 1)' },
+          { transform: t(vw * .22, -vh * .05, -1, -4), opacity: 1, offset: .55, easing: 'cubic-bezier(.2, .6, .3, 1)' },
+          { transform: t(18, -6, -1, 0), opacity: 1, offset: .86, easing: 'ease-in-out' },
+          { transform: t(0, 0, 1, 0), opacity: 1 }
+        ], { duration: 1500, delay: 380, fill: 'forwards' });
+        return a2.finished;
+      }).then(function () {
+        if (vez !== obgVez) return;
+        // 3. a short hover, the wings settle, the logo is wiped in and the bird hands over to the logo's own
+        setTimeout(function () {
+          if (vez !== obgVez) return;
+          ave.classList.add('pousado');
+          var lr = logo.getBoundingClientRect(), fim = ((bx + bw - lr.left) / lr.width * 100);
+          logo.animate([{ clipPath: 'inset(0 ' + (100 - fim).toFixed(1) + '% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 750, easing: 'cubic-bezier(.65, 0, .35, 1)', fill: 'forwards' });
+          ave.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, delay: 120, fill: 'forwards' });
+          tit.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: 600, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'forwards' });
+        }, 380);
+      });
+    });
   }
-  window.addEventListener('resize', alvoAve);
+  window.addEventListener('resize', function () { if (ORDEM[cur] && ORDEM[cur].classList && ORDEM[cur].classList.contains('obrigado')) { obgVez++; document.querySelector('.obrigado').classList.add('pronto'); document.querySelector('.obg-ave').style.opacity = 0; } });
   // Order: cover, sources, route, the six site pages, next steps, thank you
   var ORDEM = [slides[0], slides[1], slides[2]].concat(PAGINAS.map(function (p) { return p; })).concat([slides[3], slides[4]]);
   var cur = -1, passo = -1, siteOk = false;
@@ -433,8 +462,8 @@ body.cheio .nav, body.cheio @media (max-width: 1180px) {
     n = Math.max(0, Math.min(ORDEM.length - 1, n));
     var antes = ORDEM[cur], agora = ORDEM[n], mudou = n !== cur;
     cur = n;
-    if (agora.classList && agora.classList.contains('obrigado')) alvoAve();
     slides.forEach(function (s) { s.classList.toggle('on', s === agora); });
+    if (agora.classList && agora.classList.contains('obrigado')) obrigado();
     var eSite = !!agora.rota;
     palco.classList.toggle('on', eSite);
     document.body.classList.toggle('em-site', eSite);
