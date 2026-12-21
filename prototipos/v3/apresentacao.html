@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colibri VoC 360: visita guiada</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Display:wght@500;600;700&display=swap">
+<style>
+/* Guided tour of the VoC 360 prototype: the real site runs inside the deck and each part is highlighted in turn.
+   Keys: → or space next, ← back, F the site full screen, Esc back to the slide. */
+:root {
+  --teal: #005555; --teal-2: #00706B; --teal-50: #E4F1F1; --pink: #B62454;
+  --ink: #1E1E1E; --muted: #5E5D5B; --line: #E6E3DE; --canvas: #F5F4F1;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--canvas); color: var(--ink); font: 18px/1.45 'Noto Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { margin: 0; font-family: 'Noto Sans Display', 'Noto Sans', sans-serif; letter-spacing: -0.015em; }
+p { margin: 0; }
+
+/* ---------- slides ---------- */
+.slide { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 6vh 7vw; opacity: 0; visibility: hidden; transition: opacity .5s var(--ease), visibility 0s .5s; }
+.slide.on { opacity: 1; visibility: visible; transition: opacity .5s var(--ease); }
+.slide .a { opacity: 0; transform: translateY(22px); transition: opacity .6s var(--ease), transform .7s var(--ease); transition-delay: calc(var(--i, 0) * 90ms + 120ms); }
+.slide.on .a { opacity: 1; transform: none; }
+.escuro { background: var(--teal); color: #FFFFFF; }
+
+/* cover */
+.capa-logo { width: 240px; padding: 20px 26px; background: #FFFFFF; border-radius: 16px; }
+.capa-logo img { display: block; width: 100%; }
+.capa h1 { font-size: clamp(64px, 9vw, 140px); font-weight: 700; margin-top: 8vh; line-height: 1; }
+.capa .sub { font-size: clamp(22px, 2vw, 32px); margin-top: 22px; max-width: 30ch; opacity: .92; }
+.capa .rodape { position: absolute; left: 7vw; right: 7vw; bottom: 6vh; display: flex; justify-content: space-between; font-size: 18px; opacity: .85; }
+.voo { position: absolute; right: 7vw; top: 14vh; width: min(34vw, 520px); opacity: .14; }
+.slide.on .voo { animation: voo 6s ease-in-out infinite; }
+@keyframes voo { 50% { transform: translate(-12px, -14px) rotate(-2deg); } }
+
+/* slide title */
+.tit { font-size: clamp(36px, 3.4vw, 56px); font-weight: 700; margin-bottom: 5vh; }
+
+/* sources → questions */
+.fontes-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 3vw; align-items: center; }
+.fontes { display: flex; flex-direction: column; gap: 14px; }
+.fonte { display: flex; align-items: center; gap: 18px; background: #FFFFFF; border: 1px solid var(--line); border-radius: 16px; padding: 16px 22px; }
+.fonte i { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border-radius: 12px; background: var(--canvas); }
+.fonte i img, .fonte i svg { width: 30px; height: 30px; }
+.fonte b { display: block; font-size: 21px; }
+.fonte span { color: var(--muted); font-size: 17px; }
+.seta { width: 70px; height: 70px; color: var(--teal); }
+.seta path { stroke-dasharray: 60; stroke-dashoffset: 60; transition: stroke-dashoffset .8s var(--ease) 1s; }
+.slide.on .seta path { stroke-dashoffset: 0; }
+.perguntas { background: var(--teal); color: #FFFFFF; border-radius: 22px; padding: 4vh 3vw; }
+.perguntas p { font-size: 20px; opacity: .85; margin-bottom: 14px; }
+.perguntas ol { margin: 0; padding: 0; list-style: none; counter-reset: q; }
+.perguntas li { counter-increment: q; font: 700 clamp(28px, 2.4vw, 40px)/1.25 'Noto Sans Display', sans-serif; padding: 6px 0; }
+.perguntas li::before { content: counter(q); display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; margin-right: 16px; border-radius: 50%; background: rgba(255, 255, 255, .16); font-size: .7em; vertical-align: .12em; }
+
+/* route */
+.passos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px; }
+.passo { background: #FFFFFF; border: 1px solid var(--line); border-radius: 20px; padding: 28px 26px 32px; min-height: 280px; display: flex; flex-direction: column; }
+.passo .ic { width: 64px; height: 64px; border-radius: 50%; background: var(--teal); color: #FFFFFF; display: grid; place-items: center; }
+.passo .ic svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.passo .n { margin-left: auto; font: 700 40px 'Noto Sans Display', sans-serif; color: var(--teal); line-height: 1; margin-top: -60px; }
+.passo h3 { font-size: 26px; margin-top: 40px; }
+.passo p { color: var(--muted); font-size: 19px; margin-top: 6px; }
+.nota { color: var(--muted); font-size: 20px; margin-top: 5vh; }
+
+/* next steps */
+.fecho ol { list-style: none; margin: 0; padding: 0; counter-reset: f; display: flex; flex-direction: column; gap: 22px; }
+.fecho li { counter-increment: f; display: flex; align-items: center; gap: 22px; font-size: clamp(22px, 1.9vw, 30px); }
+.fecho li::before { content: counter(f); flex: none; width: 54px; height: 54px; border-radius: 50%; background: #FFFFFF; color: var(--teal); display: grid; place-items: center; font-weight: 700; font-size: 24px; }
+.fecho .pergunta { margin-top: 7vh; font: italic 700 clamp(30px, 2.8vw, 46px) 'Noto Sans Display', sans-serif; }
+
+/* ---------- the site on stage ---------- */
+.palco { position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) min(31vw, 520px); gap: 2.2vw; padding: 3.2vh 2.4vw 7vh; opacity: 0; visibility: hidden; transition: opacity .5s var(--ease), visibility 0s .5s; }
+.palco.on { opacity: 1; visibility: visible; transition: opacity .5s var(--ease); }
+.moldura { position: relative; display: flex; flex-direction: column; min-height: 0; background: #FFFFFF; border-radius: 16px; box-shadow: 0 0 0 1px var(--line), 0 30px 80px -30px rgba(20, 18, 16, .35); overflow: hidden; transition: transform .6s var(--ease); }
+.barra { height: 42px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: #FBFAF8; border-bottom: 1px solid var(--line); }
+.barra i { width: 11px; height: 11px; border-radius: 50%; background: #E2DED8; }
+.barra .url { margin-left: 14px; flex: 1; max-width: 520px; height: 26px; border-radius: 8px; background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--line); display: flex; align-items: center; padding: 0 12px; font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+.barra .url b { color: var(--ink); font-weight: 600; margin-left: 4px; }
+.barra button { margin-left: auto; border: 0; background: none; font: 600 14px 'Noto Sans', sans-serif; color: var(--teal); padding: 6px 10px; border-radius: 8px; cursor: pointer; }
+.barra button:hover { background: var(--teal-50); }
+.vidro { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.vidro iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: #FFFFFF; }
+.palco.cheio { grid-template-columns: minmax(0, 1fr) 0; gap: 0; padding: 0; }
+.palco.cheio .moldura { border-radius: 0; }
+.palco.cheio .painel { opacity: 0; pointer-events: none; }
+
+.painel { display: flex; flex-direction: column; min-height: 0; padding-top: 1vh; transition: opacity .3s; }
+.painel .kick { font-size: 16px; font-weight: 600; color: var(--teal); letter-spacing: .02em; }
+.painel h2 { font-size: clamp(32px, 2.6vw, 46px); font-weight: 700; margin-top: 6px; line-height: 1.1; }
+.painel .lead { color: var(--muted); font-size: 19px; margin-top: 12px; }
+.itens { list-style: none; margin: 3.5vh 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; overflow: auto; }
+.itens li { display: grid; grid-template-columns: 42px 1fr; gap: 14px; padding: 12px 14px; border-radius: 14px; opacity: .45; transition: opacity .35s, background .35s; cursor: pointer; }
+.itens li.feito { opacity: .7; }
+.itens li.atual { opacity: 1; background: #FFFFFF; box-shadow: 0 0 0 1px var(--line), 0 10px 30px -16px rgba(20, 18, 16, .3); }
+.itens .num { width: 42px; height: 42px; border-radius: 50%; background: var(--teal); color: #FFFFFF; display: grid; place-items: center; font-weight: 700; font-size: 18px; }
+.itens b { display: block; font-size: 21px; line-height: 1.25; padding-top: 8px; }
+.itens span { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s var(--ease); color: var(--muted); font-size: 18px; }
+.itens span > em { overflow: hidden; font-style: normal; }
+.itens li.atual span { grid-template-rows: 1fr; padding-top: 4px; }
+.painel.troca > * { animation: entra .55s var(--ease) both; }
+.painel.troca > *:nth-child(2) { animation-delay: .06s; } .painel.troca > *:nth-child(3) { animation-delay: .12s; } .painel.troca > *:nth-child(4) { animation-delay: .18s; }
+@keyframes entra { from { opacity: 0; transform: translateX(26px); } }
+
+/* ---------- navigation ---------- */
+.nav { position: fixed; left: 50%; bottom: 2vh; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; z-index: 5; }
+.dots { display: flex; gap: 8px; }
+.dots button { width: 9px; height: 9px; padding: 0; border: 0; border-radius: 99px; background: rgba(30, 30, 30, .22); cursor: pointer; transition: width .35s var(--ease), background .35s; }
+.dots button.on { width: 28px; background: var(--teal); }
+body.no-escuro .dots button { background: rgba(255, 255, 255, .45); }
+body.no-escuro .dots button.on { background: #FFFFFF; }
+.nav .btn { width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .9); box-shadow: 0 0 0 1px var(--line); cursor: pointer; display: grid; place-items: center; color: var(--ink); }
+.nav .btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ajuda { position: fixed; right: 2.4vw; bottom: 2.4vh; font-size: 13px; color: var(--muted); z-index: 5; }
+body.no-escuro .ajuda { color: rgba(255, 255, 255, .75); }
+body.cheio .nav, body.cheio .ajuda { opacity: 0; pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+<!-- 1. Cover -->
+<section class="slide escuro capa" data-escuro>
+  <svg class="voo" viewBox="0 0 120 80" aria-hidden="true"><path fill="#FFFFFF" d="M8 12c22 2 40 8 52 18 6-10 18-16 30-14l18-6-14 12c2 14-6 28-20 34l-6 14-6-16C46 50 26 34 8 12z"/></svg>
+  <div class="capa-logo a" style="--i:0"><img src="assets/colibri-logo.png" alt="Colibri"></div>
+  <h1 class="a" style="--i:1">VoC 360</h1>
+  <p class="sub a" style="--i:2">A voz do cliente num só sítio. Visita guiada à plataforma, página a página.</p>
+  <div class="rodape a" style="--i:4"><span>21 de dezembro de 2026</span><span>Protótipo com dados de exemplo</span></div>
+</section>
+
+<!-- 2. Sources -->
+<section class="slide">
+  <h2 class="tit a" style="--i:0">Cinco fontes, um só sítio</h2>
+  <div class="fontes-grid">
+    <div class="fontes">
+      <div class="fonte a" style="--i:1"><i><img src="assets/logos/google.svg" alt=""></i><div><b>Avaliações Google</b><span>Estrelas e comentários das 35 lojas</span></div></div>
+      <div class="fonte a" style="--i:2"><i><svg viewBox="0 0 24 24" fill="none" stroke="#00706B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></i><div><b>Survey VoC (Qualtrics)</b><span>NPS de 0 a 10 e comentários</span></div></div>
+      <div class="fonte a" style="--i:3"><i><img src="assets/logos/jira.svg" alt=""></i><div><b>Jira</b><span>Reclamações das lojas (Livro de Reclamações)</span></div></div>
+      <div class="fonte a" style="--i:4"><i><svg viewBox="0 0 24 24" fill="none" stroke="#2F6FD0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></i><div><b>STE/Salesforce (UCB)</b><span>Contactos escritos: email e formulário</span></div></div>
+      <div class="fonte a" style="--i:5"><i><img src="assets/logos/facebook.svg" alt=""></i><div><b>Facebook e Instagram</b><span>Recomendações e comentários</span></div></div>
+    </div>
+    <svg class="seta a" style="--i:6" viewBox="0 0 70 70" aria-hidden="true"><path d="M8 35h52M44 19l16 16-16 16" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="perguntas a" style="--i:7">
+      <p>O VoC 360 responde a</p>
+      <ol><li>O quê?</li><li>Onde?</li><li>Desde quando?</li><li>Quão relevante?</li><li>Devemos atuar?</li></ol>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Route -->
+<section class="slide">
+  <h2 class="tit a" style="--i:0">O percurso de hoje</h2>
+  <div class="passos">
+    <div class="passo a" style="--i:1"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span><span class="n">1</span><h3>Visão geral</h3><p>Como estamos?</p></div>
+    <div class="passo a" style="--i:2"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg></span><span class="n">2</span><h3>Prioridades</h3><p>O que tratar primeiro?</p></div>
+    <div class="passo a" style="--i:3"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><span class="n">3</span><h3>Lojas</h3><p>Onde acontece?</p></div>
+    <div class="passo a" style="--i:4"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z"/><path d="M8 9h8M8 12h5"/></svg></span><span class="n">4</span><h3>Comentários</h3><p>O que dizem os clientes?</p></div>
+    <div class="passo a" style="--i:5"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><span class="n">5</span><h3>Metodologia</h3><p>Como se calcula?</p></div>
+  </div>
+  <p class="nota a" style="--i:6">Uma página de cada vez, pela ordem do menu. O site que se vê a seguir é o verdadeiro: dá para clicar em tudo.</p>
+</section>
+
+<!-- The site, shared by every page of the tour -->
+<section class="palco" id="palco" aria-label="Site VoC 360">
+  <div class="moldura">
+    <div class="barra"><i></i><i></i><i></i><span class="url" id="url">VoC 360 /<b id="url-pag">Visão geral</b></span><button type="button" id="btn-cheio" title="Tecla F">Ver o site em ecrã inteiro</button></div>
+    <div class="vidro" id="vidro"><iframe id="site" title="Site VoC 360" src="about:blank"></iframe></div>
+  </div>
+  <div class="painel" id="painel"></div>
+</section>
+
+<!-- Last: next steps -->
+<section class="slide escuro fecho" data-escuro>
+  <h2 class="tit a" style="--i:0">Próximos passos</h2>
+  <ol>
+    <li class="a" style="--i:1">Ligar os dados reais das cinco fontes</li>
+    <li class="a" style="--i:2">Validar os pesos da pontuação de prioridade</li>
+    <li class="a" style="--i:3">Fechar o que conta como reclamação: Livro de Reclamações e contactos do STE</li>
+    <li class="a" style="--i:4">Rever o aspeto novo do site, já em teste</li>
+    <li class="a" style="--i:5">Depois da Colibri, alargar às outras marcas</li>
+  </ol>
+  <p class="pergunta a" style="--i:7">O que vos seria mais útil ver aqui?</p>
+</section>
+
+<nav class="nav" aria-label="Navegação da apresentação">
+  <button type="button" class="btn" id="ant" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+  <div class="dots" id="dots"></div>
+  <button type="button" class="btn" id="seg" aria-label="Seguinte"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+</nav>
+<p class="ajuda">→ seguinte  ← anterior  F site em ecrã inteiro</p>
+
+<script>
+(function () {
+  'use strict';
+  // Pages of the site in the tour. Each step highlights a part of the page (sel, or the n-th match with i).
+  var PAGINAS = [
+    { rota: 'overview', pag: 'Visão geral', kick: 'Página 1 de 5', tit: 'Visão geral', lead: 'O estado da rede num ecrã.', passos: [
+      { sel: '.kpi-grid', t: 'Números do topo', d: 'NPS, nota Google, CRM, comentários e % respondidos. Com um período escolhido, mostram a variação face ao anterior.' },
+      { sel: '.kpi-crm', t: 'CRM', d: 'Reclamações das lojas (Jira) e contactos escritos à UCB (STE). Separa reclamações de pedidos de esclarecimento.' },
+      { sel: '.ov-chart', t: 'NPS × Google Reviews', d: 'As duas notas na mesma escala, de −100 a 100. Mostra se o survey e o Google contam a mesma história.' },
+      { sel: '.ov-act', t: 'Onde atuar', d: 'Os 5 temas com maior prioridade. Pode ordenar por tema ou por tema e loja.' },
+      { sel: '.ov-fortes', t: 'O que os clientes elogiam', d: 'Os pontos fortes, de todas as fontes, com o que é mais citado.' },
+      { sel: '.ov-sent', t: 'Sentimento ao longo do tempo', d: 'Positivos menos negativos, de todas as fontes. Dá para comparar cada fonte com o total.' },
+      { sel: '#pf-exportar', t: 'Exportar para PowerPoint', d: 'Leva o que está no ecrã, com os mesmos filtros.' }
+    ] },
+    { rota: 'priorities', pag: 'Prioridades', kick: 'Página 2 de 5', tit: 'Prioridades', lead: 'O que tratar primeiro.', passos: [
+      { sel: '.fbar', t: 'Filtros', d: 'Período, loja, ordenar, momento da paragem, fonte e nível de prioridade.' },
+      { sel: '.tbl.prio tbody tr .plv-sc', t: 'Prioridade', d: 'Pontuação de 0 a 100. Alta a partir de 70, média de 45 a 69, baixa abaixo de 45.' },
+      { sel: '.tbl.prio thead', t: 'Os cinco critérios', d: 'Gravidade, incidência por vendas, amplitude (n.º de lojas), tendência e consistência entre fontes. Cada um tem um ⓘ.' },
+      { sel: '.tbl.prio tbody tr .cr-src-n', t: 'Consistência', d: 'Quantos comentários vêm de cada fonte. Quantas mais fontes falam do tema, mais pesa.' },
+      { sel: 'a.link[href="#/method"]', t: 'Como é calculada', d: 'Abre a Metodologia, com as contas todas.' }
+    ] },
+    { rota: 'stores', pag: 'Lojas', kick: 'Página 3 de 5', tit: 'Lojas', lead: 'As 35 lojas lado a lado.', passos: [
+      { sel: '.fbar', t: 'Filtros', d: 'Procurar loja ou gestor, autoestrada, serviço e casos por tratar.' },
+      { sel: '.tbl thead', t: 'Ordenar pelas colunas', d: 'Clicar no nome da coluna ordena a tabela. A seta mostra a ordem.' },
+      { sel: '.tbl tbody tr', t: 'Cada loja numa linha', d: 'Sentimento, nota Google, NPS, avaliações por 10 mil vendas, % respondidos, por tratar e tema principal.' }
+    ] },
+    { rota: 'stores/Aveiras%20Norte', pag: 'Lojas / Aveiras Norte', kick: 'Página 3 de 5', tit: 'Página da loja', lead: 'Tudo sobre uma loja. Exemplo: Aveiras Norte.', passos: [
+      { sel: '#scd-mapa', t: 'Mapa', d: 'Onde fica, na autoestrada, e as lojas vizinhas.' },
+      { sel: '.scd-duo', t: 'Nota Google e NPS', d: 'Lado a lado, com a distribuição e a posição entre as 35.' },
+      { sel: '.scd-facts', t: 'Resumo', d: 'Posição no sentimento, % respondidos e casos por tratar.' },
+      { sel: '.drop-alert', t: 'Alertas', d: 'Avisa quando a nota Google desce face aos 90 dias anteriores.' },
+      { sel: '.loja-conv', t: 'NPS × Google Reviews da loja', d: 'A evolução das duas notas só nesta loja.' },
+      { sel: '#pf-exportar', t: 'Exportar para PowerPoint', d: 'Relatório da loja pronto a partilhar.' }
+    ] },
+    { rota: 'feedback', pag: 'Comentários', kick: 'Página 4 de 5', tit: 'Comentários', lead: 'Todos os comentários num só sítio.', passos: [
+      { sel: '.fbar', t: 'Filtros', d: 'Procurar texto, fonte, tipo (reclamação ou pedido de esclarecimento), gravidade, tema e resposta.' },
+      { sel: '.toolbar', t: 'Agrupar por', d: 'Gravidade, estado, fonte, loja ou tema.' },
+      { sel: '.group-row', t: 'Gravidade', d: 'De 1 (residual) a 5 (crítica), dada por regras visíveis.' },
+      { sel: '.state-cell', t: 'Estado', d: 'Novo, em análise, respondido ou fechado.' },
+      { sel: '#drawer', t: 'O detalhe', d: 'Clicar numa linha abre o comentário completo, a regra que deu a gravidade e as respostas.', clicar: 'tr.row-link' }
+    ] },
+    { rota: 'method', pag: 'Metodologia', kick: 'Página 5 de 5', tit: 'Metodologia', lead: 'Como cada número é calculado.', passos: [
+      { sel: '.panel', i: 0, t: 'Fontes e cobertura', d: 'De onde vem cada dado, quantos registos há e o que se sabe de quem escreve.' },
+      { sel: '.panel', i: 2, t: 'Regras de gravidade', d: '7 regras simples, como no Text iQ do Qualtrics. Cada comentário guarda a regra que o classificou.' },
+      { sel: '.panel', i: 3, t: 'Pontuação de prioridade', d: 'Os cinco critérios, o que medem e quanto pesa cada um.' }
+    ] }
+  ];
+
+  var slides = [].slice.call(document.querySelectorAll('.slide'));
+  var palco = document.getElementById('palco'), painel = document.getElementById('painel'), site = document.getElementById('site');
+  // Order: cover, sources, route, the six site pages, next steps
+  var ORDEM = [slides[0], slides[1], slides[2]].concat(PAGINAS.map(function (p) { return p; })).concat([slides[3]]);
+  var cur = -1, passo = -1, siteOk = false;
+
+  // ---------- site in the frame: desktop width, scaled to fit ----------
+  var LARG = 1440;
+  function ajustar() {
+    var v = document.getElementById('vidro'), w = v.clientWidth, h = v.clientHeight, k = w / LARG;
+    site.style.width = LARG + 'px'; site.style.height = Math.ceil(h / k) + 'px'; site.style.transform = 'scale(' + k + ')';
+    if (passo >= 0) setTimeout(destacar, 50);
+  }
+  window.addEventListener('resize', ajustar);
+  function doc() { try { return site.contentDocument; } catch (e) { return null; } }
+  function esperar(teste, fim, max) {
+    var t0 = Date.now();
+    (function v() { var r = false; try { r = teste(); } catch (e) {} if (r) fim(r); else if (Date.now() - t0 < (max || 6000)) setTimeout(v, 80); else fim(null); })();
+  }
+  function carregarSite(rota, fim) {
+    var d = doc();
+    if (!siteOk) {
+      site.src = 'index.html#/' + rota; siteOk = true;
+      site.onload = function () { estiloSpot(); esperar(function () { var x = doc(); return x && x.querySelector('#page > *') && !x.querySelector('#loader:not([hidden]).show'); }, function () { setTimeout(fim, 600); }); };
+      return;
+    }
+    if (d) { var scr = d.getElementById('drawer-scrim'); if (scr && !scr.hidden) scr.click(); }
+    var w = site.contentWindow;
+    if (w.location.hash !== '#/' + rota) { w.location.hash = '#/' + rota; setTimeout(fim, 700); } else fim();
+  }
+  // the highlight lives inside the site's page, so it scrolls with it
+  function estiloSpot() {
+    var d = doc(); if (!d || d.getElementById('tour-css')) return;
+    var s = d.createElement('style'); s.id = 'tour-css';
+    s.textContent = '.tour-spot{position:absolute;z-index:2147483000;pointer-events:none;border-radius:14px;box-shadow:0 0 0 4px #00A3A3,0 0 0 9999px rgba(18,24,24,.42);transition:top .6s cubic-bezier(.2,.8,.2,1),left .6s cubic-bezier(.2,.8,.2,1),width .6s cubic-bezier(.2,.8,.2,1),height .6s cubic-bezier(.2,.8,.2,1),opacity .4s}' +
+      '.tour-spot.off{opacity:0}.tour-spot b{position:absolute;left:-18px;top:-18px;width:38px;height:38px;border-radius:50%;background:#005555;color:#fff;display:grid;place-items:center;font:700 18px "Noto Sans",sans-serif;box-shadow:0 0 0 3px #fff;animation:tourpop .5s cubic-bezier(.2,.8,.2,1)}' +
+      '@keyframes tourpop{from{transform:scale(.4);opacity:0}}' +
+      '.tour-spot.fixo{position:fixed}';
+    d.head.appendChild(s);
+  }
+  function spot() {
+    var d = doc(); if (!d) return null;
+    var e = d.getElementById('tour-spot');
+    if (!e) { estiloSpot(); e = d.createElement('div'); e.id = 'tour-spot'; e.className = 'tour-spot off'; e.innerHTML = '<b></b>'; d.body.appendChild(e); }
+    return e;
+  }
+  function apagarSpot() { var e = spot(); if (e) e.classList.add('off'); }
+  function alvo(p) {
+    var d = doc(); if (!d) return null;
+    var l = d.querySelectorAll(p.sel), el = l[p.i || 0];
+    if (el && el.getBoundingClientRect().width < 4) el = el.closest('.dd') || el.nextElementSibling || el.parentElement;
+    return el;
+  }
+  function destacar() {
+    var pg = ORDEM[cur]; if (!pg || !pg.rota || passo < 0) return apagarSpot();
+    var p = pg.passos[passo], d = doc(), w = site.contentWindow; if (!d) return;
+    function mostrar(el) {
+      var e = spot(); if (!el || !e) return apagarSpot();
+      var fixo = false; for (var x = el; x && x !== d.body; x = x.parentElement) { if (w.getComputedStyle(x).position === 'fixed') { fixo = true; break; } }
+      if (!fixo) {
+        var r0 = el.getBoundingClientRect(), alto = w.innerHeight;
+        var y = r0.top + w.scrollY - Math.max(70, (alto - Math.min(r0.height, alto - 140)) / 2);
+        w.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+      }
+      var r = el.getBoundingClientRect(), pad = 8;
+      e.classList.toggle('fixo', fixo);
+      var L = r.left - pad, T = r.top - pad, W = r.width + pad * 2, H = r.height + pad * 2;
+      if (fixo) { var L2 = Math.max(6, L), T2 = Math.max(6, T); W = Math.min(w.innerWidth - 6, L + W) - L2; H = Math.min(w.innerHeight - 6, T + H) - T2; L = L2; T = T2; }
+      e.style.left = (L + (fixo ? 0 : w.scrollX)) + 'px';
+      e.style.top = (T + (fixo ? 0 : w.scrollY)) + 'px';
+      e.style.width = W + 'px'; e.style.height = H + 'px';
+      var b = e.querySelector('b'); b.textContent = passo + 1;
+      var dentro = fixo && (T < 24 || L < 24); b.style.left = dentro ? '10px' : ''; b.style.top = dentro ? '10px' : ''; b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
+      e.classList.remove('off');
+    }
+    if (p.clicar) { var c = d.querySelector(p.clicar); if (c && !d.querySelector('#drawer:not([hidden])')) c.click(); esperar(function () { return alvo(p) && alvo(p).getBoundingClientRect().width > 10 && alvo(p); }, function (el) { setTimeout(function () { mostrar(el); }, 350); }, 3000); }
+    else { var dr = d.getElementById('drawer-scrim'); if (dr && !dr.hidden) dr.click(); esperar(function () { return alvo(p); }, mostrar, 4000); }
+  }
+
+  // ---------- side panel ----------
+  function desenharPainel(pg, novo) {
+    painel.innerHTML = '<p class="kick">' + pg.kick + '</p><h2>' + pg.tit + '</h2><p class="lead">' + pg.lead + '</p><ol class="itens">' + pg.passos.map(function (p, i) {
+      return '<li data-p="' + i + '"><span class="num">' + (i + 1) + '</span><div><b>' + p.t + '</b><span><em>' + p.d + '</em></span></div></li>';
+    }).join('') + '</ol>';
+    if (novo) { painel.classList.remove('troca'); void painel.offsetWidth; painel.classList.add('troca'); }
+    [].forEach.call(painel.querySelectorAll('[data-p]'), function (li) { li.onclick = function () { passo = +li.dataset.p; marcar(); destacar(); }; });
+    document.getElementById('url-pag').textContent = pg.pag;
+    marcar();
+  }
+  function marcar() {
+    [].forEach.call(painel.querySelectorAll('[data-p]'), function (li) { var i = +li.dataset.p; li.classList.toggle('atual', i === passo); li.classList.toggle('feito', i < passo); });
+  }
+
+  // ---------- moving through ----------
+  var dots = document.getElementById('dots');
+  dots.innerHTML = ORDEM.map(function (x, i) { return '<button type="button" aria-label="Diapositivo ' + (i + 1) + '"></button>'; }).join('');
+  [].forEach.call(dots.children, function (b, i) { b.onclick = function () { ir(i, 0); }; });
+
+  function ir(n, p) {
+    n = Math.max(0, Math.min(ORDEM.length - 1, n));
+    var antes = ORDEM[cur], agora = ORDEM[n], mudou = n !== cur;
+    cur = n;
+    slides.forEach(function (s) { s.classList.toggle('on', s === agora); });
+    var eSite = !!agora.rota;
+    palco.classList.toggle('on', eSite);
+    document.body.classList.toggle('no-escuro', !eSite && agora.hasAttribute('data-escuro'));
+    [].forEach.call(dots.children, function (b, i) { b.classList.toggle('on', i === n); });
+    history.replaceState(null, '', '#' + (n + 1));
+    if (!eSite) { sairCheio(); return; }
+    passo = p == null ? -1 : p;
+    desenharPainel(agora, mudou);
+    ajustar();
+    apagarSpot();
+    carregarSite(agora.rota, function () { estiloSpot(); if (ORDEM[cur] === agora) destacar(); });
+  }
+  function seguinte() {
+    var pg = ORDEM[cur];
+    if (pg.rota && passo < pg.passos.length - 1) { passo++; marcar(); destacar(); return; }
+    ir(cur + 1);
+  }
+  function anterior() {
+    var pg = ORDEM[cur];
+    if (pg.rota && passo > -1) { passo--; marcar(); destacar(); return; }
+    var n = cur - 1; if (n < 0) return;
+    ir(n, ORDEM[n].rota ? ORDEM[n].passos.length - 1 : null);
+  }
+  // the site full screen, to show it big and click around
+  function cheio(on) {
+    if (!ORDEM[cur].rota) return;
+    palco.classList.toggle('cheio', on); document.body.classList.toggle('cheio', on);
+    document.getElementById('btn-cheio').textContent = on ? 'Voltar à apresentação (Esc)' : 'Ver o site em ecrã inteiro';
+    setTimeout(ajustar, 20); setTimeout(ajustar, 650);
+  }
+  function sairCheio() { if (palco.classList.contains('cheio')) cheio(false); }
+  document.getElementById('btn-cheio').onclick = function () { cheio(!palco.classList.contains('cheio')); };
+  document.getElementById('seg').onclick = seguinte;
+  document.getElementById('ant').onclick = anterior;
+  function teclas(e) {
+    if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); seguinte(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); anterior(); }
+    else if (e.key === 'f' || e.key === 'F') { cheio(!palco.classList.contains('cheio')); }
+    else if (e.key === 'Escape') sairCheio();
+  }
+  document.addEventListener('keydown', teclas);
+  // keys still work after clicking inside the site
+  site.addEventListener('load', function () { try { site.contentWindow.addEventListener('keydown', function (e) { if (palco.classList.contains('cheio') && e.key !== 'Escape') return; if (['ArrowRight', 'ArrowLeft', 'PageDown', 'PageUp'].indexOf(e.key) >= 0 || e.key === 'Escape') teclas(e); }); } catch (x) {} });
+
+  window.addEventListener('hashchange', function () { var n = parseInt(location.hash.slice(1), 10); if (!isNaN(n) && n - 1 !== cur) ir(n - 1); });
+  var inicio = parseInt(location.hash.slice(1), 10);
+  ir(isNaN(inicio) ? 0 : inicio - 1);
+})();
+</script>
+</body>
+</html>
