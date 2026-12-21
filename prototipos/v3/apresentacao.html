@@ -103,7 +103,7 @@ button { font-family: inherit; }
 .obg-bird .wing { transform-origin: 468px 236px; animation: bird-wing .1s linear infinite; }
 .obg-bird .w-main { opacity: .92; } .obg-bird .w-rasto { opacity: .32; } .obg-bird .w-r1 { animation-delay: -.02s; } .obg-bird .w-r2 { animation-delay: -.04s; opacity: .18; }
 .obg-ave { position: absolute; left: 0; top: 0; opacity: 0; will-change: transform; pointer-events: none; z-index: 2; }
-.obg-ave .obg-bird { width: 100%; height: 100%; }
+.obg-ave .obg-bird { width: 100%; height: 100%; transform-origin: 50% 50%; }
 .obg-ave.pousado .obg-bird * { animation: none !important; } .obg-ave.pousado .w-rasto { display: none; }
 .obg-logo { display: flex; align-items: center; gap: clamp(16px, 1.6vw, 28px); clip-path: inset(0 100% 0 0); }
 .obrigado.pronto .obg-logo { clip-path: none; }
@@ -319,10 +319,11 @@ body.cheio .nav, body.cheio @media (max-width: 1180px) {
   // (17.5..937.1 x 64.6..626.7, view box 0 40 960 600), so the two can be laid exactly on top of each other.
   var obgVez = 0;
   function obrigado() {
-    var sl = document.querySelector('.obrigado'), ave = sl.querySelector('.obg-ave'), logo = sl.querySelector('.obg-logo'), img = logo.querySelector('img'), tit = sl.querySelector('.obg-tit');
+    var sl = document.querySelector('.obrigado'), ave = sl.querySelector('.obg-ave'), svgAve = ave.querySelector('svg'), logo = sl.querySelector('.obg-logo'), img = logo.querySelector('img'), tit = sl.querySelector('.obg-tit');
     var vez = ++obgVez;
     sl.classList.remove('pronto'); ave.classList.remove('pousado');
-    [ave, logo, tit].forEach(function (e) { e.getAnimations().forEach(function (a) { a.cancel(); }); });
+    [ave, svgAve, logo, tit].forEach(function (e) { e.getAnimations({ subtree: false }).forEach(function (a) { if (a instanceof CSSAnimation) return; a.cancel(); }); });
+    ave.style.opacity = 0;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || !ave.animate) { sl.classList.add('pronto'); return; }
     requestAnimationFrame(function () {
       if (vez !== obgVez) return;
@@ -332,12 +333,26 @@ body.cheio .nav, body.cheio @media (max-width: 1180px) {
       ave.style.left = L + 'px'; ave.style.top = T + 'px'; ave.style.width = W + 'px'; ave.style.height = H + 'px';
       function t(x, y, sx, rot) { return 'translate(' + x + 'px,' + y + 'px) scale(' + sx + ',1) rotate(' + (rot || 0) + 'deg)'; }
       var fora = -L - W - 40, alem = vw - L + 40, yA = vh * .36 - T - H / 2;
-      // 1. across the screen, fast, on a slight arc
-      var a1 = ave.animate([
-        { transform: t(fora, yA + 60, 1, -8), opacity: 1 },
-        { transform: t((fora + alem) / 2, yA - 30, 1, 0), opacity: 1, offset: .5 },
-        { transform: t(alem, yA + 20, 1, 8), opacity: 1 }
-      ], { duration: 620, delay: 250, easing: 'cubic-bezier(.4, 0, .6, 1)', fill: 'forwards' });
+      // 1. like a real hummingbird: it darts forward, hovers, darts back a little, hovers, and so on across the screen, then leaves on the right.
+      //    Each point is [x, y] as a share of the screen, the time to get there (ms), the tilt on the way and how long it hovers there.
+      var rota = [
+        [.20, .34, 650, 7, 480], [.11, .45, 300, -9, 380], [.42, .29, 480, 8, 480], [.33, .41, 300, -9, 380],
+        [.65, .35, 480, 8, 480], [.56, .26, 300, -9, 320], [1.12, .33, 800, 6, 0]
+      ];
+      function em(x, y) { return t(x * vw - L - W / 2, y * vh - T - H / 2, 1, 0); }
+      var pos = [{ o: 0, transform: em(-.1, .40) }], rot = [{ o: 0, transform: 'rotate(0deg)' }], total = 0;
+      rota.forEach(function (q) {
+        pos[pos.length - 1].easing = 'cubic-bezier(.35, 0, .15, 1)';
+        rot.push({ o: total, transform: 'rotate(0deg)' }, { o: total + q[2] * .35, transform: 'rotate(' + q[3] + 'deg)' });
+        total += q[2];
+        pos.push({ o: total, transform: em(q[0], q[1]) }); rot.push({ o: total, transform: 'rotate(0deg)' });
+        if (q[4]) { total += q[4]; pos.push({ o: total, transform: em(q[0], q[1]) }); }
+      });
+      rot.push({ o: total, transform: 'rotate(0deg)' });
+      function kf(l) { return l.map(function (f) { var k = { transform: f.transform, offset: f.o / total }; if (f.easing) k.easing = f.easing; return k; }); }
+      ave.style.opacity = 1;
+      var a1 = ave.animate(kf(pos), { duration: total, delay: 300, fill: 'both' });
+      svgAve.animate(kf(rot), { duration: total, delay: 300, easing: 'ease-in-out' });
       a1.finished.then(function () {
         if (vez !== obgVez) return;
         // 2. back from the right, facing left, gliding down into place; it turns round just before it lands
