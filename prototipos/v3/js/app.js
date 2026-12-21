@@ -989,7 +989,7 @@
 
     var acts = '<section class="panel ov-act" aria-labelledby="t-act"><div class="ov-head"><div><h2 id="t-act">Onde atuar</h2><p>' +
       (st.area ? 'Temas em ' + esc(st.area) + ', por pontuação de prioridade.' : st.ov.nivel === 'global' ? 'Cada tema somando as 35 lojas, por pontuação de prioridade.' : 'Cada tema em cada loja, como as casas de banho numa loja, por pontuação de prioridade.') + '</p></div>' +
-      (st.area ? '' : ctlSwitch('Ordenar', 'data-nivel', st.ov.nivel, [['global', 'Por tema'], ['local', 'Por tema e loja']])) + '</div>' +
+      (st.area ? '' : '<div class="ctl"><label class="ctl-k" for="ov-ordem">Ordenar</label><select class="select mini campo" id="ov-ordem">' + [['global', 'Por tema'], ['local', 'Por tema e loja']].map(function (o) { return '<option value="' + o[0] + '"' + (st.ov.nivel === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>') + '</div>' +
       listaPrio(st.area ? prioridades('local', j, st.area) : prioridades(st.ov.nivel, j), 5, true) +
       '<a class="link-u ov-all" href="#/priorities">Todas as prioridades e como são pontuadas</a></section>';
     snap = { crm: crmK, j: j, semComp: semComp, antTxt: antTxt, n1: n1, n0: n0, g1: g1, g0: g0, r1: r1, r0: r0, total: comT.length, totalP: comTP.length, porF: porF,
@@ -1165,6 +1165,7 @@
     });
     $$('[data-escala]', root).forEach(function (b) { b.onclick = function () { st.ov.escala = b.dataset.escala; trocarCartao('.ov-sent'); }; });
     $$('.ov-act [data-nivel]', root).forEach(function (b) { b.onclick = function () { st.ov.nivel = b.dataset.nivel; trocarCartao('.ov-act'); }; });
+    if (aqui('ov-ordem')) $('ov-ordem').onchange = function (e) { st.ov.nivel = e.target.value; trocarCartao('.ov-act'); };
     if (aqui('ov-tema')) $('ov-tema').onchange = function (e) { st.ov.tema = e.target.value; trocarCartao('.ov-chart'); };
     $$('[data-scomp]', root).forEach(function (b) {
       b.onclick = function () {
@@ -1344,7 +1345,9 @@
     function metr(it) { var o = mt[it.tema + '|' + (it.area || '')] || { v: [], g: [] }; return { nps: o.v.length >= 10 ? npsDe(o.v).v : null, nv: o.v.length, g: o.g.length >= 10 ? mediaEstrelas(o.g) : null, ng: o.g.length }; }
     var probs = filtrarF(j.d0, j.d1, undefined, problema);
     // The moment of the stop is a filter like the others; each option says how many problem comments it holds
-    var momento = '<label class="sr" for="pf-momento">Momento da paragem</label><select class="select pill" id="pf-momento" data-pref="Momento"><option value="">Todos</option>' + D.JORNADA.map(function (jn) {
+    var momento = (st.area ? '' : '<label class="sr" for="pf-pordem">Ordenar</label><select class="select pill" id="pf-pordem" data-pref="Ordenar">' + [['global', 'Por tema'], ['local', 'Por tema e loja']].map(function (o) {
+      return '<option value="' + o[0] + '"' + ((local ? 'local' : 'global') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
+    }).join('') + '</select>') + '<label class="sr" for="pf-momento">Momento da paragem</label><select class="select pill" id="pf-momento" data-pref="Momento"><option value="">Todos</option>' + D.JORNADA.map(function (jn) {
       var n = probs.filter(function (x) { return x.jornada === jn.id; }).length;
       return '<option value="' + jn.id + '"' + (p.jornada === jn.id ? ' selected' : '') + '>' + esc(jn.nome) + ' (' + nf(n) + ')</option>';
     }).join('') + '</select>' +
@@ -1362,8 +1365,7 @@
       }).join('') + '</nav>' : '') +
       barraFiltros('', momento, globaisLimpos() && !p.jornada && !p.fonte && !p.nivelF) +
       '<div class="toolbar pr-toolbar">' +
-      (st.area ? '<p class="pr-lvl-note">Temas em <b>' + esc(st.area) + '</b>, comparados com o mesmo tema em toda a Colibri</p>' :
-        ctlSwitch('Ordenar', 'data-pnivel', local ? 'local' : 'global', [['global', 'Por tema'], ['local', 'Por tema e loja']])) +
+      (st.area ? '<p class="pr-lvl-note">Temas em <b>' + esc(st.area) + '</b>, comparados com o mesmo tema em toda a Colibri</p>' : '') +
       '<span class="spacer"></span><a class="link" href="#/method">Como é calculada a prioridade' + ic('seta') + '</a></div>';
     var cols = pesosDe(local, p.fonte);
     var vis = Math.max(15, p.mais || 0);
@@ -1450,7 +1452,7 @@
     if ($('pf-pfonte')) $('pf-pfonte').onchange = function (e) { p.fonte = e.target.value; p.aberto = null; p.mais = 0; render(); };
     if ($('pf-pnivel')) $('pf-pnivel').onchange = function (e) { p.nivelF = e.target.value; p.aberto = null; p.mais = 0; render(); };
     $$('[data-pnf]').forEach(function (b) { b.onclick = function () { p.nivelF = b.dataset.pnf; p.aberto = null; p.mais = 0; render(); }; });
-    $$('[data-pnivel]').forEach(function (b) { b.onclick = function () { p.nivel = b.dataset.pnivel; p.aberto = null; p.mais = 0; render(); }; });
+    if ($('pf-pordem')) $('pf-pordem').onchange = function (e) { p.nivel = e.target.value; p.aberto = null; p.mais = 0; render(); };
     if ($('pr-mais')) $('pr-mais').onclick = function () { p.mais = Math.max(15, p.mais || 0) + 15; render(); };
     $$('tr[data-pid]').forEach(function (tr) {
       var go = function () { p.aberto = p.aberto === tr.dataset.pid ? null : tr.dataset.pid; p.motivo = ''; var y = window.scrollY; render(); window.scrollTo(0, y); var n = document.querySelector('tr[data-pid="' + CSS.escape(tr.dataset.pid) + '"]'); if (n) n.focus({ preventScroll: true }); };
@@ -2734,7 +2736,7 @@
     var l = sel.id && document.querySelector('label[for="' + sel.id + '"]');
     return l ? l.textContent.trim() : '';
   }
-  var NAO_FILTRO = { 'dr-estado': 1, 'f-agrupar': 1, 'a-ordem': 1 };
+  var NAO_FILTRO = { 'dr-estado': 1, 'f-agrupar': 1, 'a-ordem': 1, 'pf-pordem': 1, 'ov-ordem': 1 };
   function melhorarSelects(root) {
     $$('select.select', root).forEach(function (sel) {
       if (sel._dd) return;

@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v5.11): "Ordenar" passa a filtro. Nas Prioridades fica na barra de filtros ("Ordenar: Por tema / Por tema e loja"); em "Onde atuar" na Visão geral é um campo como o do Tema. Nas duas versões (atual e aspeto novo).
 - v3 (aspeto novo, em teste): página `novo.html` com os mesmos dados e o mesmo design system, arrumados de outra forma. Barra lateral sobre o fundo cinzento e página numa folha branca; números da Visão geral numa só faixa com a evolução dos últimos 12 meses; lista de Tarefas ao lado do gráfico NPS × Google Reviews; legenda do gráfico com caixas para ligar e desligar linhas; vistas rápidas com contagens por cima de Comentários e Prioridades; estados com ícone; filtros mais compactos. O site principal (`index.html`) não muda.
 - v3 (v5.09): a fonte da UCB passa a chamar-se STE/Salesforce (UCB), STE na forma curta.
 - v3 (v5.08): cartão CRM na Visão geral, ao lado do Google (Jira com as reclamações das lojas e UCB com os contactos escritos; reclamações e pedidos de esclarecimento, por 10 mil vendas). Fontes com o nome do sistema: Jira (reclamações das lojas) e UCB (contactos escritos). Filtro Tipo de processo na página Comentários. PowerPoint com o cartão CRM.
