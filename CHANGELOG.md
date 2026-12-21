@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (aspeto novo): letra mínima de 12 px em todo o lado e texto secundário com contraste de 4,5:1 ou mais (WCAG 2.2 AA). O cinzento claro deixa de ser usado em texto.
 - v3 (v5.11): "Ordenar" passa a filtro. Nas Prioridades fica na barra de filtros ("Ordenar: Por tema / Por tema e loja"); em "Onde atuar" na Visão geral é um campo como o do Tema. Nas duas versões (atual e aspeto novo).
 - v3 (aspeto novo, em teste): página `novo.html` com os mesmos dados e o mesmo design system, arrumados de outra forma. Barra lateral sobre o fundo cinzento e página numa folha branca; números da Visão geral numa só faixa com a evolução dos últimos 12 meses; lista de Tarefas ao lado do gráfico NPS × Google Reviews; legenda do gráfico com caixas para ligar e desligar linhas; vistas rápidas com contagens por cima de Comentários e Prioridades; estados com ícone; filtros mais compactos. O site principal (`index.html`) não muda.
 - v3 (v5.09): a fonte da UCB passa a chamar-se STE/Salesforce (UCB), STE na forma curta.

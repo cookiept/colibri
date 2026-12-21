@@ -160,3 +160,27 @@
 .page-head.plano { flex-direction: column; align-items: flex-start; gap: 14px; }
 .page-head.plano .head-actions { margin-left: 0; }
 @media (min-width: 1201px) { .ov-topo { grid-template-columns: minmax(0, 1fr) 340px; } }
+
+/* ======================================================================
+   Legibility (WCAG 2.2 AA): no text under 12px, and secondary text at 4.5:1 or more.
+   The light grey (#9A9895, 2.9:1 on white) is now only used for lines and decoration, never for text.
+   ====================================================================== */
+.novo { --faint: #6B6A67; } /* 5.3:1 on white, 4.9:1 on the grey canvas */
+.novo .nav-group { font-size: 12.5px; color: var(--muted); }
+.novo .nav-count, .novo .abas .n { font-size: 12px; }
+.spark-w small { font-size: 12px; color: var(--muted); }
+.novo .cr-src-n small { font-size: 12px; }
+.novo .cr-src-n .off small { color: var(--muted); }
+.novo .cr-src-n > span { min-width: 24px; }
+.novo .prio th.cr-h small { font-size: 12px; color: var(--muted); }
+.novo .pf-q small { font-size: 12px; }
+.novo .nota10 small { font-size: 12px; }
+.novo .pr-rank, .novo .pr-n { color: var(--muted); }
+.novo .tbl th { font-size: 13px; }
+.novo .tbl.prio th { font-size: 12.5px; }
+.novo .state { font-size: 12.5px; height: 24px; }
+.novo .kpi-src, .novo .v360 .kpi h2 .kpi-src { font-size: 12.5px; }
+.novo .tar-t small { font-size: 12.5px; }
+.novo .ttc-h, .novo .ttc-r small { font-size: 12px; color: var(--muted); }
+.novo .leaflet-control-attribution, .novo .leaflet-control-scale-line { font-size: 12px; }
+.novo .kpi-sub, .novo .kpi-foot, .novo .mix-k { font-size: 13px; }
