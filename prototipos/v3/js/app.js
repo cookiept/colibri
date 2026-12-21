@@ -6,6 +6,8 @@
   'use strict';
 
   var D = window.COLIBRI_DADOS;
+  // Test look (novo.html): same data and design system, new arrangement on screen
+  var NOVO = document.body.classList.contains('novo');
   var HOJE = D.HOJE;
   var MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
   var MES_LONGO = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -393,6 +395,34 @@
   }
   function sinal(v) { return v == null ? '–' : (v < 0 && Math.round(v) !== 0 ? '−' : '') + nf(Math.abs(v)); }
 
+  // Small line of the last 12 months next to a number, with no axes: it shows the direction, the number shows the value
+  function spark(vals, cor, rot) {
+    var pts = vals.map(function (v, i) { return v == null ? null : [i, v]; }).filter(Boolean);
+    if (pts.length < 2) return '';
+    var W = 88, H = 30, P = 3, n = vals.length - 1;
+    var ys = pts.map(function (p) { return p[1]; }), lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys);
+    if (hi - lo < 1e-9) { lo -= 1; hi += 1; }
+    var xy = pts.map(function (p) { return [P + p[0] / n * (W - 2 * P), H - P - (p[1] - lo) / (hi - lo) * (H - 2 * P)]; });
+    var d = xy.map(function (q, i) { return (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join('');
+    var u = xy[xy.length - 1];
+    return '<span class="spark-w"><svg class="spark" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + rot + '"><path d="' + d + '" stroke="' + cor + '"/><circle cx="' + u[0].toFixed(1) + '" cy="' + u[1].toFixed(1) + '" r="2.5" fill="' + cor + '"/></svg><small aria-hidden="true">12 meses</small></span>';
+  }
+  // The five Overview numbers, month by month (NPS, rating and replies as 3-month averages, like the charts)
+  function sparksVisao(j) {
+    var fim = j.ate, ms = [];
+    for (var m = fim - 11; m <= fim; m++) ms.push(m);
+    function mes(m) { return (POR_MES[m] || []).filter(function (x) { return !st.area || x.area === st.area; }); }
+    function tri(m) { return mes(m - 2).concat(mes(m - 1), mes(m)); }
+    var rot = 'Evolução nos 12 meses até ' + mesTxt(fim, true), rot3 = rot + ', em médias de 3 meses';
+    return [
+      spark(ms.map(function (m) { return npsDe(tri(m)).v; }), COR.nps, rot3),
+      spark(ms.map(function (m) { return netGoogle(tri(m)).rating; }), COR.google, rot3),
+      spark(ms.map(function (m) { return mes(m).filter(function (x) { return x.fonte === 'jira' || x.fonte === 'crm'; }).length; }), COR.crm, rot),
+      spark(ms.map(function (m) { return mes(m).filter(temTexto).length; }), COR.todas, rot),
+      spark(ms.map(function (m) { return respostas(tri(m)).taxa; }), '#005555', rot3)
+    ];
+  }
+
   // ---------- priorities ----------
   // A problem is a comment with severity 3 or more. Each topic (Colibri) or topic × store gets points on each criterion,
   // from 0 to 1, and the score is the weighted sum (0–100). The same text is on the Method page.
@@ -583,10 +613,25 @@
     return { p: p, arg: arg, velha: ANTIGAS[partes[0]] ? partes[0] : '' };
   }
   // Sidebar count: severity 4–5 comments still waiting for a reply
+  var navPrio = {};
+  // Status badge icons (test look): new, in review, replied, closed
+  var IC_EST = {
+    novo: '<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.2"/><circle cx="6" cy="6" r="1.6" class="f"/></svg>',
+    anal: '<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.6"/><path d="M6 3.6V6l1.7 1.1"/></svg>',
+    resp: '<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.6"/><path d="m4 6.1 1.4 1.4L8.1 4.7"/></svg>',
+    fech: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2.6 6.2 2.3 2.3 4.6-5"/></svg>'
+  };
   function contarNav() {
     var n = D.FEEDBACK.filter(function (x) { return x.grav >= 4 && x.fonte !== 'voc' && porTratar(x) && !isResp(x); }).length;
     $('nav-count').textContent = n ? nf(n) : ''; $('nav-count').hidden = !n;
     $('nav-count').title = n ? n + ' comentários de gravidade 4–5 à espera de resposta' : '';
+    var np = $('nav-count-prio');
+    if (NOVO && np) {
+      var j = janela(), ch = [j.d0, j.d1, st.area].join('|');
+      if (navPrio.ch !== ch) navPrio = { ch: ch, n: prioridades(st.area ? 'local' : 'global', j, st.area || null).filter(function (it) { return it.nivel === 'act'; }).length };
+      np.textContent = navPrio.n ? nf(navPrio.n) : ''; np.hidden = !navPrio.n;
+      np.title = navPrio.n ? navPrio.n + (navPrio.n === 1 ? ' tema' : ' temas') + ' com prioridade alta' : '';
+    }
   }
   function irArea(nome) { location.hash = '#/stores/' + slug(nome); }
 
@@ -894,7 +939,8 @@
           return '<li>' + marcaFonte(p.f) + '<span class="l">' + FONTE[p.f].curto + '</span><span class="track"><span class="fill" style="width:0" data-w="' + (p.n / mx * 100).toFixed(1) + '%"></span></span><b class="tnum">' + nf(p.n) + '</b></li>';
         }).join('') + '</ul><p class="kpi-foot tnum"><b>' + nf(rec) + '</b> reclamações' + SEP + '<b>' + nf(esc_) + '</b> pedidos de esclarecimento' + (por == null ? '' : SEP + '<b>' + nf(por, 1) + '</b> por 10 mil vendas') + '</p></article>';
     }
-    var h = '<div class="page-head hero cover cover-slim" style="' + fotoVar(capa) + '"><div class="cover-txt"><h1>Visão geral</h1><p class="meta">' + esc(areaTxt()) + SEP + periodoTxt(j) + SEP + 'Google, survey VoC, Jira, STE e redes sociais</p></div>' +
+    var h = NOVO ? '<div class="page-head plano"><div><h1>Visão geral</h1><p class="meta">' + esc(areaTxt()) + SEP + periodoTxt(j) + SEP + 'Google, survey VoC, Jira, STE e redes sociais</p></div>' + filtros({ area: true, exportar: true }) + '</div>' :
+      '<div class="page-head hero cover cover-slim" style="' + fotoVar(capa) + '"><div class="cover-txt"><h1>Visão geral</h1><p class="meta">' + esc(areaTxt()) + SEP + periodoTxt(j) + SEP + 'Google, survey VoC, Jira, STE e redes sociais</p></div>' +
       filtros({ area: true, exportar: true }) + '</div>';
 
     // Promoters, passives and detractors as one bar, the same for NPS and Google, so the two read alike
@@ -921,6 +967,7 @@
         return '<li>' + marcaFonte(f) + '<span class="l">' + FONTE[f].curto + '</span><span class="track"><span class="fill" style="width:0" data-w="' + (x.taxa || 0).toFixed(1) + '%"></span></span><b class="tnum">' + (x.taxa == null ? '–' : nf(x.taxa) + '%') + '</b></li>';
       }).join('') + '</ul><p class="kpi-foot tnum">' + (r1.tempo == null ? 'As respostas ao survey não têm resposta pública' : 'Primeira resposta em ' + nf(r1.tempo) + ' h, em média') + '</p></article></div>';
 
+    if (NOVO) { var sp = sparksVisao(j), si = 0; k = k.replace(/(<div class="kpi-num">[\s\S]*?)(<\/div>)/g, function (m0, a, b) { return a + (sp[si++] || '') + b; }); }
     // NPS × Google, and where to act
     // NPS × Google card, two views: over time and by topic
     if (st.ov.vista !== 'temas') st.ov.vista = 'tempo';
@@ -929,14 +976,14 @@
       tempo: ['NPS × Google Reviews', 'Promotores menos detratores, de −100 a 100 (no Google, 5★ contam como promotores e 1–3★ como detratores). Cada ponto é a média de 3 meses. O período escolhido no topo aparece a cor cheia; os meses anteriores ficam mais claros, para comparar.'],
       temas: ['NPS × Google Reviews por tema', 'Onde as duas fontes concordam e onde não concordam, em ' + periodoTxt(j) + '.'],
     }[V];
-    var leg = '<span class="legend"><span><i style="background:' + COR.nps + ';height:3px"></i>NPS (VoC)</span><span><i style="background:' + COR.google + ';height:3px"></i>Saldo Google</span></span>';
-    var graf = '<section class="panel ov-chart" aria-labelledby="t-conv"><div class="ov-head"><div><h2 id="t-conv">' + CAB[0] + '</h2><p>' + CAB[1] + '</p></div>' + ctlSwitch('Vista', 'data-vista', V, [['tempo', 'Evolução'], ['temas', 'Tema']]) + '</div>' +
+    var leg = NOVO && V === 'tempo' ? '' : '<span class="legend"><span><i style="background:' + COR.nps + ';height:3px"></i>NPS (VoC)</span><span><i style="background:' + COR.google + ';height:3px"></i>Saldo Google</span></span>';
+    var graf = '<section class="panel ov-chart" aria-labelledby="t-conv"><div class="ov-head"><div>' + (NOVO && V === 'tempo' ? '<h2 id="t-conv" class="h-tip">' + CAB[0] + itip(CAB[1]) + '</h2><p>Promotores menos detratores, de −100 a 100, em médias de 3 meses.</p>' : '<h2 id="t-conv">' + CAB[0] + '</h2><p>' + CAB[1] + '</p>') + '</div>' + ctlSwitch('Vista', 'data-vista', V, [['tempo', 'Evolução'], ['temas', 'Tema']]) + '</div>' +
       '<div class="ov-tools">' + (V !== 'temas' ? ctlTema('ov-tema', st.ov.tema) : '') +
       leg + '</div>' +
-      (V === 'tempo' ? '<div id="ch-conv" role="img" aria-label="NPS e saldo Google por mês"></div><p class="ov-read" id="ov-read"></p>' : dumbbell(rows)) + '</section>';
+      (V === 'tempo' ? '<div id="ch-conv" role="img" aria-label="NPS e saldo Google por mês"></div>' + (NOVO ? legChk([['NPS (VoC)', COR.nps], ['Saldo Google', COR.google]]) : '') + '<p class="ov-read" id="ov-read"></p>' : dumbbell(rows)) + '</section>';
 
     // Sentiment over time: its own card, every source, not tied to NPS or Google
-    var sent = '<section class="panel ov-sent" aria-labelledby="t-sent"><div class="ov-head"><div><h2 id="t-sent">Sentimento ao longo do tempo</h2><p>Sentimento líquido: % de positivos menos % de negativos, de todas as fontes, lido a partir da nota e do texto. Quanto mais alto, melhor, como no NPS. Junte uma fonte para a comparar com o total. Cada ponto é a média de 3 meses; o período escolhido no topo aparece a cor cheia.</p></div></div>' +
+    var sent = '<section class="panel ov-sent" aria-labelledby="t-sent"><div class="ov-head"><div>' + (NOVO ? '<h2 id="t-sent" class="h-tip">Sentimento ao longo do tempo' + itip('Sentimento líquido: % de positivos menos % de negativos, de todas as fontes, lido a partir da nota e do texto. Quanto mais alto, melhor, como no NPS. Junte uma fonte para a comparar com o total. Cada ponto é a média de 3 meses; o período escolhido no topo aparece a cor cheia.') + '</h2><p>Positivos menos negativos, de todas as fontes, em médias de 3 meses.</p>' : '<h2 id="t-sent">Sentimento ao longo do tempo</h2><p>Sentimento líquido: % de positivos menos % de negativos, de todas as fontes, lido a partir da nota e do texto. Quanto mais alto, melhor, como no NPS. Junte uma fonte para a comparar com o total. Cada ponto é a média de 3 meses; o período escolhido no topo aparece a cor cheia.</p>') + '</div></div>' +
       '<div class="ov-tools">' + ctlTema('sent-tema', st.ov.stema) + ctlComparar() + legSent() + '</div>' +
       '<div id="ch-sent" role="img" aria-label="Sentimento líquido por mês"></div><p class="ov-read" id="sent-read"></p></section>';
 
@@ -950,9 +997,43 @@
       vista: V, temasConv: V === 'temas' ? dadosTemasConv(rows) : null, fortes: dadosFortes(rows, 5) };
     var fortes = '<section class="panel ov-fortes" aria-labelledby="t-fortes"><div class="ov-head"><div><h2 id="t-fortes">O que os clientes elogiam</h2><p>Temas com mais comentários positivos' + (st.area ? ' em ' + esc(st.area) : '') + ', de todas as fontes.</p></div></div>' +
       pontosFortes(rows, 5) + '<a class="link-u ov-all" href="#/feedback" id="a-elogios">Ver os elogios em Comentários</a></section>';
+    if (NOVO) graf = '<div class="ov-row ov-topo">' + graf + tarefas(rows, j) + '</div>';
     return h + k + graf + '<div class="ov-row ov-par">' + acts + fortes + '</div>' + sent;
   }
 
+  // What to do now: each line counts what is waiting and opens the list that holds it
+  function tarefas(rows, j) {
+    var alertas = rows.filter(function (x) { return x.grav >= 4 && x.texto && x.fonte !== 'voc' && x.sentimento !== 'positive' && porTratar(x) && !isResp(x); }).length;
+    var espera = rows.filter(function (x) { return x.texto && x.fonte !== 'voc' && x.sentimento !== 'positive' && porTratar(x) && !isResp(x); }).length;
+    var altas = prioridades(st.area ? 'local' : 'global', j, st.area || null).filter(function (it) { return it.nivel === 'act'; }).length;
+    var media = partilha(D.AREAS, j.d0, j.d1).v, poucas = st.area ? [] : D.AREAS.filter(function (a) { var p = partilha([a], j.d0, j.d1).v; return p != null && p < media * 0.75; });
+    var L = [
+      ['alertas', 'Responder a alertas', 'Gravidade 4 e 5, sem resposta', alertas, 'sino'],
+      ['espera', 'Comentários por responder', 'Negativos e neutros', espera, 'balao'],
+      ['altas', 'Temas com prioridade alta', 'Onde atuar primeiro', altas, 'barras'],
+      ['poucas', 'Lojas com poucas avaliações', 'Abaixo de 75% da média', poucas.length, 'loja']
+    ];
+    var ICS = {
+      sino: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/>',
+      balao: '<path d="M4 5h16v11H9l-5 4z"/>',
+      barras: '<path d="M5 20v-6M12 20V8M19 20V4"/>',
+      loja: '<path d="M4 9.5 5.5 4h13L20 9.5M4 9.5V20h16V9.5M4 9.5h16M9.5 20v-5h5v5"/>'
+    };
+    return '<section class="panel ov-tarefas" aria-labelledby="t-tar"><h2 id="t-tar">Tarefas</h2><ul>' + L.map(function (t) {
+      return '<li><button type="button" data-tarefa="' + t[0] + '"' + (t[3] ? '' : ' class="feito"') + '><span class="tar-ic" aria-hidden="true"><svg viewBox="0 0 24 24">' + ICS[t[4]] + '</svg></span><span class="tar-t"><b>' + t[1] + '</b><small>' + t[2] + '</small></span><span class="tar-n tnum">' + nf(t[3]) + '</span></button></li>';
+    }).join('') + '</ul></section>';
+  }
+  function ligarTarefas() {
+    $$('[data-tarefa]').forEach(function (b) {
+      b.onclick = function () {
+        var t = b.dataset.tarefa;
+        if (t === 'alertas') irFeedback({ grav: '45', resp: 'nao' });
+        else if (t === 'espera') irFeedback({ resp: 'nao' });
+        else if (t === 'altas') { st.prio.nivelF = 'act'; st.prio.aberto = null; location.hash = '#/priorities'; }
+        else location.hash = '#/stores';
+      };
+    });
+  }
   // A labelled control: "View [Trend | Topic]", "Topic [All]". Switches change how the data is shown; fields filter it.
   function ctlSwitch(rotulo, attr, atual, ops) {
     return '<div class="ctl"><span class="ctl-k" aria-hidden="true">' + rotulo + '</span><div class="segmented" role="group" aria-label="' + rotulo + '">' + ops.map(function (o) {
@@ -987,6 +1068,24 @@
         '<span class="pr-t"><span class="pr-top"><b>' + esc(curtoTema(it.tema)) + '</b>' + (comLoja && it.area ? '<span class="pr-where">' + esc(it.area) + '</span>' : '') + '</span>' +
         '<span class="pr-why">' + razoes(it, 2).join(SEP) + '</span></span>' + prioTag(it) + AL_CHEV + '</button></li>';
     }).join('') + '</ol>';
+  }
+  // Legend under a chart: one checkbox per line, to hide or show it
+  function legChk(itens) {
+    return '<div class="leg-chk" role="group" aria-label="Linhas do gráfico">' + itens.map(function (x) {
+      return '<button type="button" role="checkbox" aria-checked="true" data-serie="' + esc(x[0]) + '" style="--c:' + x[1] + '"><i aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.5 6.2 5 8.6l4.5-5"/></svg></i>' + esc(x[0]) + '</button>';
+    }).join('') + '</div>';
+  }
+  function ligarLegChk(c, box) {
+    if (!c || !box) return;
+    $$('.leg-chk [data-serie]', box).forEach(function (b) {
+      b.onclick = function () {
+        var on = b.getAttribute('aria-checked') !== 'true', nome = b.dataset.serie;
+        // at least one line stays on
+        if (!on && $$('.leg-chk [aria-checked="true"]', box).length < 2) return;
+        b.setAttribute('aria-checked', on);
+        [nome, nome + ' (antes)'].forEach(function (n) { c.dispatchAction({ type: on ? 'legendSelect' : 'legendUnSelect', name: n }); });
+      };
+    });
   }
   var AL_CHEV = '<svg class="al-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg>';
 
@@ -1077,6 +1176,7 @@
     });
     if (aqui('sent-tema')) $('sent-tema').onchange = function (e) { st.ov.stema = e.target.value; trocarCartao('.ov-sent'); };
     ligarPrioLinks(root); ligarElogios(root);
+    if (NOVO) ligarTarefas();
     if ($('a-elogios') && (root === document || root.contains($('a-elogios')))) $('a-elogios').onclick = function (e) { e.preventDefault(); irFeedback({ grav: '1' }); };
     if (aqui('ch-sent')) graficoSentimento();
     if (!aqui('ch-conv')) return;
@@ -1105,6 +1205,13 @@
       grid: { left: 40, right: 44, top: 28, bottom: 28 },
       tooltip: Object.assign({ trigger: 'axis', axisPointer: { type: 'line', lineStyle: { color: '#C9C6C0' } }, formatter: function (ps) {
         var i = rotMeses(meses).indexOf(ps[0].axisValue), p = s[i], gap = p.nps != null && p.net != null ? p.nps - p.net : null;
+        if (NOVO) {
+          var vis = ps.map(function (q) { return q.seriesName.replace(' (antes)', ''); });
+          var lin = function (cor, nome, v, sub, serie) { return vis.indexOf(serie) < 0 ? '' : '<div class="ttc-r"><i style="background:' + cor + '"></i><span>' + nome + '</span><b>' + v + '</b><small>' + sub + '</small></div>'; };
+          return '<div class="ttc"><p class="ttc-h">' + (st.ov.media3 ? mesTxt(meses[i] - 2) + '–' : '') + mesTxt(meses[i], true) + '</p>' +
+            lin(COR.nps, 'NPS', sinal(p.nps), nf(p.na) + ' respostas', 'NPS (VoC)') + lin(COR.google, 'Google', sinal(p.net), nf(p.nb) + ' avaliações', 'Saldo Google') +
+            (gap == null || vis.length < 2 ? '' : '<p class="ttc-f">Diferença de <b>' + nf(Math.abs(gap)) + '</b> pontos</p>') + '</div>';
+        }
         return '<div style="opacity:.7;margin-bottom:4px">' + (st.ov.media3 ? mesTxt(meses[i] - 2) + '–' : '') + mesTxt(meses[i], true) + '</div>' +
           '<span style="display:inline-block;width:10px;height:3px;background:' + COR.nps + ';margin-right:6px;vertical-align:middle"></span>NPS <b>' + sinal(p.nps) + '</b> <span style="opacity:.6">' + SEP + p.na + ' respostas</span><br>' +
           '<span style="display:inline-block;width:10px;height:3px;background:' + COR.google + ';margin-right:6px;vertical-align:middle"></span>Google <b>' + sinal(p.net) + '</b> <span style="opacity:.6">' + SEP + p.nb + ' avaliações</span>' +
@@ -1114,6 +1221,7 @@
       yAxis: { type: 'value', min: lo, max: hi, interval: 50, axisLabel: { color: '#8F8D8A', fontSize: 11, formatter: function (v) { return sinal(v); } }, splitLine: { lineStyle: { color: '#F1EFEB' } } },
       series: ser,
     });
+    if (NOVO && cc) { cc.setOption({ legend: { show: false, data: ser.map(function (x) { return x.name; }) } }); ligarLegChk(cc, $('ch-conv').parentNode); }
     ajustar(cc);
   }
   // Sentiment per month: one line, the share of feedback from every source that is negative
@@ -1243,11 +1351,15 @@
       '<label class="sr" for="pf-pfonte">Fonte</label><select class="select pill" id="pf-pfonte" data-pref="Fonte"><option value="">Todas</option>' + ORDEM_FONTE.map(function (f) {
         return '<option value="' + f + '"' + (p.fonte === f ? ' selected' : '') + '>' + esc(FONTE[f].nome) + '</option>';
       }).join('') + '</select>' +
-      '<label class="sr" for="pf-pnivel">Prioridade</label><select class="select pill" id="pf-pnivel" data-pref="Prioridade"><option value="">Todas</option>' + ['act', 'watch', 'ok'].map(function (n) {
+      (NOVO ? '' : '<label class="sr" for="pf-pnivel">Prioridade</label><select class="select pill" id="pf-pnivel" data-pref="Prioridade"><option value="">Todas</option>' + ['act', 'watch', 'ok'].map(function (n) {
         var c = porJ.filter(function (it) { return it.nivel === n; }).length;
         return '<option value="' + n + '"' + (p.nivelF === n ? ' selected' : '') + '>' + NIVEIS[n] + ' (' + nf(c) + ')</option>';
-      }).join('') + '</select>';
+      }).join('') + '</select>');
     var h = '<div class="page-head"><div><h1>Prioridades</h1><p class="meta">' + esc(areaTxt()) + SEP + periodoTxt(j) + SEP + '<b class="tnum">' + nf(p.fonte ? probs.filter(function (x) { return x.fonte === p.fonte; }).length : probs.length) + '</b> comentários com problema (gravidade 3 a 5) ' + (p.fonte ? 'de ' + esc(FONTE[p.fonte].nome) : 'de todas as fontes') + '</p></div></div>' +
+      (NOVO ? '<nav class="abas" aria-label="Vistas rápidas">' + [['', 'Todas'], ['act', 'Alta'], ['watch', 'Média'], ['ok', 'Baixa']].map(function (o) {
+        var n = o[0] ? porJ.filter(function (it) { return it.nivel === o[0]; }).length : porJ.length;
+        return '<button type="button" data-pnf="' + o[0] + '" aria-pressed="' + ((p.nivelF || '') === o[0]) + '">' + (o[0] ? 'Prioridade ' + NIVEIS[o[0]].toLowerCase() : 'Todas') + '<span class="n tnum">' + nf(n) + '</span></button>';
+      }).join('') + '</nav>' : '') +
       barraFiltros('', momento, globaisLimpos() && !p.jornada && !p.fonte && !p.nivelF) +
       '<div class="toolbar pr-toolbar">' +
       (st.area ? '<p class="pr-lvl-note">Temas em <b>' + esc(st.area) + '</b>, comparados com o mesmo tema em toda a Colibri</p>' :
@@ -1337,6 +1449,7 @@
     if ($('fbar-limpar')) $('fbar-limpar').onclick = function () { limparGlobais(); p.jornada = ''; p.fonte = ''; p.nivelF = ''; p.aberto = null; render(); };
     if ($('pf-pfonte')) $('pf-pfonte').onchange = function (e) { p.fonte = e.target.value; p.aberto = null; p.mais = 0; render(); };
     if ($('pf-pnivel')) $('pf-pnivel').onchange = function (e) { p.nivelF = e.target.value; p.aberto = null; p.mais = 0; render(); };
+    $$('[data-pnf]').forEach(function (b) { b.onclick = function () { p.nivelF = b.dataset.pnf; p.aberto = null; p.mais = 0; render(); }; });
     $$('[data-pnivel]').forEach(function (b) { b.onclick = function () { p.nivel = b.dataset.pnivel; p.aberto = null; p.mais = 0; render(); }; });
     if ($('pr-mais')) $('pr-mais').onclick = function () { p.mais = Math.max(15, p.mais || 0) + 15; render(); };
     $$('tr[data-pid]').forEach(function (tr) {
@@ -1380,6 +1493,7 @@
     function opt(v, l, sel) { return '<option value="' + esc(v) + '"' + (v === sel ? ' selected' : '') + '>' + esc(l) + '</option>'; }
     return '<div class="page-head"><div><h1>Comentários</h1><p class="meta">' + esc(areaTxt()) + SEP + periodoTxt(j) + SEP + '<b class="tnum">' + nf(base.length) + '</b> comentários de ' + ORDEM_FONTE.length + ' fontes' +
       (semTexto ? '<span class="meta-sub">' + SEP + 'mais ' + nf(semTexto) + ' notas do survey sem comentário, contadas no NPS</span>' : '') + '</p></div></div>' +
+      (NOVO ? abasFb() : '') +
       barraFiltros('<div class="input-wrap pill">' + ic('lupa') + '<label class="sr" for="f-q">Procurar</label><input class="input" id="f-q" type="search" placeholder="Procurar texto, ID ou loja" value="' + esc(c.q) + '" autocomplete="off"></div>',
         '<label class="sr" for="f-fonte">Fonte</label><select class="select pill" id="f-fonte" data-pref="Fonte">' + opt('', 'Todas', c.fonte) + ORDEM_FONTE.map(function (f) { return opt(f, FONTE[f].nome, c.fonte); }).join('') + '</select>' +
         '<label class="sr" for="f-tipo">Tipo de processo</label><select class="select pill" id="f-tipo" data-pref="Tipo">' + opt('', 'Todos', c.tipo || '') + opt('Reclamação', 'Reclamações (Jira e STE)', c.tipo || '') + opt('Pedido de esclarecimento', 'Pedidos de esclarecimento (STE)', c.tipo || '') + '</select>' +
@@ -1391,6 +1505,24 @@
       '<span class="spacer"></span>' +
       '<span class="inline">Agrupar por <select class="select" id="f-agrupar" data-label="Agrupar por">' + [['grav', 'Gravidade'], ['estado', 'Estado'], ['fonte', 'Fonte'], ['area', 'Loja'], ['tema', 'Tema']].map(function (o) { return opt(o[0], o[1], c.agrupar); }).join('') + '</select></span>' +
       '</div><section class="panel"><div class="tbl-wrap" id="fb-tabela"></div></section>';
+  }
+  // Quick views: the filters used most, one click away, each with how many comments it holds
+  var ABAS_FB = [['Todos', {}], ['À espera de resposta', { resp: 'nao' }], ['Alertas (4 e 5)', { grav: '45' }], ['Reclamações', { tipo: 'Reclamação' }], ['Pedidos de esclarecimento', { tipo: 'Pedido de esclarecimento' }]];
+  function abasFb() {
+    var c = st.fb, era = { resp: c.resp || '', grav: c.grav || '', tipo: c.tipo || '' };
+    var h = '<nav class="abas" aria-label="Vistas rápidas">' + ABAS_FB.map(function (a, i) {
+      var v = { resp: a[1].resp || '', grav: a[1].grav || '', tipo: a[1].tipo || '' };
+      Object.assign(c, v);
+      var n = fbFiltrados().length, on = era.resp === v.resp && era.grav === v.grav && era.tipo === v.tipo;
+      return '<button type="button" data-aba="' + i + '" aria-pressed="' + on + '">' + a[0] + '<span class="n tnum">' + nf(n) + '</span></button>';
+    }).join('') + '</nav>';
+    Object.assign(c, era);
+    return h;
+  }
+  function ligarAbasFb() {
+    $$('[data-aba]').forEach(function (b) {
+      b.onclick = function () { var a = ABAS_FB[+b.dataset.aba][1]; st.fb.resp = a.resp || ''; st.fb.grav = a.grav || ''; st.fb.tipo = a.tipo || ''; render(); };
+    });
   }
   // Everything except the severity filter
   function fbBase() {
@@ -1416,6 +1548,8 @@
     var lista = fbFiltrados();
     if ($('fb-conta')) $('fb-conta').innerHTML = '<b class="tnum">' + nf(lista.length) + '</b> ' + (lista.length === 1 ? 'comentário' : 'comentários') + (fbLimpo() ? '' : ' com estes filtros');
     if ($('fbar-limpar')) $('fbar-limpar').hidden = globaisLimpos() && fbLimpo();
+    var ab = document.querySelector('.abas');
+    if (NOVO && ab) { ab.outerHTML = abasFb(); ligarAbasFb(); }
     if (!lista.length) {
       el.innerHTML = vazio('Nenhum comentário corresponde a estes filtros', 'Não há nada ' + (st.area ? 'em ' + esc(st.area) : 'nas 35 lojas') + ' em ' + periodoTxt(janela()) + ' com esta pesquisa e estes filtros.', 'Limpar filtros');
       el.querySelector('[data-limpar]').onclick = function () { irFeedback({}); };
@@ -1442,7 +1576,7 @@
           '<td class="ell">' + esc(x.area) + '</td>' +
           '<td class="ell" title="' + esc(x.tema + (x.motivo ? ': ' + x.motivo : '')) + '">' + esc(curtoTema(x.tema)) + '</td>' +
           '<td>' + selo(x.grav) + '</td>' +
-          '<td class="state-cell"><span class="state st-' + e.cls + '">' + e.id + '</span></td>' +
+          '<td class="state-cell"><span class="state st-' + e.cls + '">' + (NOVO ? IC_EST[e.cls] : '') + e.id + '</span></td>' +
           '<td class="ell tnum" style="color:var(--muted)">' + quando(x) + '</td></tr>';
       });
       if (g.itens.length > n) html += '<tr class="more-row"><td colspan="9" style="--g:' + g.cor + '"><button type="button" data-mais="' + esc(chave) + '">Ver mais ' + Math.min(12, g.itens.length - n) + ' (faltam ' + nf(g.itens.length - n) + ')</button></td></tr>';
@@ -1472,6 +1606,7 @@
     $('f-q').oninput = function (e) { clearTimeout(t); t = setTimeout(function () { st.fb.q = e.target.value; desenharFeedback(); }, 120); };
     ['fonte', 'tipo', 'grav', 'tema', 'resp', 'agrupar'].forEach(function (k) { $('f-' + k).onchange = function (e) { st.fb[k] = e.target.value; desenharFeedback(); }; });
     $('fbar-limpar').onclick = function () { limparGlobais(); irFeedback({}); };
+    ligarAbasFb();
     desenharFeedback();
     // Arrived from a comment elsewhere: show its row in the list (loading more if needed) and keep its panel open
     if (fbFoco) {
