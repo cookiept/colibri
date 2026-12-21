@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3: apresentação. Próximos passos passam a dois (apresentar à Colibri; aferir a viabilidade de receber cada fonte e como e onde a agregar, de preferência em automático). Novo diapositivo final "Obrigado": o colibri entra, dá uma volta em arco e pousa no logo Colibri VoC 360. Capa sem botão, com "VoC 360" na cor do colibri e o colibri sem caixa. Saem "Página x de 5", "Ver o site em ecrã inteiro" e as indicações das teclas (F e Esc continuam a funcionar).
 - v3: favicon com o colibri (site, aspeto novo, apresentação e página inicial).
 - v3: apresentação revista. Fundo claro em todos os diapositivos, cartões brancos sem contorno com sombra suave, capa centrada com duas imagens do site inclinadas, botão redondo de "seguinte" como único controlo preenchido. O site aparece sem barra de navegador falsa; "Ver o site em ecrã inteiro" passa a ligação no painel. Corrigido: números desalinhados nos passos, texto do rodapé por cima das teclas e lista de passos cortada em ecrãs de portátil.
 - v3: `apresentacao.html`, visita guiada animada ao site. Mostra o site verdadeiro em grande e destaca cada parte à vez (→ seguinte, ← anterior, F para ver o site em ecrã inteiro, Esc para voltar).

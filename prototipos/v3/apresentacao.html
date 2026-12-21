@@ -44,14 +44,10 @@ button { font-family: inherit; }
 
 /* cover: centred stack, then two tilted screenshots of the site rising from the bottom */
 .capa { justify-content: flex-start; align-items: center; text-align: center; padding-top: clamp(28px, 7vh, 80px); overflow: hidden; }
-.capa .ic { width: clamp(64px, 7vh, 88px); height: auto; display: block; border-radius: 22%; }
-.capa h1 { font-size: clamp(48px, 6.4vw, 104px); line-height: 1; margin-top: clamp(14px, 2.4vh, 26px); }
+.capa .ic { width: clamp(110px, 13vh, 150px); height: auto; display: block; }
+.capa h1 { font-size: clamp(48px, 6.4vw, 104px); line-height: 1; margin-top: clamp(6px, 1.4vh, 16px); color: var(--colibri); }
 .capa .sub { color: var(--muted); font-size: clamp(18px, 1.5vw, 24px); margin-top: clamp(10px, 1.6vh, 18px); max-width: 44ch; text-wrap: balance; }
 .capa .meta { color: var(--muted); font-size: clamp(14px, 1vw, 16px); margin-top: 10px; display: flex; gap: 24px; justify-content: center; }
-.comecar { margin-top: clamp(16px, 3vh, 32px); display: inline-flex; align-items: center; gap: 12px; border: 0; background: none; color: var(--teal); font-size: clamp(16px, 1.15vw, 19px); font-weight: 600; cursor: pointer; padding: 0; }
-.comecar i { width: 44px; height: 44px; border-radius: 50%; background: var(--teal); display: grid; place-items: center; transition: transform .3s var(--ease); }
-.comecar i svg { width: 16px; height: 16px; fill: #FFFFFF; margin-left: 3px; }
-.comecar:hover i { transform: scale(1.08); }
 .vitrine { position: absolute; left: 0; right: 0; bottom: 0; height: 44vh; pointer-events: none; -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 88%); mask-image: linear-gradient(to bottom, #000 45%, transparent 88%); }
 .vitrine img { position: absolute; width: min(46vw, 820px); border-radius: var(--r-lg); box-shadow: var(--lift-2); opacity: 0; transition: opacity .8s var(--ease), transform 1.1s var(--ease); }
 .vitrine .v1 { left: 9vw; top: 9vh; transform: translateY(80px) rotate(-4deg); transition-delay: .35s; }
@@ -88,12 +84,52 @@ button { font-family: inherit; }
 .nota { color: var(--muted); font-size: clamp(16px, 1.25vw, 20px); margin-top: clamp(20px, 4.5vh, 48px); max-width: 60ch; }
 
 /* next steps */
-.fecho .duo { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 72px); align-items: center; }
-.fecho ol { list-style: none; margin: 0; padding: clamp(10px, 2vh, 20px) clamp(14px, 1.6vw, 28px); counter-reset: f; }
-.fecho li { counter-increment: f; display: flex; align-items: center; gap: 18px; font-size: clamp(17px, 1.45vw, 24px); line-height: 1.4; padding: clamp(10px, 1.7vh, 18px) 0; }
-.fecho li::before { content: counter(f); flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--teal-50); color: var(--teal); display: grid; place-items: center; font: 700 17px/1 var(--f-body); }
-.fecho .pergunta h3 { font-size: clamp(28px, 2.6vw, 44px); }
-.fecho .pergunta p { color: var(--muted); font-size: clamp(16px, 1.25vw, 20px); margin-top: 14px; max-width: 40ch; }
+.fecho .ps { list-style: none; margin: 0; padding: 0; counter-reset: f; display: flex; flex-direction: column; gap: clamp(12px, 2vh, 20px); max-width: 980px; }
+.fecho .ps li { counter-increment: f; display: flex; align-items: flex-start; gap: 20px; padding: clamp(18px, 3vh, 28px) clamp(20px, 2vw, 32px); }
+.fecho .ps li::before { content: counter(f); flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--teal); color: #FFFFFF; display: grid; place-items: center; font: 700 18px/1 var(--f-body); }
+.fecho .ps b { display: block; font: 700 clamp(22px, 1.9vw, 32px)/1.3 var(--f-display); padding-top: 4px; }
+.fecho .ps p { color: var(--muted); font-size: clamp(17px, 1.35vw, 22px); margin-top: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: clamp(14px, 2.4vh, 22px); }
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 99px; background: var(--canvas); font-size: clamp(14px, 1.05vw, 16px); font-weight: 500; color: var(--ink-2); }
+.chip img { width: 18px; height: 18px; }
+
+/* thank you */
+.obrigado { align-items: center; text-align: center; overflow: hidden; }
+.obg-ave { position: absolute; left: 50%; top: 42%; width: clamp(140px, 14vw, 240px); margin: calc(clamp(140px, 14vw, 240px) * -.32) 0 0 calc(clamp(140px, 14vw, 240px) * -.5); opacity: 0; }
+.obg-bird { width: 100%; height: auto; display: block; fill: var(--colibri); overflow: visible; }
+.obg-bird .b-paira, .obg-bird .b-inclina, .obg-bird .b-cauda, .obg-bird .wing { transform-box: view-box; }
+.obg-bird .b-paira { animation: bird-bob .8s ease-in-out infinite alternate; }
+.obg-bird .b-inclina { transform-origin: 480px 192px; animation: bird-pitch 1.6s ease-in-out infinite alternate; }
+.obg-bird .b-cauda { transform-origin: 372px 430px; animation: bird-tail .6s ease-in-out infinite alternate; }
+.obg-bird .wing { transform-origin: 468px 236px; animation: bird-wing .1s linear infinite; }
+.obg-bird .w-main { opacity: .92; } .obg-bird .w-rasto { opacity: .32; } .obg-bird .w-r1 { animation-delay: -.02s; } .obg-bird .w-r2 { animation-delay: -.04s; opacity: .18; }
+.slide.on .obg-ave { animation: obg-voo 4.2s cubic-bezier(.45, 0, .3, 1) .2s both; }
+.obg-logo { display: flex; align-items: center; gap: clamp(16px, 1.6vw, 28px); opacity: 0; transform: scale(.9); }
+.obg-logo img:first-child { height: clamp(56px, 6.4vw, 110px); width: auto; }
+.obg-logo img:last-child { height: clamp(30px, 3.4vw, 58px); width: auto; }
+.obg-logo span { width: 2px; align-self: stretch; margin: 8% 0; background: var(--line); }
+.obg-tit { font-size: clamp(36px, 3.6vw, 64px); margin-top: clamp(24px, 5vh, 56px); opacity: 0; transform: translateY(16px); }
+.slide.on .obg-logo { animation: obg-logo .8s var(--ease) 3.85s both; }
+.slide.on .obg-tit { animation: obg-logo .8s var(--ease) 4.2s both; }
+@keyframes obg-logo { to { opacity: 1; transform: none; } }
+/* in from the bottom left, a loop-the-loop (one full turn along a circle), a short hover, then it gives way to the logo */
+@keyframes obg-voo {
+  0% { opacity: 0; transform: translate(-62vw, 34vh) rotate(-18deg) scale(.55); }
+  6% { opacity: 1; }
+  28% { transform: translate(-18vw, 6vh) rotate(-6deg) scale(.85); }
+  36% { transform: translate(-2vw, -4vh) rotate(-50deg) scale(.9); }
+  44% { transform: translate(-6vw, -24vh) rotate(-170deg) scale(.95); }
+  52% { transform: translate(-22vw, -14vh) rotate(-290deg) scale(.95); }
+  62% { transform: translate(0, 0) rotate(-360deg) scale(1); }
+  78% { opacity: 1; transform: translate(0, -2vh) rotate(-360deg) scale(1); }
+  92% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(-360deg) scale(var(--k, .4)); }
+}
+@keyframes bird-wing { 0% { transform: rotate(14deg) scale(1, 1); } 22% { transform: rotate(-8deg) scale(.96, .55); } 45% { transform: rotate(-34deg) scale(.9, .08); } 55% { transform: rotate(-40deg) scale(.9, -.22); } 78% { transform: rotate(-12deg) scale(.95, .35); } 100% { transform: rotate(14deg) scale(1, 1); } }
+@keyframes bird-bob { from { transform: translateY(-26px); } to { transform: translateY(22px); } }
+@keyframes bird-pitch { from { transform: rotate(-4deg); } to { transform: rotate(3deg); } }
+@keyframes bird-tail { from { transform: rotate(-4deg); } to { transform: rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) { .obg-ave { display: none; } .obg-logo, .obg-tit { opacity: 1 !important; transform: none !important; } }
 
 /* ---------- the site on stage ---------- */
 .palco { position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 27vw, 470px); gap: clamp(20px, 2.4vw, 44px); padding: clamp(16px, 3vh, 32px) clamp(16px, 2.2vw, 40px) var(--nav-h); opacity: 0; visibility: hidden; transition: opacity .5s var(--ease), visibility 0s .5s, padding .5s var(--ease); }
@@ -123,10 +159,6 @@ body.cheio .sair { opacity: 1; pointer-events: auto; }
 .itens li.atual .num { background: var(--teal); color: #FFFFFF; }
 .itens li.atual b { color: var(--ink); }
 .itens li.atual > div > span { grid-template-rows: 1fr; padding-top: 6px; }
-.link-cheio { align-self: flex-start; margin-top: clamp(10px, 2vh, 20px); border: 0; background: none; padding: 0; color: var(--teal); font-size: 15px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-.link-cheio:hover { color: var(--teal-2); }
-.link-cheio svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.link-cheio kbd { font: 600 12px/1 var(--f-body); color: var(--muted); background: var(--card); box-shadow: var(--lift); border-radius: 4px; padding: 3px 6px; margin-left: 4px; }
 .painel.troca #painel-in > * { animation: entra .55s var(--ease) both; }
 .painel.troca #painel-in > *:nth-child(2) { animation-delay: .06s; } .painel.troca #painel-in > *:nth-child(3) { animation-delay: .12s; } .painel.troca #painel-in > *:nth-child(4) { animation-delay: .18s; }
 @keyframes entra { from { opacity: 0; transform: translateX(26px); } }
@@ -140,12 +172,7 @@ body.cheio .sair { opacity: 1; pointer-events: auto; }
 .nav .btn.seg { background: var(--teal); color: #FFFFFF; box-shadow: none; }
 .nav .btn:hover { transform: scale(1.06); }
 .nav .btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.ajuda { position: fixed; right: clamp(16px, 2.2vw, 40px); bottom: 31px; font-size: 13px; line-height: 1.4; color: var(--muted); z-index: 5; display: flex; gap: 14px; }
-.ajuda kbd { font: 600 12px/1 var(--f-body); color: var(--ink-2); background: var(--card); box-shadow: var(--lift); border-radius: 4px; padding: 3px 6px; margin-right: 5px; }
-.ajuda .so-site { display: none; } body.em-site .ajuda .so-site { display: inline; }
-body.cheio .nav, body.cheio .ajuda { opacity: 0; pointer-events: none; }
-@media (max-width: 1180px) { .ajuda { display: none; } }
-
+body.cheio .nav, body.cheio @media (max-width: 1180px) { 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; } }
 </style>
 </head>
@@ -153,11 +180,10 @@ body.cheio .nav, body.cheio .ajuda { opacity: 0; pointer-events: none; }
 
 <!-- 1. Cover -->
 <section class="slide capa">
-  <img class="ic a" style="--i:0" src="assets/favicon.svg" alt="Colibri">
+  <img class="ic a" style="--i:0" src="assets/colibri-ave.svg" alt="Colibri">
   <h1 class="a" style="--i:1">VoC 360</h1>
   <p class="sub a" style="--i:2">A voz do cliente da Colibri num só sítio. Visita guiada à plataforma, página a página.</p>
   <p class="meta a" style="--i:3"><span>21 de dezembro de 2026</span><span>Protótipo com dados de exemplo</span></p>
-  <button type="button" class="comecar a" style="--i:4" id="comecar"><i><svg viewBox="0 0 16 16"><path d="M3 1.5v13L14 8z"/></svg></i>Começar a visita</button>
   <div class="vitrine" aria-hidden="true">
     <img class="v1" src="assets/apresentacao/visao-geral.webp" alt="">
     <img class="v2" src="assets/apresentacao/loja.webp" alt="">
@@ -203,28 +229,45 @@ body.cheio .nav, body.cheio .ajuda { opacity: 0; pointer-events: none; }
   <div class="moldura"><div class="vidro" id="vidro"><iframe id="site" title="Site VoC 360" src="about:blank"></iframe></div></div>
   <div class="painel" id="painel">
     <div id="painel-in"></div>
-    <button type="button" class="link-cheio" id="btn-cheio">Ver o site em ecrã inteiro <svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg><kbd>F</kbd></button>
   </div>
 </section>
 <button type="button" class="sair" id="btn-sair">Voltar à apresentação (Esc)</button>
 
-<!-- Last: next steps -->
+<!-- Next steps -->
 <section class="slide fecho">
   <p class="kick a" style="--i:0">Para terminar</p>
   <h2 class="tit a" style="--i:0">Próximos passos</h2>
-  <div class="duo">
-    <ol class="card a" style="--i:1">
-      <li>Ligar os dados reais das cinco fontes</li>
-      <li>Validar os pesos da pontuação de prioridade</li>
-      <li>Fechar o que conta como reclamação: Livro de Reclamações e contactos do STE</li>
-      <li>Rever o aspeto novo do site, já em teste</li>
-      <li>Depois da Colibri, alargar às outras marcas</li>
-    </ol>
-    <div class="pergunta a" style="--i:3">
-      <h3>O que vos seria mais útil ver aqui?</h3>
-      <p>Com ← voltamos a qualquer página do site.</p>
-    </div>
+  <ol class="ps">
+    <li class="card a" style="--i:1"><b>Apresentar à Colibri</b></li>
+    <li class="card a" style="--i:2"><div><b>Aferir a viabilidade de receber cada um destes dados</b><p>E como e onde os agregar, de preferência em automático.</p><div class="chips"><span class="chip"><img src="assets/logos/google.svg" alt="">Avaliações Google</span><span class="chip">Survey VoC (Qualtrics)</span><span class="chip"><img src="assets/logos/jira.svg" alt="">Jira</span><span class="chip">STE/Salesforce (UCB)</span><span class="chip"><img src="assets/logos/facebook.svg" alt="">Facebook e Instagram</span></div></div></li>
+  </ol>
+</section>
+
+<!-- Thank you: the bird flies in, loops in an arc, then the logo appears -->
+<section class="slide obrigado">
+  <div class="obg-ave" aria-hidden="true">
+    <svg class="bird obg-bird" viewBox="0 40 960 600" aria-hidden="true">
+      <defs>
+        <path id="b-asa" d="M471 310C469 310 463 308 458 308C454 307 447 306 444 305C442 304 437 303 435 303C433 302 427 301 422 300C418 299 412 297 408 297C405 296 400 294 398 294C396 293 393 292 392 292C390 292 380 289 371 286C368 285 365 284 363 284C362 284 359 283 357 282C355 281 352 280 351 280C349 280 347 279 345 278C343 277 340 276 339 276C338 276 335 275 333 274C330 273 327 272 325 272C323 271 321 270 320 269C319 269 318 268 317 268C316 268 313 267 311 266C309 265 307 264 306 264C304 264 302 263 300 262C299 261 297 260 295 260C294 260 293 259 292 259C291 258 289 257 287 256C285 256 282 255 280 254C279 253 276 252 275 252C274 252 272 251 271 250C270 249 268 248 267 248C266 248 264 247 262 246C260 245 258 244 257 244C256 244 255 243 253 242C252 241 250 240 249 240C248 240 247 239 245 238C244 237 242 236 241 236C240 236 238 235 236 234C235 233 233 232 232 232C231 232 230 232 229 231C229 230 227 229 225 228C222 227 220 226 219 225C218 224 216 224 215 223C214 222 212 221 211 221C210 220 208 219 207 219C205 218 200 215 195 212C193 211 191 210 190 209C189 209 188 208 187 208C186 208 185 207 184 206C183 205 182 204 182 204C180 204 175 201 171 197C169 197 168 196 167 196C166 196 165 195 164 194C163 193 161 191 155 189C153 188 152 187 152 186C152 185 149 183 143 181C141 180 140 179 140 178C140 177 139 176 138 176C133 174 129 171 127 169C126 168 124 167 123 166C122 165 119 163 118 162C116 161 115 160 114 160C114 160 113 159 112 159C112 158 110 156 108 155C101 149 93 143 90 140C83 134 73 125 70 122C62 116 47 100 36 88C31 82 25 75 23 74C17 66 17 66 18 65C20 64 41 65 55 66C60 67 72 67 83 68C94 69 104 70 106 70C109 71 117 71 124 72C132 73 140 73 142 74C144 74 150 75 156 76C162 76 171 78 175 78C180 79 189 81 196 82C212 85 218 86 224 87C227 88 232 89 234 89C238 90 241 90 252 93C255 94 261 95 266 96C271 97 276 98 277 99C279 99 281 100 283 100C284 100 288 101 291 102C294 103 297 104 298 104C300 104 306 106 320 110C324 111 328 112 330 112C332 113 335 114 337 115C338 115 341 116 342 116C343 116 346 117 348 118C351 119 353 120 354 120C356 120 367 124 373 126C375 127 378 128 379 128C380 128 382 129 384 130C387 131 389 132 390 132C391 132 394 133 396 134C398 135 401 136 402 136C403 136 405 137 407 138C409 139 411 140 411 140C412 140 414 141 416 142C418 143 421 144 421 144C422 144 424 145 427 146C431 148 437 151 444 154C447 155 450 156 451 157C453 158 454 158 455 158C456 157 459 174 468 233C474 275 479 310 479 311C479 312 475 312 471 310Z"/>
+        <path id="b-forma" d="M353 626C349 615 348 610 348 608C348 607 347 601 346 596C345 591 344 584 344 580C344 577 343 572 343 568C341 553 340 540 340 507C340 487 340 468 341 464C342 452 344 438 345 432C346 428 347 422 348 417C348 412 350 406 350 402C351 399 352 394 353 391C354 383 357 372 358 366C359 364 360 359 361 357C362 351 364 344 366 339C366 337 368 332 368 330C369 327 369 324 370 324C370 323 372 320 372 316C376 301 377 299 384 301C389 303 392 304 410 307C451 314 474 317 485 316C492 315 492 313 484 312C481 312 479 311 479 311C479 311 474 277 468 236C457 160 456 156 458 156C458 156 459 155 460 154C463 146 509 104 514 104C514 104 516 103 516 102C517 101 519 100 520 100C521 100 522 99 523 99C524 97 532 93 540 90C542 89 546 87 548 86C551 85 554 84 554 84C555 84 558 83 561 82C567 80 582 78 594 77C605 77 621 79 632 82C635 83 638 84 639 84C640 84 648 87 651 89C652 90 654 91 655 91C656 92 658 93 659 93C660 94 662 95 663 95C666 97 667 97 672 101C675 103 678 104 678 104C679 104 679 105 680 106C680 106 681 108 683 108C684 109 690 114 695 119C705 129 710 132 716 132C718 132 721 133 723 134C725 135 728 136 730 136C731 136 734 137 736 138C739 139 742 140 744 140C746 140 749 141 751 142C753 143 756 144 757 144C758 144 761 145 763 146C765 146 769 148 773 148C776 149 780 150 782 151C783 151 788 153 792 154C796 155 802 157 805 158C808 159 811 160 813 160C814 160 817 161 819 162C821 163 824 164 825 164C827 164 830 165 832 166C835 167 838 168 839 168C840 168 843 169 846 170C848 170 851 172 854 172C856 173 859 174 861 175C862 175 865 176 866 176C867 176 870 177 873 178C875 179 879 180 882 180C884 181 887 182 889 182C890 183 893 184 894 184C895 184 898 185 900 186C903 187 906 188 908 188C910 188 913 189 915 190C917 191 920 192 921 192C924 192 935 197 936 199C938 203 937 207 935 210C932 212 928 213 922 210C920 210 917 208 914 208C912 207 909 206 907 205C906 205 903 204 902 204C901 204 898 203 896 202C893 201 888 200 886 199C874 196 870 195 867 193C866 193 863 192 862 192C861 192 858 191 855 190C853 189 848 188 846 188C844 187 841 186 840 186C840 185 837 185 833 184C830 183 826 182 825 182C821 180 811 178 788 175C770 172 768 172 744 172C727 173 717 173 711 174C706 175 700 176 696 177C681 179 665 184 651 190C649 191 647 192 646 192C645 192 643 193 642 194C641 195 639 196 638 196C637 196 635 197 634 198C633 199 631 200 630 200C630 200 628 201 628 202C627 203 625 204 624 204C623 204 622 205 620 206C618 207 615 210 611 212C603 219 589 233 587 237C586 239 585 243 584 245C584 247 582 251 581 252C581 254 580 256 580 257C580 258 579 259 579 260C578 261 577 263 576 265C576 267 575 270 574 271C573 272 572 274 572 275C572 276 571 277 570 279C569 280 568 282 568 283C568 284 568 285 567 286C566 286 565 288 564 290C560 298 559 300 557 301C557 302 556 303 556 303C556 304 549 315 545 320C544 321 542 323 541 324C530 340 523 348 510 361C493 378 483 386 465 398C456 404 455 406 457 408C457 409 458 411 459 412C460 414 462 417 463 420C463 421 465 425 467 428C468 432 470 436 470 437C471 439 474 446 475 452C476 454 477 458 478 460C482 470 485 483 487 492C487 495 488 500 489 504C491 516 492 520 493 536C495 572 494 584 489 584C488 584 486 585 485 586C483 587 482 588 481 588C480 588 478 589 476 590C475 591 473 592 472 592C471 592 469 593 468 594C466 595 464 596 463 596C462 596 459 597 458 598C457 599 454 600 453 600C451 600 449 601 448 602C446 603 444 604 443 604C441 604 440 604 440 605C439 606 437 606 435 607C432 608 429 609 427 609C425 610 419 612 414 613C410 615 403 617 400 618C396 619 392 620 391 620C389 620 386 621 384 621C382 622 377 623 373 624C369 624 364 625 362 626C357 627 353 627 353 626Z"/>
+        <clipPath id="b-clip-corpo"><rect x="0" y="0" width="960" height="446"/></clipPath>
+        <clipPath id="b-clip-cauda"><rect x="0" y="414" width="960" height="270"/></clipPath>
+        <filter id="b-blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
+      </defs>
+      <g><g class="b-paira"><g class="b-inclina">
+        <circle cx="480" cy="232" r="44"/>
+        <path d="M456 176Q436 214 440 262Q420 286 378 306L374 318L396 335Q440 340 492 332L492 176Z"/>
+        <use href="#b-asa" class="wing w-rasto w-r2" filter="url(#b-blur)"/>
+        <use href="#b-asa" class="wing w-rasto w-r1" filter="url(#b-blur)"/>
+        <use href="#b-asa" class="wing w-main"/>
+        <g class="b-cauda"><use href="#b-forma" clip-path="url(#b-clip-cauda)"/></g>
+        <use href="#b-forma" clip-path="url(#b-clip-corpo)"/>
+        <path class="b-costas" d="M458 148Q392 214 374 312L392 334L488 332L488 148Z"/>
+      </g></g></g>
+    </svg>
   </div>
+  <div class="obg-logo"><img src="assets/colibri-logo.png" alt="Colibri"><span></span><img src="assets/voc360.svg?v=1" alt="VoC 360"></div>
+  <h2 class="obg-tit">Obrigado</h2>
 </section>
 
 <nav class="nav" aria-label="Navegação da apresentação">
@@ -232,7 +275,6 @@ body.cheio .nav, body.cheio .ajuda { opacity: 0; pointer-events: none; }
   <div class="dots" id="dots"></div>
   <button type="button" class="btn seg" id="seg" aria-label="Seguinte"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
 </nav>
-<p class="ajuda"><span><kbd>→</kbd>seguinte</span><span><kbd>←</kbd>anterior</span><span class="so-site"><kbd>F</kbd>site em ecrã inteiro</span></p>
 
 <script>
 (function () {
@@ -284,8 +326,16 @@ body.cheio .nav, body.cheio .ajuda { opacity: 0; pointer-events: none; }
 
   var slides = [].slice.call(document.querySelectorAll('.slide'));
   var palco = document.getElementById('palco'), caixa = document.getElementById('painel'), painel = document.getElementById('painel-in'), site = document.getElementById('site');
-  // Order: cover, sources, route, the six site pages, next steps
-  var ORDEM = [slides[0], slides[1], slides[2]].concat(PAGINAS.map(function (p) { return p; })).concat([slides[3]]);
+  // thank-you slide: the bird ends its flight on top of the bird in the logo
+  function alvoAve() {
+    var ave = document.querySelector('.obg-ave'), img = document.querySelector('.obg-logo img'); if (!ave || !img) return;
+    var bw = ave.offsetWidth, bh = ave.offsetHeight, cx = innerWidth / 2, cy = innerHeight * .42 - .32 * bw + bh / 2;
+    var r = img.getBoundingClientRect(), iw = r.width / .9, ih = r.height / .9, ix = r.left + r.width / 2 - iw / 2, iy = r.top + r.height / 2 - ih / 2;
+    ave.style.setProperty('--dx', (ix + iw * .22 - cx) + 'px'); ave.style.setProperty('--dy', (iy + ih * .42 - cy) + 'px'); ave.style.setProperty('--k', (iw * .52 / bw).toFixed(3));
+  }
+  window.addEventListener('resize', alvoAve);
+  // Order: cover, sources, route, the six site pages, next steps, thank you
+  var ORDEM = [slides[0], slides[1], slides[2]].concat(PAGINAS.map(function (p) { return p; })).concat([slides[3], slides[4]]);
   var cur = -1, passo = -1, siteOk = false;
 
   // ---------- site in the frame: desktop width, scaled to fit ----------
@@ -363,7 +413,7 @@ body.cheio .nav, body.cheio .ajuda { opacity: 0; pointer-events: none; }
 
   // ---------- side panel ----------
   function desenharPainel(pg, novo) {
-    painel.innerHTML = '<p class="kick">' + pg.kick + '</p><h2>' + pg.tit + '</h2><p class="lead">' + pg.lead + '</p><ol class="itens">' + pg.passos.map(function (p, i) {
+    painel.innerHTML = '<h2>' + pg.tit + '</h2><p class="lead">' + pg.lead + '</p><ol class="itens">' + pg.passos.map(function (p, i) {
       return '<li data-p="' + i + '"><span class="num">' + (i + 1) + '</span><div><b>' + p.t + '</b><span><em>' + p.d + '</em></span></div></li>';
     }).join('') + '</ol>';
     if (novo) { caixa.classList.remove('troca'); void caixa.offsetWidth; caixa.classList.add('troca'); }
@@ -383,6 +433,7 @@ body.cheio .nav, body.cheio .ajuda { opacity: 0; pointer-events: none; }
     n = Math.max(0, Math.min(ORDEM.length - 1, n));
     var antes = ORDEM[cur], agora = ORDEM[n], mudou = n !== cur;
     cur = n;
+    if (agora.classList && agora.classList.contains('obrigado')) alvoAve();
     slides.forEach(function (s) { s.classList.toggle('on', s === agora); });
     var eSite = !!agora.rota;
     palco.classList.toggle('on', eSite);
@@ -415,9 +466,7 @@ body.cheio .nav, body.cheio .ajuda { opacity: 0; pointer-events: none; }
     setTimeout(ajustar, 20); setTimeout(ajustar, 650);
   }
   function sairCheio() { if (palco.classList.contains('cheio')) cheio(false); }
-  document.getElementById('btn-cheio').onclick = function () { cheio(true); };
   document.getElementById('btn-sair').onclick = function () { cheio(false); };
-  document.getElementById('comecar').onclick = seguinte;
   document.getElementById('seg').onclick = seguinte;
   document.getElementById('ant').onclick = anterior;
   function teclas(e) {
