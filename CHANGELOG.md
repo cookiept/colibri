@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v5.13): página da loja, o gráfico "NPS e nota Google" deixa de ter a rede (só NPS à esquerda e nota Google à direita). Por baixo, dois gráficos novos: "NPS face à rede" e "Nota Google face à rede", cada um com a loja e o total da rede a tracejado. Os meses no eixo de baixo aparecem de 2 em 2 (no telemóvel, mais espaçados se não couberem). O PowerPoint da loja segue: um diapositivo com o gráfico de dois eixos e outro com os dois gráficos face à rede. A apresentação ganha um passo para os gráficos face à rede.
 - v3 (v5.12): página da loja, gráfico "NPS e nota Google". O Google deixa de ser convertido em promotores e detratores: mostra a nota média (1 a 5★) no eixo da direita; o NPS fica no eixo da esquerda (−100 a 100). O total da rede aparece a tracejado nas mesmas cores, e a frase de leitura compara cada valor com a rede. O PowerPoint da loja mostra o mesmo (gráfico com dois eixos). A Visão geral não muda.
 - v3: apresentação com o logo do Grupo Brisa em todos os diapositivos, em baixo à esquerda (vetor tirado do design system do Grupo Brisa, `assets/grupo-brisa.svg`).
 - v3: apresentação, a parte em que o colibri vai de um lado para o outro passa a durar cerca de 3 segundos.

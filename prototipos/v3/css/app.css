@@ -2437,6 +2437,12 @@ button.pending-item:hover { border-color: var(--teal-300); box-shadow: 0 1px 3px
 .loja-conv .panel-head { align-items: flex-start; }
 .loja-conv .panel-head p { max-width: 640px; }
 #ch-loja-conv { height: 280px; }
+/* v5.13: NPS e nota Google da loja face à rede, um gráfico por baixo do outro (largura para os meses de 2 em 2) */
+.loja-rede { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: 20px; }
+.loja-rede .panel { border-radius: var(--r-card); margin: 0; }
+.loja-rede .panel-head { align-items: flex-start; }
+.loja-rede .legend { flex: none; } .loja-rede .legend span { white-space: nowrap; }
+.ch-rede { height: 240px; }
 @media (max-width: 700px) {
   .scd-duo { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .scd-met + .scd-met { padding: 16px 0 0; border-left: 0; border-top: 1px solid var(--line); }

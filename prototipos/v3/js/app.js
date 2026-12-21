@@ -2235,9 +2235,17 @@
       '</div></section>';
 
     // NPS and Google over time at this store, on the same scale as the Overview
-    h += '<section class="panel loja-conv"><div class="panel-head"><div><h2>NPS e nota Google</h2><p>NPS de −100 a 100 no eixo da esquerda; nota média das avaliações Google, de 1 a 5★, no eixo da direita. A tracejado, o total da rede. Cada ponto é a média de 3 meses.</p></div>' +
-      '<span class="legend"><span><i style="background:' + COR.nps + ';height:3px"></i>NPS (VoC)</span><span><i style="background:' + COR.google + ';height:3px"></i>Nota Google</span><span><i class="leg-tr"></i>Rede (' + D.AREAS.length + ' lojas)</span></span></div>' +
-      '<div class="panel-body" style="padding-top:6px"><div id="ch-loja-conv" role="img" aria-label="NPS e nota Google por mês em ' + esc(nome) + ', com o total da rede"></div><p class="ov-read" id="loja-conv-read"></p></div></section>';
+    h += '<section class="panel loja-conv"><div class="panel-head"><div><h2>NPS e nota Google</h2><p>NPS de −100 a 100 no eixo da esquerda; nota média das avaliações Google, de 1 a 5★, no eixo da direita. Cada ponto é a média de 3 meses.</p></div>' +
+      '<span class="legend"><span><i style="background:' + COR.nps + ';height:3px"></i>NPS (VoC)</span><span><i style="background:' + COR.google + ';height:3px"></i>Nota Google</span></span></div>' +
+      '<div class="panel-body" style="padding-top:6px"><div id="ch-loja-conv" role="img" aria-label="NPS e nota Google por mês em ' + esc(nome) + '"></div><p class="ov-read" id="loja-conv-read"></p></div></section>';
+    // Each measure against the whole network, on its own scale
+    function painelRede(id, t, cor, aria) {
+      return '<section class="panel"><div class="panel-head"><div><h2>' + t + '</h2><p>Esta loja e o total da rede (' + D.AREAS.length + ' lojas), média de 3 meses.</p></div>' +
+        '<span class="legend"><span><i style="background:' + cor + ';height:3px"></i>Loja</span><span><i class="leg-tr"></i>Rede</span></span></div>' +
+        '<div class="panel-body" style="padding-top:6px"><div id="' + id + '" class="ch-rede" role="img" aria-label="' + aria + '"></div></div></section>';
+    }
+    h += '<div class="loja-rede">' + painelRede('ch-loja-nps', 'NPS face à rede', COR.nps, 'NPS por mês em ' + esc(nome) + ' e no total da rede') +
+      painelRede('ch-loja-est', 'Nota Google face à rede', COR.google, 'Nota Google por mês em ' + esc(nome) + ' e no total da rede') + '</div>';
 
     // Where the feedback comes from, and the topics to act on at this store
     var porF = ORDEM_FONTE.map(function (f) { var r = todasF.filter(function (x) { return x.fonte === f; }); return { f: f, n: r.length, r: r }; });
@@ -2331,9 +2339,21 @@
     });
   }
 
-  // NPS (left axis, −100 to 100) and the average Google rating (right axis, 1 to 5 stars) at one store, with the
-  // whole network dashed behind. 3-month pools (a store has few answers a month). The two scales line up tick for
-  // tick (−100/1★ … 100/5★) only so the grid is shared: each line is read against its own axis and its own network line.
+  // Month axis with a label every two months ("dez" / "fev" …, the year under the first label of each year).
+  // On a narrow chart, where every other month would not fit, it falls back to every fourth or sixth month.
+  function eixoMeses(meses, el, margens) {
+    var largura = Math.max(120, (el.clientWidth || 600) - (margens || 90)), passo = 2;
+    while (largura / Math.ceil(meses.length / passo) < 30 && passo < 12) passo += 2;
+    return Object.assign({}, EIXO, { type: 'category', boundaryGap: false, data: meses.map(String),
+      axisLabel: Object.assign({}, EIXO.axisLabel, { interval: passo - 1, lineHeight: 15, formatter: function (v, i) {
+        var m = +v, ano = mesTxt(m, true).split(' ')[1], antes = i >= passo ? mesTxt(meses[i - passo], true).split(' ')[1] : null;
+        return mesTxt(m) + (i < passo || ano !== antes ? '\n' + ano : '');
+      } }) });
+  }
+
+  // NPS (left axis, −100 to 100) and the average Google rating (right axis, 1 to 5 stars) at one store, then one chart
+  // each for the store against the whole network (dashed). 3-month pools (a store has few answers a month). The two
+  // scales of the first chart line up tick for tick (−100/1★ … 100/5★) only so the grid is shared.
   function graficoConvLoja(nome) {
     var el = $('ch-loja-conv'); if (!el) return;
     var j = janela(), meses = mesesVista(j), MIN = 10;
@@ -2349,33 +2369,26 @@
     if (!A.concat(B).some(function (v) { return v != null; })) { el.innerHTML = '<p class="empty-line ov-empty">Poucas respostas nesta loja para desenhar a evolução.</p>'; return; }
     var iSel = meses.indexOf(j.desde), rotS = function (p) { return sinal(p.value); }, rotE = function (p) { return p.value == null ? '' : nf(p.value, 1) + '★'; };
     var ser = linhaPeriodo('NPS (VoC)', A, COR.nps, iSel, rotS).concat(linhaPeriodo('Nota Google', B, COR.google, iSel, rotE).map(function (x) { x.yAxisIndex = 1; return x; }));
-    function rede(nm, dados, cor, eixo) {
-      return { name: nm, type: 'line', yAxisIndex: eixo, data: dados, connectNulls: true, smooth: 0.25, smoothMonotone: 'x', symbol: 'none', z: 1, silent: true,
-        lineStyle: { width: 1.6, type: [5, 4], color: cor, opacity: .55 }, emphasis: { disabled: true } };
-    }
-    ser.unshift(rede('NPS da rede', AR, COR.nps, 0), rede('Nota Google da rede', BR, COR.google, 1));
-    if (iSel > 0) ser[2].markArea = { silent: true, itemStyle: { color: 'rgba(0,85,85,.05)' }, label: { show: true, position: 'insideTop', color: '#5E7F7F', fontSize: 11, formatter: periodoTxt(j) }, data: [[{ xAxis: iSel }, { xAxis: meses.length - 1 }]] };
+    if (iSel > 0) ser[0].markArea = { silent: true, itemStyle: { color: 'rgba(0,85,85,.05)' }, label: { show: true, position: 'insideTop', color: '#5E7F7F', fontSize: 11, formatter: periodoTxt(j) }, data: [[{ xAxis: iSel }, { xAxis: meses.length - 1 }]] };
     ser.forEach(function (x) { x.labelLayout = { moveOverlap: 'shiftY' }; });
     function ultimo(arr) { for (var i = arr.length - 1; i >= 0; i--) if (arr[i] != null) return i; return -1; }
     var za = ultimo(A), zb = ultimo(B);
     if ($('loja-conv-read')) {
       var fr = [];
-      if (za >= 0) fr.push('o NPS da loja foi <b class="tnum">' + sinal(A[za]) + '</b>' + (AR[za] != null ? ' (rede ' + sinal(AR[za]) + ')' : ''));
-      if (zb >= 0) fr.push('a nota Google <b class="tnum">' + nf(B[zb], 1) + '★</b>' + (BR[zb] != null ? ' (rede ' + nf(BR[zb], 1) + '★)' : ''));
+      if (za >= 0) fr.push('o NPS da loja foi <b class="tnum">' + sinal(A[za]) + '</b>');
+      if (zb >= 0) fr.push('a nota Google <b class="tnum">' + nf(B[zb], 1) + '★</b>');
       $('loja-conv-read').innerHTML = fr.length ? 'Nos 3 meses até ' + mesTxt(meses[Math.max(za, zb)], true) + ', ' + fr.join(' e ') + '.' : '';
     }
     function tr(cor, tracejado) { return '<span style="display:inline-block;width:12px;height:0;border-top:' + (tracejado ? '2px dashed ' : '3px solid ') + cor + ';margin-right:6px;vertical-align:middle;opacity:' + (tracejado ? .7 : 1) + '"></span>'; }
     var cc = chart(el, {
-      grid: { left: 44, right: 92, top: 22, bottom: 28 },
+      grid: { left: 44, right: 92, top: 22, bottom: 40 },
       tooltip: Object.assign({ trigger: 'axis', axisPointer: { type: 'line', lineStyle: { color: '#C9C6C0' } }, formatter: function (ps) {
-        var i = rotMeses(meses).indexOf(ps[0].axisValue), p = s[i];
+        var i = ps[0].dataIndex, p = s[i];
         return '<div style="opacity:.7;margin-bottom:4px">' + mesTxt(meses[i] - 2) + '–' + mesTxt(meses[i], true) + '</div>' +
           tr(COR.nps) + 'NPS <b>' + (p.nps == null ? '–' : sinal(p.nps)) + '</b> <span style="opacity:.6">' + SEP + p.na + ' respostas</span><br>' +
-          tr(COR.nps, 1) + 'NPS da rede <b>' + (p.npsR == null ? '–' : sinal(p.npsR)) + '</b><br>' +
-          tr(COR.google) + 'Nota Google <b>' + (p.est == null ? '–' : nf(p.est, 1) + '★') + '</b> <span style="opacity:.6">' + SEP + p.nb + ' avaliações</span><br>' +
-          tr(COR.google, 1) + 'Nota Google da rede <b>' + (p.estR == null ? '–' : nf(p.estR, 1) + '★') + '</b>';
+          tr(COR.google) + 'Nota Google <b>' + (p.est == null ? '–' : nf(p.est, 1) + '★') + '</b> <span style="opacity:.6">' + SEP + p.nb + ' avaliações</span>';
       } }, TOOLTIP),
-      xAxis: Object.assign({ type: 'category', boundaryGap: false, data: rotMeses(meses) }, EIXO),
+      xAxis: eixoMeses(meses, el, 136),
       yAxis: [
         { type: 'value', min: -100, max: 100, interval: 50, axisLabel: { color: COR.nps, fontSize: 11, formatter: function (v) { return sinal(v); } }, splitLine: { lineStyle: { color: '#F1EFEB' } } },
         { type: 'value', min: 1, max: 5, interval: 1, axisLabel: { color: '#A35F00', fontSize: 11, margin: 50, formatter: function (v) { return v + '★'; } }, splitLine: { show: false } }
@@ -2383,6 +2396,31 @@
       series: ser,
     });
     ajustar(cc);
+    // the two measures against the network, each on its own scale
+    function comRede(id, loja, rede, cor, nomeL, eixoY, rot, n) {
+      var e = $(id); if (!e) return;
+      if (!loja.some(function (v) { return v != null; })) { e.innerHTML = '<p class="empty-line ov-empty">Poucas respostas nesta loja.</p>'; return; }
+      var sr = linhaPeriodo(nomeL, loja, cor, iSel, rot);
+      sr.unshift({ name: 'Rede', type: 'line', data: rede, connectNulls: true, smooth: 0.25, smoothMonotone: 'x', symbol: 'none', z: 1, silent: true,
+        lineStyle: { width: 1.8, type: [5, 4], color: '#8F8D8A' }, emphasis: { disabled: true },
+        endLabel: { show: true, formatter: function (p) { return rot({ value: Array.isArray(p.value) ? p.value[1] : p.value }); }, color: '#6E6D6B', fontSize: 12, distance: 8 } });
+      sr.forEach(function (x) { x.labelLayout = { moveOverlap: 'shiftY' }; });
+      if (iSel > 0) sr[1].markArea = { silent: true, itemStyle: { color: 'rgba(0,85,85,.05)' }, data: [[{ xAxis: iSel }, { xAxis: meses.length - 1 }]] };
+      ajustar(chart(e, {
+        grid: { left: 44, right: 92, top: 16, bottom: 40 },
+        tooltip: Object.assign({ trigger: 'axis', axisPointer: { type: 'line', lineStyle: { color: '#C9C6C0' } }, formatter: function (ps) {
+          var i = ps[0].dataIndex, p = s[i];
+          return '<div style="opacity:.7;margin-bottom:4px">' + mesTxt(meses[i] - 2) + '–' + mesTxt(meses[i], true) + '</div>' +
+            tr(cor) + 'Loja <b>' + (loja[i] == null ? '–' : rot({ value: loja[i] })) + '</b> <span style="opacity:.6">' + SEP + p[n] + (n === 'na' ? ' respostas' : ' avaliações') + '</span><br>' +
+            tr('#8F8D8A', 1) + 'Rede <b>' + (rede[i] == null ? '–' : rot({ value: rede[i] })) + '</b>';
+        } }, TOOLTIP),
+        xAxis: eixoMeses(meses, e, 136),
+        yAxis: eixoY,
+        series: sr,
+      }));
+    }
+    comRede('ch-loja-nps', A, AR, COR.nps, 'NPS (VoC)', { type: 'value', min: -100, max: 100, interval: 50, axisLabel: { color: '#8F8D8A', fontSize: 11, formatter: function (v) { return sinal(v); } }, splitLine: { lineStyle: { color: '#F1EFEB' } } }, rotS, 'na');
+    comRede('ch-loja-est', B, BR, COR.google, 'Nota Google', { type: 'value', min: 1, max: 5, interval: 1, axisLabel: { color: '#8F8D8A', fontSize: 11, formatter: function (v) { return v + '★'; } }, splitLine: { lineStyle: { color: '#F1EFEB' } } }, rotE, 'nb');
   }
 
   // ======================================================================
@@ -2680,26 +2718,41 @@
     sl.addTable(comp.map(function (r) { return [{ text: r[0], options: { color: C.muted } }, { text: r[1], options: { bold: true } }]; }), Object.assign({}, TAB, { x: 7.4, y: 3.85, w: 5.3, colW: [2.4, 2.9], rowH: 0.39, fontSize: 11.5, border: { type: 'none' } }));
     if (S.queda) sl.addText('Alerta de descida da classificação: os últimos 30 dias têm média ' + nf(S.queda.para, 1) + ', contra ' + nf(S.queda.de, 1) + ' nos 90 dias anteriores.', { x: 7.4, y: 6.75, w: 5.3, h: 0.4, fontFace: F, fontSize: 11, color: C.bad, margin: 0 });
 
-    // 2b. NPS and Google rating over time at this store, two axes and the network dashed, as on the page
+    // 2b. NPS and Google rating over time at this store, two axes, as on the page
     sl = pptx.addSlide(); K.cabecalho(sl, 'NPS e nota Google', ++n);
+    var labC = S.conv ? rotMeses(S.conv.meses) : [];
+    function ln(nm, v, cor, extra) { return { type: pptx.ChartType.line, data: [{ name: nm, labels: labC, values: v.slice() }], options: Object.assign({ chartColors: [cor], lineSize: 2, lineDataSymbol: 'none' }, extra || {}) }; }
+    var catM = { catAxisLabelFrequency: 2 };
     if (S.conv) {
-      sl.addText('NPS de −100 a 100 no eixo da esquerda; nota média das avaliações Google, de 1 a 5★, no eixo da direita. A tracejado, o total da rede. Média de 3 meses.', { x: 0.6, y: 1.5, w: 12, h: 0.35, fontFace: F, fontSize: 13, color: C.ink2, margin: 0 });
-      var labC = rotMeses(S.conv.meses), sec = { secondaryValAxis: true, secondaryCatAxis: true };
-      function ln(nm, v, cor, extra) { return { type: pptx.ChartType.line, data: [{ name: nm, labels: labC, values: v.slice() }], options: Object.assign({ chartColors: [cor], lineSize: 2, lineDataSymbol: 'none' }, extra || {}) }; }
+      sl.addText('NPS de −100 a 100 no eixo da esquerda; nota média das avaliações Google, de 1 a 5★, no eixo da direita. Média de 3 meses.', { x: 0.6, y: 1.5, w: 12, h: 0.35, fontFace: F, fontSize: 13, color: C.ink2, margin: 0 });
+      var sec = { secondaryValAxis: true, secondaryCatAxis: true };
       sl.addChart([
         ln('NPS (VoC)', S.conv.nps, C.nps),
-        ln('NPS da rede', S.conv.npsR, C.nps, { lineSize: 1, lineDash: 'dash' }),
-        ln('Nota Google', S.conv.est, C.google, sec),
-        ln('Nota Google da rede', S.conv.estR, C.google, Object.assign({ lineSize: 1, lineDash: 'dash' }, sec))
+        ln('Nota Google', S.conv.est, C.google, sec)
       ], Object.assign({}, K.EIXOS, { displayBlanksAs: 'span', x: 0.6, y: 2.0, w: 12.1, h: 4.6, showLegend: true, legendPos: 't',
         valAxes: [
           { showValAxisTitle: false, valAxisMinVal: -100, valAxisMaxVal: 100, valAxisMajorUnit: 50, valAxisLabelFormatCode: '0', valAxisLabelColor: C.nps, valGridLine: { color: 'E4E1DC', size: 0.5 } },
           { showValAxisTitle: false, valAxisMinVal: 1, valAxisMaxVal: 5, valAxisMajorUnit: 1, valAxisLabelFormatCode: '0"★"', valAxisLabelColor: 'A35F00', valGridLine: { style: 'none' } }
         ],
-        catAxes: [{ catAxisTitle: '' }, { catAxisHidden: true }] }));
+        catAxes: [Object.assign({ catAxisTitle: '' }, catM), { catAxisHidden: true }] }));
       var rdL = $('loja-conv-read') ? $('loja-conv-read').textContent : '';
       if (rdL) sl.addText(rdL, { x: 0.6, y: 6.65, w: 12, h: 0.35, fontFace: F, fontSize: 11, color: C.muted, margin: 0 });
     } else sl.addText('Poucas respostas nesta loja para desenhar a evolução.', { x: 0.6, y: 1.8, w: 12, h: 0.4, fontFace: F, fontSize: 14, color: C.muted, margin: 0 });
+
+    // 2c. The store against the network: NPS and Google rating, one chart each, network dashed, as on the page
+    if (S.conv) {
+      sl = pptx.addSlide(); K.cabecalho(sl, 'NPS e nota Google face à rede', ++n);
+      sl.addText('Esta loja e o total da rede (' + D.AREAS.length + ' lojas), a tracejado. Média de 3 meses.', { x: 0.6, y: 1.5, w: 12, h: 0.35, fontFace: F, fontSize: 13, color: C.ink2, margin: 0 });
+      [['NPS face à rede', S.conv.nps, S.conv.npsR, C.nps, { valAxisMinVal: -100, valAxisMaxVal: 100, valAxisMajorUnit: 50, valAxisLabelFormatCode: '0' }, 'NPS (VoC)', 2.0],
+       ['Nota Google face à rede', S.conv.est, S.conv.estR, C.google, { valAxisMinVal: 1, valAxisMaxVal: 5, valAxisMajorUnit: 1, valAxisLabelFormatCode: '0"★"' }, 'Nota Google', 4.55]].forEach(function (g) {
+        sl.addText(g[0], { x: 0.6, y: g[6], w: 12, h: 0.3, fontFace: F, fontSize: 13, bold: true, color: C.ink, margin: 0 });
+        if (!g[1].some(function (v) { return v != null; })) { sl.addText('Poucas respostas nesta loja.', { x: 0.6, y: g[6] + 0.45, w: 12, h: 0.4, fontFace: F, fontSize: 12, color: C.muted, margin: 0 }); return; }
+        sl.addChart([
+          ln(g[5], g[1], g[3]),
+          ln('Rede', g[2], '8F8D8A', { lineSize: 1.5, lineDash: 'dash' })
+        ], Object.assign({}, K.EIXOS, g[4], catM, { displayBlanksAs: 'span', x: 0.6, y: g[6] + 0.3, w: 12.1, h: 2.2, showLegend: true, legendPos: 'r', valGridLine: { color: 'E4E1DC', size: 0.5 } }));
+      });
+    }
 
     // 3. Where to act at this store (same source filter as on the page)
     sl = pptx.addSlide(); K.cabecalho(sl, 'Onde atuar nesta loja' + (S.pfonte ? ', só ' + FONTE[S.pfonte].nome : ''), ++n);
