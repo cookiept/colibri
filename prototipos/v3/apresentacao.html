@@ -159,7 +159,9 @@ body.cheio .sair { opacity: 1; pointer-events: auto; }
 .nav .btn.seg { background: var(--teal); color: #FFFFFF; box-shadow: none; }
 .nav .btn:hover { transform: scale(1.06); }
 .nav .btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-body.cheio .nav, body.cheio @media (max-width: 1180px) { 
+.brisa { position: fixed; left: clamp(16px, 2.2vw, 40px); bottom: 30px; height: clamp(20px, 2.2vh, 26px); width: auto; z-index: 5; transition: opacity .3s; }
+body.cheio .nav, body.cheio .brisa { opacity: 0; pointer-events: none; }
+
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; } }
 </style>
 </head>
@@ -257,6 +259,7 @@ body.cheio .nav, body.cheio @media (max-width: 1180px) {
   <h2 class="obg-tit">Obrigado</h2>
 </section>
 
+<img class="brisa" src="assets/grupo-brisa.svg" alt="Grupo Brisa">
 <nav class="nav" aria-label="Navegação da apresentação">
   <button type="button" class="btn" id="ant" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
   <div class="dots" id="dots"></div>
