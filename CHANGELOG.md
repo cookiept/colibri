@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 ## [Por lançar]
 
 ### Alterado
+- v3 (v5.12): página da loja, gráfico "NPS e nota Google". O Google deixa de ser convertido em promotores e detratores: mostra a nota média (1 a 5★) no eixo da direita; o NPS fica no eixo da esquerda (−100 a 100). O total da rede aparece a tracejado nas mesmas cores, e a frase de leitura compara cada valor com a rede. O PowerPoint da loja mostra o mesmo (gráfico com dois eixos). A Visão geral não muda.
 - v3: apresentação com o logo do Grupo Brisa em todos os diapositivos, em baixo à esquerda (vetor tirado do design system do Grupo Brisa, `assets/grupo-brisa.svg`).
 - v3: apresentação, a parte em que o colibri vai de um lado para o outro passa a durar cerca de 3 segundos.
 - v3: apresentação, no "Obrigado" o colibri já não passa a correr: entra pela esquerda e vai de um lado para o outro (avança, paira, recua um pouco, paira) até sair pela direita; depois volta e pousa no logo como antes.

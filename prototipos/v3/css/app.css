@@ -502,6 +502,7 @@ svg { flex: none; }
 .col-head h2 { font-family: var(--f-body); font-size: 19px; font-weight: 500; letter-spacing: -0.01em; }
 .col-head .legend { font-size: 14px; color: var(--ink-2); }
 .legend i.dot { width: 10px; height: 10px; border-radius: 999px; }
+.legend i.leg-tr { width: 16px; height: 0; border-radius: 0; border-top: 2px dashed #8F8D8A; }
 .col-note { font-size: 13px; color: var(--muted); margin-top: 8px; }
 .dest { list-style: none; margin: 0; padding: 0; }
 .dest button { display: flex; align-items: center; gap: 16px; width: 100%; padding: 9px 0; background: none; border: 0; text-align: left; }
