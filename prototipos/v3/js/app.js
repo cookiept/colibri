@@ -17,6 +17,7 @@
     { id: 'Em análise', cls: 'anal', cor: '#D08A00' },
     { id: 'Respondido', cls: 'resp', cor: '#1B7A4B' },
     { id: 'Fechado', cls: 'fech', cor: '#A3A19D' },
+    { id: 'N/A', cls: 'na', cor: '#D5D2CC' }, // survey: anonymous answers, there is nobody to reply to
   ];
 
   // Ícones de traço (24×24)
@@ -203,7 +204,7 @@
   var alterado = {};      // id -> estado escolhido nesta sessão
   var respondidoAgora = {};
 
-  function estadoDe(x) { return alterado[x.id] || x.estado; }
+  function estadoDe(x) { return x.fonte === 'voc' ? 'N/A' : alterado[x.id] || x.estado; }
   function porTratar(x) { var e = estadoDe(x); return e === 'Novo' || e === 'Em análise'; }
   function isResp(x) { return x.respondido || !!respondidoAgora[x.id]; }
   function isNeg(x) { return x.sentimento === 'negative'; }
@@ -619,7 +620,8 @@
     novo: '<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.2"/><circle cx="6" cy="6" r="1.6" class="f"/></svg>',
     anal: '<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.6"/><path d="M6 3.6V6l1.7 1.1"/></svg>',
     resp: '<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.6"/><path d="m4 6.1 1.4 1.4L8.1 4.7"/></svg>',
-    fech: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2.6 6.2 2.3 2.3 4.6-5"/></svg>'
+    fech: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2.6 6.2 2.3 2.3 4.6-5"/></svg>',
+    na: ''
   };
   function contarNav() {
     var n = D.FEEDBACK.filter(function (x) { return x.grav >= 4 && x.fonte !== 'voc' && porTratar(x) && !isResp(x); }).length;
@@ -1563,7 +1565,7 @@
       '<thead><tr><th>ID</th><th>Comentário</th><th>Fonte</th><th>Nota</th><th>Loja</th><th>Tema</th><th>Gravidade</th><th style="text-align:center">Estado</th><th>Recebido</th></tr></thead><tbody>';
     gs.forEach(function (g) {
       var chave = 'fb:' + st.fb.agrupar + ':' + g.id;
-      var aberto = st.abertos[chave] != null ? st.abertos[chave] : (st.fb.agrupar === 'grav' ? (+g.id === 5 || !!st.fb.grav) : true) && !(st.fb.agrupar === 'estado' && g.id === 'Fechado');
+      var aberto = st.abertos[chave] != null ? st.abertos[chave] : (st.fb.agrupar === 'grav' ? (+g.id === 5 || !!st.fb.grav) : true) && !(st.fb.agrupar === 'estado' && (g.id === 'Fechado' || g.id === 'N/A'));
       var n = st.mostrar[chave] || 12;
       g.itens.sort(function (p, q) { return q.grav - p.grav || (porTratar(q) - porTratar(p)) || dataDe(q) - dataDe(p); });
       html += '<tr class="group-row"><td colspan="9" style="--g:' + g.cor + '"><button type="button" class="group-toggle" data-grupo="' + esc(chave) + '" aria-expanded="' + aberto + '">' + ic('baixo') + esc(g.nome) + '<span class="n tnum">' + nf(g.itens.length) + '</span></button></td></tr>';
@@ -1572,13 +1574,13 @@
         var e = EST[estadoDe(x)];
         html += '<tr class="row-link' + (st.drawer === x.id ? ' is-open' : '') + '" data-id="' + x.id + '" data-grupo-de="' + esc(chave) + '" tabindex="0" style="--g:' + g.cor + '">' +
           '<td class="id">' + x.id + '</td>' +
-          '<td class="txt" title="' + esc(x.texto) + '">' + esc(x.texto) + (x.lingua && x.lingua !== 'pt' && x.fonte === 'google' && x.original ? '<span class="lang" title="Traduzido do ' + LINGUA[x.lingua] + '">' + x.lingua.toUpperCase() + '</span>' : '') + '</td>' +
+          '<td class="txt" title="' + esc(x.texto) + '"><span class="tx2">' + esc(x.texto) + (x.lingua && x.lingua !== 'pt' && x.fonte === 'google' && x.original ? '<span class="lang" title="Traduzido do ' + LINGUA[x.lingua] + '">' + x.lingua.toUpperCase() + '</span>' : '') + '</span></td>' +
           '<td class="ell"><span class="src-cell">' + marcaFonte(x.fonte, x.canal) + '<span>' + esc(x.fonte === 'meta' ? x.canal : x.fonte === 'voc' ? 'Survey' : x.fonte === 'jira' ? 'Jira' : x.fonte === 'crm' ? 'STE' : FONTE[x.fonte].curto) + '</span></span></td>' +
           '<td>' + nota(x) + '</td>' +
           '<td class="ell">' + esc(x.area) + '</td>' +
           '<td class="ell" title="' + esc(x.tema + (x.motivo ? ': ' + x.motivo : '')) + '">' + esc(curtoTema(x.tema)) + '</td>' +
           '<td>' + selo(x.grav) + '</td>' +
-          '<td class="state-cell"><span class="state st-' + e.cls + '">' + (NOVO ? IC_EST[e.cls] : '') + e.id + '</span></td>' +
+          '<td class="state-cell"><span class="state st-' + e.cls + '"' + (x.fonte === 'voc' ? ' title="Não aplicável: o survey não tem resposta ao cliente"' : '') + '>' + (NOVO ? IC_EST[e.cls] : '') + e.id + '</span></td>' +
           '<td class="ell tnum" style="color:var(--muted)">' + quando(x) + '</td></tr>';
       });
       if (g.itens.length > n) html += '<tr class="more-row"><td colspan="9" style="--g:' + g.cor + '"><button type="button" data-mais="' + esc(chave) + '">Ver mais ' + Math.min(12, g.itens.length - n) + ' (faltam ' + nf(g.itens.length - n) + ')</button></td></tr>';
@@ -1707,7 +1709,7 @@
       (temOrig ? '<p class="tr-line">' + (orig ? 'Original em ' + LINGUA[x.lingua] : 'Traduzido do ' + LINGUA[x.lingua]) + SEP + '<button type="button" class="link" id="dr-orig" aria-pressed="' + !!orig + '">' + (orig ? 'Ver tradução' : 'Ver original') + '</button></p>' : '') +
       '<p class="q-meta">' + nota(x) + '<span>' + quem + '</span>' + SEP + '<span>' + quando(x) + '</span></p>' +
       '<dl class="kv">' +
-      '<dt><label for="dr-estado">Estado</label></dt><dd><select class="select" id="dr-estado">' + ESTADOS.map(function (s) { return '<option' + (s.id === e ? ' selected' : '') + '>' + s.id + '</option>'; }).join('') + '</select></dd>' +
+      (x.fonte === 'voc' ? '<dt>Estado</dt><dd>N/A</dd>' : '<dt><label for="dr-estado">Estado</label></dt><dd><select class="select" id="dr-estado">' + ESTADOS.filter(function (s) { return s.id !== 'N/A'; }).map(function (s) { return '<option' + (s.id === e ? ' selected' : '') + '>' + s.id + '</option>'; }).join('') + '</select></dd>') +
       '<dt>Responsável</dt><dd>' + avatar(x.responsavel) + esc(x.responsavel) + '</dd>' +
       '<dt>Loja</dt><dd><a class="link" href="#/stores/' + slug(x.area) + '">' + esc(x.area) + '</a></dd>' +
       '<dt>Gravidade</dt><dd>' + selo(x.grav) + '</dd>' +
@@ -1732,7 +1734,7 @@
 
     $('dr-fechar').onclick = fecharGaveta;
     if ($('dr-orig')) $('dr-orig').onclick = function () { st.original = !st.original; desenharGaveta(); $('dr-orig').focus(); };
-    $('dr-estado').onchange = function (ev) { alterado[x.id] = ev.target.value; toast(x.id + ' passou a ' + ev.target.value.toLowerCase() + '.'); atualizarDepoisDeMudar(); };
+    if ($('dr-estado')) $('dr-estado').onchange = function (ev) { alterado[x.id] = ev.target.value; toast(x.id + ' passou a ' + ev.target.value.toLowerCase() + '.'); atualizarDepoisDeMudar(); };
     if ($('dr-copiar')) $('dr-copiar').onclick = function () {
       var ta = $('dr-texto');
       var falha = function () { ta.select(); toast('Não foi possível copiar. O texto está selecionado: carregue em Ctrl+C.', 'erro'); };

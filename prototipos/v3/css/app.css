@@ -620,7 +620,6 @@ svg { flex: none; }
   87% { transform: translate(-12px, 4px) rotate(-5deg); }
   89%, 100% { transform: translate(0, 0) rotate(0deg); }
 }
-}
 @media (prefers-reduced-motion: reduce) { .loader:not(.saindo) { opacity: 1 !important; } .bird .b-voo, .bird .b-paira, .bird .b-inclina, .bird .b-cauda, .bird .wing { animation: none; } .bird .w-rasto { display: none; } }
 @media print { .loader { display: none !important; } }
 
@@ -2477,4 +2476,117 @@ button.pending-item:hover { border-color: var(--teal-300); box-shadow: 0 1px 3px
   .kpi-grid.v360 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .kpi-grid.v360 > .kpi { grid-column: span 2; }
   .kpi-grid.v360 > .kpi:nth-child(n+4) { grid-column: span 3; }
+}
+
+/* ======================================================================
+   v5.14: portáteis e ecrãs abaixo de full HD (Windows a 125% e 150% = 1536 e 1280px)
+   Até 1439px o menu passa a faixa estreita, com o nome por baixo do ícone, e as tabelas ficam com o espaço
+   ====================================================================== */
+/* os textos só para leitores de ecrã ficavam fora da tabela e alargavam a página */
+.tbl-wrap { position: relative; }
+.st-na { background: transparent; color: var(--muted); }
+/* Recorte da ficha da loja: nomes sem maiúsculas, para o ⓘ não cair em cima da coluna seguinte */
+.scd-facts li > span { text-transform: none; letter-spacing: 0; font-size: 13px; }
+/* "Não recomenda" cabe na coluna Nota */
+.fb col.f-nota { width: 124px; } .fb col.f-tema { width: 132px; }
+
+/* Cabeçalhos das Lojas: o ⓘ fica ao lado do nome e a seta de ordenar antes dele, sem ocupar uma linha */
+@media (min-width: 901px) {
+  .tbl-lojas th.num .th-in { display: inline-flex; align-items: center; gap: 4px; }
+  .tbl-lojas th.num .th-in .itip { flex: none; margin: 0; }
+  .tbl-lojas th.num .th-btn { position: relative; text-align: right; }
+  .tbl-lojas th.num .th-seta { position: absolute; right: 100%; top: 50%; transform: translateY(-50%); margin: 0 2px 0 0; }
+}
+
+@media (min-width: 601px) { .scd-facts { grid-template-columns: repeat(4, auto); } }
+/* Comentários: o texto em duas linhas em vez de cortado numa */
+@media (max-width: 1700px) {
+  .cases.fb td.txt { white-space: normal; padding-top: 5px; padding-bottom: 5px; }
+  .cases.fb .tx2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.35; }
+}
+
+/* Indicadores da Visão geral */
+@media (max-width: 680px) {
+  .kpi-grid.v360 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 681px) and (max-width: 1100px) {
+  .kpi-grid.v360 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .kpi-grid.v360 > .kpi { grid-column: span 2; }
+  .kpi-grid.v360 > .kpi:nth-child(n+4) { grid-column: span 3; }
+}
+
+@media (min-width: 901px) and (max-width: 1439px) {
+  :root { --side-w: 96px; }
+  .shell .sidebar { padding-left: 8px; padding-right: 8px; }
+  .shell .brand { margin-left: -8px; margin-right: -8px; padding: 0; justify-content: center; }
+  .shell .brand > img { content: url("../assets/colibri-ave.svg"); width: 40px; height: auto; }
+  .shell .brand .brand-tag { display: none; }
+  .shell .nav { gap: 4px; }
+  .shell .sidebar .nav-group { font-size: 0; padding: 0; height: 1px; margin: 6px 12px; background: var(--line); }
+  .shell .sidebar .nav-group:first-child { display: none; }
+  .shell .sidebar .nav a { position: relative; flex-direction: column; justify-content: center; gap: 5px; padding: 9px 2px 8px; font-size: 12px; line-height: 1.2; text-align: center; }
+  .shell .nav a svg { width: 20px; height: 20px; }
+  .shell .nav .nav-count { position: absolute; top: 4px; left: calc(50% + 7px); margin: 0; min-width: 18px; padding: 1px 5px; line-height: 1.25; }
+  .shell .me { justify-content: center; padding-left: 0; padding-right: 0; }
+  .shell .me > div { display: none; }
+  #page { padding-left: 24px; padding-right: 24px; }
+
+  /* Filtros: um pouco mais juntos, para caberem numa linha */
+  .fbar { gap: 8px; }
+  .fbar .input-wrap.pill .input { width: 232px; font-size: 14px; height: 42px; }
+  .fbar .dd-btn.pill { height: 42px; padding-left: 14px; padding-right: 34px; font-size: 14px; }
+  .fbar .select.pill.dd-btn .dd-chev { right: 12px; }
+
+  /* Prioridades */
+  .prio { min-width: 1000px; }
+  .prio th, .prio td { padding-left: 6px; padding-right: 6px; }
+  .prio .cr { min-width: 62px; }
+
+  /* Comentários */
+  .cases.fb { min-width: 1000px; }
+  .fb th, .fb td { padding-left: 8px; padding-right: 8px; }
+  .fb col.f-id { width: 84px; } .fb col.f-src { width: 116px; } .fb col.f-nota { width: 118px; } .fb col.f-area { width: 122px; }
+  .fb col.f-tema { width: 124px; } .fb col.f-grav { width: 94px; } .fb col.f-est { width: 98px; } .fb col.f-when { width: 86px; }
+
+  /* Lojas */
+  .tbl-lojas .loja-th { width: 20%; }
+  .tbl-lojas th:nth-child(2) { padding-right: 24px; }
+
+  /* Página da loja */
+  .scd-facts li { padding: 0 10px; }
+}
+@media (min-width: 901px) and (max-width: 1180px) {
+  /* Comentários: o ID fica no detalhe e a fonte só com o ícone */
+  .cases.fb { min-width: 0; }
+  .fb col.f-id { width: 12px; } .fb td.id, .fb th:first-child { font-size: 0; padding-left: 0; padding-right: 0; }
+  .fb col.f-src { width: 56px; } .fb .src-cell > span:last-child { display: none; }
+  .fb col.f-nota { width: 116px; } .fb col.f-area { width: 116px; } .fb col.f-tema { width: 116px; }
+  .mt-tbl { min-width: 0; }
+  .mt-tbl th, .mt-tbl td { padding-left: 8px; padding-right: 8px; }
+  .mt-tbl th { letter-spacing: 0; }
+  .store-card { grid-template-columns: minmax(0, 1fr); }
+  .scd-mapa { min-height: 300px; border-right: 0; border-bottom: 1px solid var(--line); }
+}
+/* Página da loja: "Onde atuar" e "elogiam" um por baixo do outro quando não cabem lado a lado */
+@media (max-width: 1500px) { .loja-360 { grid-template-columns: minmax(0, 1fr); } }
+
+@media (max-width: 1180px) {
+  /* Prioridades: desliza para o lado com o tema sempre à vista */
+  .prio th:nth-child(2), .prio td:nth-child(2):not([colspan]) { position: sticky; left: 0; z-index: 2; background: #FFFFFF; box-shadow: 1px 0 0 var(--line); }
+  .prio .pr-row.is-open td:nth-child(2) { background: var(--teal-50); }
+}
+/* Tablet e telemóvel: cada comentário passa a cartão, como já acontece nas Lojas */
+@media (max-width: 900px) {
+  .cases.fb { min-width: 0; }
+  .cases.fb, .cases.fb tbody { display: block; }
+  .cases.fb colgroup, .cases.fb thead { display: none; }
+  .cases.fb tr.group-row, .cases.fb tr.more-row { display: block; }
+  .cases.fb tr.group-row td, .cases.fb tr.more-row td { display: flex; align-items: center; }
+  .cases.fb tr.row-link { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 12px 14px; border-left: 3px solid var(--g, var(--line)); border-bottom: 1px solid var(--line); }
+  .cases.fb tr.row-link td { display: block; width: auto; height: auto; padding: 0; border: 0; background: none; font-size: 13.5px; }
+  .cases.fb tr.row-link td.id { display: none; }
+  .cases.fb tr.row-link td.txt { flex: 1 1 100%; font-size: 15px; }
+  .cases.fb .tx2 { -webkit-line-clamp: 3; }
+  .cases.fb .state { display: inline-flex; min-height: 0; width: auto; height: auto; padding: 2px 9px; border-radius: 6px; }
+  .cases.fb td:last-child { margin-left: auto; }
 }
